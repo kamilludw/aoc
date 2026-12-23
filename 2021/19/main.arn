@@ -1,0 +1,160 @@
+# https://adventofcode.com/2021/day/19
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS BEACON
+    X: int
+    Y: int
+    Z: int
+
+WHAT'S IN THIS SCANNER
+    BEACONS: [BEACON]
+
+# A position is packed as X * 2^40 + Y * 2^20 + Z with signed coordinates, so
+# subtracting two of them gives the offset between them, packed the same way.
+# Turning a scanner only changes which of 2^40, 2^20 and 1, and with which sign,
+# each of its coordinates is multiplied by.
+WHAT'S IN THIS TURN
+    X: int
+    Y: int
+    Z: int
+
+# A scanner's beacons, and the scanner itself, as seen from scanner 0.
+WHAT'S IN THIS PLACED
+    AT: int
+    BEACONS: [int]
+
+LEARN IT WELL PARSE(DATA: string) [SCANNER]
+    LIQUID METAL OUT: [SCANNER] = []
+    REPEAT BLOCK in string.split(DATA, "\n\n")
+        LIQUID METAL BEACONS: [BEACON] = []
+        REPEAT I, LINE in string.split(BLOCK, "\n")
+            WHAT IF THIS IS A DREAM I > 0
+                STAY HERE N = string.split(LINE, ",").map(NUMBER)
+                BEACONS = list.append(BEACONS, BEACON(X = N[0], Y = N[1], Z = N[2]))
+        OUT = list.append(OUT, SCANNER(BEACONS = BEACONS))
+    TAKE IT BACK OUT
+
+# The 24 ways to face. The third axis is fixed by the other two: a mirror image
+# would need its sign flipped.
+LEARN IT WELL TURNS() [TURN]
+    STAY HERE UNITS = [1099511627776, 1048576, 1]
+    LIQUID METAL OUT: [TURN] = []
+    REPEAT A, X in UNITS
+        REPEAT B, Y in UNITS
+            WHAT IF THIS IS A DREAM A == B
+                GO ON
+            LIQUID METAL Z = UNITS[3 - A - B]
+            WHAT IF THIS IS A DREAM (B - A + 3) % 3 == 2
+                Z = -Z
+            OUT = list.append(OUT, TURN(X = X, Y = Y, Z = Z))
+            OUT = list.append(OUT, TURN(X = -X, Y = -Y, Z = Z))
+            OUT = list.append(OUT, TURN(X = -X, Y = Y, Z = -Z))
+            OUT = list.append(OUT, TURN(X = X, Y = -Y, Z = -Z))
+    TAKE IT BACK OUT
+
+LEARN IT WELL FACE(S: SCANNER, T: TURN) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT B in S.BEACONS
+        OUT = list.append(OUT, B.X * T.X + B.Y * T.Y + B.Z * T.Z)
+    TAKE IT BACK OUT
+
+# The offset that 12 pairs of beacons agree on.
+LEARN IT WELL OFFSET(FIXED: [int], LOOSE: [int]) int?
+    LIQUID METAL OFFSETS: [int] = []
+    REPEAT A in FIXED
+        REPEAT B in LOOSE
+            OFFSETS = list.append(OFFSETS, A - B)
+    STAY HERE SORTED = OFFSETS.sortby((N: int) int => N)
+    LIQUID METAL I = 11
+    REPEAT I < list.length(SORTED)
+        WHAT IF THIS IS A DREAM SORTED[I] == SORTED[I - 11]
+            TAKE IT BACK SORTED[I]
+        I += 1
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL PLACE(BASE: PLACED, S: SCANNER, WAYS: [TURN]) PLACED?
+    REPEAT T in WAYS
+        STAY HERE FACED = FACE(S, T)
+        STAY HERE AT = OFFSET(BASE.BEACONS, FACED)
+        WHAT IF THIS IS A DREAM AT != NO CHANCE
+            # A lambda cannot capture an optional.
+            STAY HERE FOUND: int = AT
+            TAKE IT BACK PLACED(AT = FOUND, BEACONS = FACED.map((B: int) int => B + FOUND))
+    TAKE IT BACK NO CHANCE
+
+# Only scanners next to each other are compared, not each with every beacon
+# found so far.
+LEARN IT WELL SOLVE(DATA: string) [PLACED]
+    STAY HERE SCANNERS = PARSE(DATA)
+    STAY HERE WAYS = TURNS()
+    LIQUID METAL OUT = [PLACED(AT = 0, BEACONS = FACE(SCANNERS[0], WAYS[0]))]
+    LIQUID METAL LOOSE = SCANNERS[1..list.length(SCANNERS)]
+    LIQUID METAL DONE = 0
+    REPEAT DONE < list.length(OUT)
+        LIQUID METAL REST: [SCANNER] = []
+        STAY HERE BASE = OUT[DONE]
+        REPEAT S in LOOSE
+            STAY HERE FOUND = PLACE(BASE, S, WAYS)
+            WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+                REST = list.append(REST, S)
+            I GUESS NOT
+                OUT = list.append(OUT, FOUND)
+        LOOSE = REST
+        DONE += 1
+    TAKE IT BACK OUT
+
+# space: O(N*B + B^2)
+# time:  O(N^2 * R * B^2 log B)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL ALL: {int} = {}
+    REPEAT P in SOLVE(DATA)
+        REPEAT B in P.BEACONS
+            ALL = set.add(ALL, B)
+    TAKE IT BACK set.length(ALL)
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# The sum of the sizes of a packed offset's coordinates. Going to a coordinate
+# from the one below it rounds to the nearest.
+LEARN IT WELL MANHATTAN(PACKED: int) int
+    STAY HERE N = ABS(PACKED)
+    STAY HERE YZ = (N + 549755813888) % 1099511627776 - 549755813888
+    STAY HERE Z = (ABS(YZ) + 524288) % 1048576 - 524288
+    TAKE IT BACK (N - YZ) / 1099511627776 + (ABS(YZ) - Z) / 1048576 + ABS(Z)
+
+# space: O(N*B + B^2)
+# time:  O(N^2 * R * B^2 log B)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE SCANNERS = SOLVE(DATA)
+    LIQUID METAL BEST = 0
+    REPEAT A in SCANNERS
+        REPEAT B in SCANNERS
+            STAY HERE N = MANHATTAN(A.AT - B.AT)
+            WHAT IF THIS IS A DREAM N > BEST
+                BEST = N
+    TAKE IT BACK BEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

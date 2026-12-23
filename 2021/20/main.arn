@@ -1,0 +1,73 @@
+# https://adventofcode.com/2021/day/20
+
+# LIT holds 1 for each light pixel of a square image and FAR is every pixel
+# outside it, which can all be lit at once.
+WHAT'S IN THIS IMAGE
+    LIT: [int]
+    SIZE: int
+    FAR: int
+
+LEARN IT WELL PIXELS(TEXT: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT C in string.codePoints(TEXT)
+        WHAT IF THIS IS A DREAM C == 35
+            OUT = list.append(OUT, 1)
+        WHAT IF THIS IS A DREAM C == 46
+            OUT = list.append(OUT, 0)
+    TAKE IT BACK OUT
+
+LEARN IT WELL AT(IM: IMAGE, ROW: int, COL: int) int
+    WHAT IF THIS IS A DREAM ROW < 0 || ROW >= IM.SIZE || COL < 0 || COL >= IM.SIZE
+        TAKE IT BACK IM.FAR
+    TAKE IT BACK IM.LIT[ROW * IM.SIZE + COL]
+
+# Pixels can change one step outside the image, so it grows by one each way.
+LEARN IT WELL ENHANCE(IM: IMAGE, RULES: [int]) IMAGE
+    LIQUID METAL LIT: [int] = []
+    LIQUID METAL ROW = -1
+    REPEAT ROW <= IM.SIZE
+        # The three rows of the 3x3 square, moving right.
+        LIQUID METAL A = IM.FAR * 7
+        LIQUID METAL B = A
+        LIQUID METAL C = A
+        LIQUID METAL COL = -1
+        REPEAT COL <= IM.SIZE
+            A = A % 4 * 2 + AT(IM, ROW - 1, COL + 1)
+            B = B % 4 * 2 + AT(IM, ROW, COL + 1)
+            C = C % 4 * 2 + AT(IM, ROW + 1, COL + 1)
+            LIT = list.append(LIT, RULES[A * 64 + B * 8 + C])
+            COL += 1
+        ROW += 1
+    TAKE IT BACK IMAGE(LIT = LIT, SIZE = IM.SIZE + 2, FAR = RULES[IM.FAR * 511])
+
+LEARN IT WELL COUNT_LIT(DATA: string, STEPS: int) int
+    STAY HERE PARTS = string.cut(DATA, "\n\n")
+    STAY HERE RULES = PIXELS(PARTS[0])
+    LIQUID METAL IM = IMAGE(LIT = PIXELS(PARTS[1]), SIZE = list.length(string.fields(PARTS[1])), FAR = 0)
+    LIQUID METAL STEP = 0
+    REPEAT STEP < STEPS
+        IM = ENHANCE(IM, RULES)
+        STEP += 1
+    TAKE IT BACK IM.LIT.fold(0, (SUM: int, LIT: int) int => SUM + LIT)
+
+# space: O(R*C)
+# time:  O(steps*R*C)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK COUNT_LIT(DATA, 2)
+
+# space: O(R*C)
+# time:  O(steps*R*C)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK COUNT_LIT(DATA, 50)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

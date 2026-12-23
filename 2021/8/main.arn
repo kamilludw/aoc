@@ -1,0 +1,74 @@
+# https://adventofcode.com/2021/day/8
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        REPEAT WORD in string.fields(string.cut(LINE, "|")[1])
+            STAY HERE SIZE = string.length(WORD)
+            WHAT IF THIS IS A DREAM SIZE < 5 || SIZE == 7
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL SHARED(A: string, B: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT SEGMENT in string.split(A, "")
+        WHAT IF THIS IS A DREAM string.search(B, SEGMENT) != NO CHANCE
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL OF_SIZE(WORDS: [string], SIZE: int) string
+    REPEAT WORD in WORDS
+        WHAT IF THIS IS A DREAM string.length(WORD) == SIZE
+            TAKE IT BACK WORD
+    TAKE IT BACK "{FAIL("missing pattern")}"
+
+# The digit WORD shows, given the patterns for 1 and 4.
+LEARN IT WELL DIGIT(WORD: string, ONE: string, FOUR: string) int
+    STAY HERE SIZE = string.length(WORD)
+    WHAT IF THIS IS A DREAM SIZE < 5 || SIZE == 7
+        TAKE IT BACK [1, 7, 4, 0, 0, 8][SIZE - 2]
+    WHAT IF THIS IS A DREAM SIZE == 5
+        WHAT IF THIS IS A DREAM SHARED(WORD, ONE) == 2
+            TAKE IT BACK 3
+        WHAT IF THIS IS A DREAM SHARED(WORD, FOUR) == 3
+            TAKE IT BACK 5
+        TAKE IT BACK 2
+    WHAT IF THIS IS A DREAM SHARED(WORD, ONE) == 1
+        TAKE IT BACK 6
+    WHAT IF THIS IS A DREAM SHARED(WORD, FOUR) == 4
+        TAKE IT BACK 9
+    TAKE IT BACK 0
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL TOTAL = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE SIDES = string.cut(LINE, "|")
+        STAY HERE PATTERNS = string.fields(SIDES[0])
+        STAY HERE ONE = OF_SIZE(PATTERNS, 2)
+        STAY HERE FOUR = OF_SIZE(PATTERNS, 4)
+        LIQUID METAL VALUE = 0
+        REPEAT WORD in string.fields(SIDES[1])
+            VALUE = VALUE * 10 + DIGIT(WORD, ONE, FOUR)
+        TOTAL += VALUE
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

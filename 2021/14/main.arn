@@ -1,0 +1,67 @@
+# https://adventofcode.com/2021/day/14
+
+LEARN IT WELL ADD(COUNTS: {string: int}, KEY: string, N: int) {string: int}
+    STAY HERE OLD = COUNTS[KEY]
+    WHAT IF THIS IS A DREAM OLD == NO CHANCE
+        TAKE IT BACK map.put(COUNTS, KEY, N)
+    TAKE IT BACK map.put(COUNTS, KEY, OLD + N)
+
+# CH -> B
+LEARN IT WELL PARSE(DATA: string) {string: string}
+    LIQUID METAL RULES: {string: string} = {}
+    REPEAT LINE in string.split(string.cut(DATA, "\n\n")[1], "\n")
+        STAY HERE PARTS = string.cut(LINE, " -> ")
+        RULES = map.put(RULES, PARTS[0], PARTS[1])
+    TAKE IT BACK RULES
+
+LEARN IT WELL SIMULATE(DATA: string, STEPS: int) int
+    STAY HERE RULES = PARSE(DATA)
+    STAY HERE POLYMER = string.split(string.cut(DATA, "\n")[0], "")
+    LIQUID METAL PAIRS: {string: int} = {}
+    REPEAT I, RIGHT in POLYMER
+        WHAT IF THIS IS A DREAM I > 0
+            PAIRS = ADD(PAIRS, "{POLYMER[I - 1]}{RIGHT}", 1)
+    LIQUID METAL STEP = 0
+    REPEAT STEP < STEPS
+        LIQUID METAL NEXT: {string: int} = {}
+        REPEAT PAIR, N in PAIRS
+            STAY HERE MIDDLE = RULES[PAIR]
+            WHAT IF THIS IS A DREAM MIDDLE == NO CHANCE
+                NEXT = ADD(NEXT, PAIR, N)
+            I GUESS NOT
+                STAY HERE ENDS = string.split(PAIR, "")
+                NEXT = ADD(NEXT, "{ENDS[0]}{MIDDLE}", N)
+                NEXT = ADD(NEXT, "{MIDDLE}{ENDS[1]}", N)
+        PAIRS = NEXT
+        STEP += 1
+    # Every element but the last is the left of one pair.
+    LIQUID METAL COUNTS = {POLYMER[list.length(POLYMER) - 1]: 1}
+    REPEAT PAIR, N in PAIRS
+        COUNTS = ADD(COUNTS, string.split(PAIR, "")[0], N)
+    LIQUID METAL AMOUNTS: [int] = []
+    REPEAT N in COUNTS
+        AMOUNTS = list.append(AMOUNTS, N)
+    STAY HERE SORTED = AMOUNTS.sortby((N: int) int => N)
+    TAKE IT BACK SORTED[list.length(SORTED) - 1] - SORTED[0]
+
+# space: O(P)
+# time:  O(steps*P^2)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SIMULATE(DATA, 10)
+
+# space: O(P)
+# time:  O(steps*P^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SIMULATE(DATA, 40)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

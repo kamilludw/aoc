@@ -1,0 +1,77 @@
+# https://adventofcode.com/2021/day/9
+
+# HEIGHTS is the map with a 9 after each row and a row of them above and below,
+# so moving down adds WIDTH and no move from the map leaves HEIGHTS.
+WHAT'S IN THIS FLOOR
+    HEIGHTS: bytes
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) FLOOR
+    STAY HERE ROWS = string.fields(DATA)
+    LIQUID METAL EDGE = "9"
+    REPEAT string.length(EDGE) <= string.length(ROWS[0])
+        EDGE = "{EDGE}9"
+    TAKE IT BACK FLOOR(HEIGHTS = bytes.encode("{EDGE}{string.join(ROWS, "9")}9{EDGE}"), WIDTH = string.length(EDGE))
+
+LEARN IT WELL AROUND(F: FLOOR, AT: int) [int]
+    TAKE IT BACK [AT + 1, AT - 1, AT + F.WIDTH, AT - F.WIDTH]
+
+LEARN IT WELL IS_LOW(F: FLOOR, AT: int) bool
+    REPEAT N in AROUND(F, AT)
+        WHAT IF THIS IS A DREAM bytes.at(F.HEIGHTS, N) <= bytes.at(F.HEIGHTS, AT)
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL LOW_POINTS(F: FLOOR) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL AT = F.WIDTH
+    REPEAT AT < bytes.length(F.HEIGHTS) - F.WIDTH
+        WHAT IF THIS IS A DREAM bytes.at(F.HEIGHTS, AT) < 57 && IS_LOW(F, AT)
+            OUT = list.append(OUT, AT)
+        AT += 1
+    TAKE IT BACK OUT
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE F = PARSE(DATA)
+    LIQUID METAL RISK = 0
+    REPEAT AT in LOW_POINTS(F)
+        RISK += bytes.at(F.HEIGHTS, AT) - 47
+    TAKE IT BACK RISK
+
+LEARN IT WELL BASIN(F: FLOOR, LOW: int) int
+    LIQUID METAL SEEN = {LOW}
+    LIQUID METAL FRONTIER = [LOW]
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            REPEAT N in AROUND(F, AT)
+                WHAT IF THIS IS A DREAM bytes.at(F.HEIGHTS, N) < 57 && !set.contains(SEEN, N)
+                    SEEN = set.add(SEEN, N)
+                    NEXT = list.append(NEXT, N)
+        FRONTIER = NEXT
+    TAKE IT BACK set.length(SEEN)
+
+# Each basin has one low point.
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE F = PARSE(DATA)
+    LIQUID METAL SIZES: [int] = []
+    REPEAT LOW in LOW_POINTS(F)
+        SIZES = list.append(SIZES, BASIN(F, LOW))
+    STAY HERE BIGGEST = SIZES.sortby((N: int) int => -N)
+    TAKE IT BACK BIGGEST[0] * BIGGEST[1] * BIGGEST[2]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

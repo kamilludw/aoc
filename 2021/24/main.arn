@@ -1,0 +1,74 @@
+# https://adventofcode.com/2021/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS DIGIT
+    PLACE: int
+    ADDED: int
+
+# The program is 14 blocks of 18 instructions, one for each digit, and Z is a
+# stack in base 26. Seven blocks (div z 1) push their digit plus the number in
+# their 16th line. The others (div z 26) pop one, add the number in their 6th
+# line, and push again unless that gives their own digit. Z only ends at 0 if
+# none does, which fixes the difference between the two digits. Returns the
+# highest and lowest model numbers.
+LEARN IT WELL SOLVE(DATA: string) (int, int)
+    STAY HERE LINES = string.split(DATA, "\n")
+    LIQUID METAL STACK: [DIGIT] = []
+    LIQUID METAL HIGH = 0
+    LIQUID METAL LOW = 0
+    LIQUID METAL PLACE = 10000000000000
+    LIQUID METAL BLOCK = 0
+    REPEAT BLOCK < list.length(LINES)
+        WHAT IF THIS IS A DREAM LINES[BLOCK + 4] == "div z 1"
+            STACK = list.append(STACK, DIGIT(PLACE = PLACE, ADDED = LAST_NUMBER(LINES[BLOCK + 15])))
+        I GUESS NOT
+            STAY HERE TOP = list.length(STACK) - 1
+            STAY HERE EARLIER = STACK[TOP]
+            STACK = STACK[0..TOP]
+            STAY HERE DIFF = EARLIER.ADDED + LAST_NUMBER(LINES[BLOCK + 5])
+            WHAT IF THIS IS A DREAM DIFF >= 0
+                HIGH += (9 - DIFF) * EARLIER.PLACE + 9 * PLACE
+                LOW += EARLIER.PLACE + (1 + DIFF) * PLACE
+            I GUESS NOT
+                HIGH += 9 * EARLIER.PLACE + (9 + DIFF) * PLACE
+                LOW += (1 - DIFF) * EARLIER.PLACE + PLACE
+        PLACE /= 10
+        BLOCK += 18
+    TAKE IT BACK HIGH, LOW
+
+LEARN IT WELL LAST_NUMBER(LINE: string) int
+    TAKE IT BACK NUMBER(string.fields(LINE)[2])
+
+# space: O(N)
+# time:  O(N)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE HIGH, _ = SOLVE(DATA)
+    TAKE IT BACK HIGH
+
+# space: O(N)
+# time:  O(N)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE _, LOW = SOLVE(DATA)
+    TAKE IT BACK LOW
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

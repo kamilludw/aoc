@@ -1,0 +1,110 @@
+# https://adventofcode.com/2021/day/18
+
+# A snailfish number is a list of its regular numbers in order, each as
+# value * 8 + how many pairs it is in. That is never above 5.
+LEARN IT WELL PARSE(LINE: string) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL DEPTH = 0
+    REPEAT C in string.codePoints(LINE)
+        WHAT IF THIS IS A DREAM C == 91
+            DEPTH += 1
+        WHAT IF THIS IS A DREAM C == 93
+            DEPTH -= 1
+        # Numbers in the input are single digits.
+        WHAT IF THIS IS A DREAM C >= 48 && C <= 57
+            OUT = list.append(OUT, (C - 48) * 8 + DEPTH)
+    TAKE IT BACK OUT
+
+# The pair at AT and AT + 1 becomes a 0 one level up.
+LEARN IT WELL EXPLODE(NUMS: [int], AT: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, N in NUMS
+        WHAT IF THIS IS A DREAM I == AT - 1
+            OUT = list.append(OUT, N + NUMS[AT] / 8 * 8)
+            GO ON
+        WHAT IF THIS IS A DREAM I == AT
+            OUT = list.append(OUT, 4)
+            GO ON
+        WHAT IF THIS IS A DREAM I == AT + 2
+            OUT = list.append(OUT, N + NUMS[AT + 1] / 8 * 8)
+            GO ON
+        WHAT IF THIS IS A DREAM I != AT + 1
+            OUT = list.append(OUT, N)
+    TAKE IT BACK OUT
+
+LEARN IT WELL SPLIT(NUMS: [int], AT: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, N in NUMS
+        WHAT IF THIS IS A DREAM I != AT
+            OUT = list.append(OUT, N)
+            GO ON
+        STAY HERE DEPTH = N % 8 + 1
+        OUT = list.append(OUT, N / 16 * 8 + DEPTH)
+        OUT = list.append(OUT, (N / 8 + 1) / 2 * 8 + DEPTH)
+    TAKE IT BACK OUT
+
+LEARN IT WELL REDUCE(NUMS: [int]) [int]
+    REPEAT I, N in NUMS
+        WHAT IF THIS IS A DREAM N % 8 == 5
+            TAKE IT BACK REDUCE(EXPLODE(NUMS, I))
+    REPEAT I, N in NUMS
+        WHAT IF THIS IS A DREAM N >= 80
+            TAKE IT BACK REDUCE(SPLIT(NUMS, I))
+    TAKE IT BACK NUMS
+
+LEARN IT WELL ADD(A: [int], B: [int]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT N in A
+        OUT = list.append(OUT, N + 1)
+    REPEAT N in B
+        OUT = list.append(OUT, N + 1)
+    TAKE IT BACK REDUCE(OUT)
+
+# The first two neighbours as deep as each other are always a pair.
+LEARN IT WELL MAGNITUDE(NUMS: [int]) int
+    LIQUID METAL AT = 0
+    REPEAT AT < list.length(NUMS) - 1 && NUMS[AT] % 8 != NUMS[AT + 1] % 8
+        AT += 1
+    WHAT IF THIS IS A DREAM AT == list.length(NUMS) - 1
+        TAKE IT BACK NUMS[0] / 8
+    LIQUID METAL OUT = NUMS[0..AT]
+    OUT = list.append(OUT, (NUMS[AT] / 8 * 3 + NUMS[AT + 1] / 8 * 2) * 8 + NUMS[AT] % 8 - 1)
+    REPEAT N in NUMS[AT + 2..list.length(NUMS)]
+        OUT = list.append(OUT, N)
+    TAKE IT BACK MAGNITUDE(OUT)
+
+# space: O(n)
+# time:  O(n*L^2)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM: [int] = []
+    REPEAT LINE in string.fields(DATA)
+        WHAT IF THIS IS A DREAM list.length(SUM) == 0
+            SUM = PARSE(LINE)
+        I GUESS NOT
+            SUM = ADD(SUM, PARSE(LINE))
+    TAKE IT BACK MAGNITUDE(SUM)
+
+# space: O(L)
+# time:  O(n^2 * L^2)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL BEST = 0
+    REPEAT I, A in string.fields(DATA)
+        REPEAT J, B in string.fields(DATA)
+            WHAT IF THIS IS A DREAM I == J
+                GO ON
+            STAY HERE N = MAGNITUDE(ADD(PARSE(A), PARSE(B)))
+            WHAT IF THIS IS A DREAM N > BEST
+                BEST = N
+    TAKE IT BACK BEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

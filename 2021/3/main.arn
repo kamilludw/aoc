@@ -1,0 +1,48 @@
+# https://adventofcode.com/2021/day/3
+
+LEARN IT WELL BINARY(LINE: string) int
+    TAKE IT BACK string.codePoints(LINE).fold(0, (N: int, C: int) int => N * 2 + C - 48)
+
+# The value of the leftmost bit.
+LEARN IT WELL TOP(DATA: string) int
+    TAKE IT BACK int.rotateLeft(1, string.length(string.fields(DATA)[0]) - 1)
+
+LEARN IT WELL ONES(NUMS: [int], BIT: int) int
+    TAKE IT BACK NUMS.fold(0, (SUM: int, N: int) int => SUM + N / BIT % 2)
+
+# space: O(n)
+# time:  O(n*m)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE NUMS = string.fields(DATA).map(BINARY)
+    LIQUID METAL GAMMA = 0
+    LIQUID METAL BIT = TOP(DATA)
+    REPEAT BIT > 0
+        WHAT IF THIS IS A DREAM ONES(NUMS, BIT) * 2 > list.length(NUMS)
+            GAMMA += BIT
+        BIT /= 2
+    # Epsilon is gamma with every bit flipped.
+    TAKE IT BACK GAMMA * (TOP(DATA) * 2 - 1 - GAMMA)
+
+LEARN IT WELL RATING(NUMS: [int], BIT: int, COMMON: bool) int
+    WHAT IF THIS IS A DREAM list.length(NUMS) == 1 || BIT == 0
+        TAKE IT BACK NUMS[0]
+    STAY HERE MOSTLY_ONES = ONES(NUMS, BIT) * 2 >= list.length(NUMS)
+    TAKE IT BACK RATING(NUMS.filter((N: int) bool => (N / BIT % 2 == 1) == (MOSTLY_ONES == COMMON)), BIT / 2, COMMON)
+
+# space: O(n)
+# time:  O(n*m)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE NUMS = string.fields(DATA).map(BINARY)
+    TAKE IT BACK RATING(NUMS, TOP(DATA), AFFIRMATIVE) * RATING(NUMS, TOP(DATA), NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

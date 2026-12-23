@@ -1,0 +1,154 @@
+# https://adventofcode.com/2021/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# A state is an int with a base 5 digit per space, 0 for empty and 1 to 4 for A
+# to D. The first seven are the hallway spaces to stop at, from the left, then
+# come the rooms, each from the top.
+LEARN IT WELL SPACE(ROOM: int, DEEP: int, DEPTH: int) int
+    TAKE IT BACK 7 + ROOM * DEPTH + DEEP
+
+# How far room ROOM is along the hallway from stop H.
+LEARN IT WELL ALONG(H: int, ROOM: int) int
+    STAY HERE N = [0, 1, 3, 5, 7, 9, 10][H] - ROOM * 2 - 2
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+WHAT'S IN THIS BURROW
+    # The powers of 5.
+    PLACES: [int]
+    DEPTH: int
+
+LEARN IT WELL WHO(B: BURROW, STATE: int, SPACE_AT: int) int
+    TAKE IT BACK STATE / B.PLACES[SPACE_AT] % 5
+
+# Whether the stops between H and the room are empty. Rooms open between stops
+# ROOM + 1 and ROOM + 2.
+LEARN IT WELL CLEAR(B: BURROW, STATE: int, H: int, ROOM: int) bool
+    LIQUID METAL I = H + 1
+    LIQUID METAL END = ROOM + 1
+    WHAT IF THIS IS A DREAM H > ROOM + 1
+        I = ROOM + 2
+        END = H - 1
+    REPEAT I <= END
+        WHAT IF THIS IS A DREAM WHO(B, STATE, I) != 0
+            TAKE IT BACK NEGATIVE
+        I += 1
+    TAKE IT BACK AFFIRMATIVE
+
+# How many spaces at the top of a room are empty, or -1 if anyone in it still
+# has to leave.
+LEARN IT WELL VACANT(B: BURROW, STATE: int, ROOM: int) int
+    LIQUID METAL EMPTY = 0
+    LIQUID METAL DEEP = 0
+    REPEAT DEEP < B.DEPTH
+        STAY HERE A = WHO(B, STATE, SPACE(ROOM, DEEP, B.DEPTH))
+        WHAT IF THIS IS A DREAM A == 0
+            EMPTY += 1
+        WHAT IF THIS IS A DREAM A != 0 && A != ROOM + 1
+            TAKE IT BACK -1
+        DEEP += 1
+    TAKE IT BACK EMPTY
+
+WHAT'S IN THIS MOVE
+    STATE: int
+    COST: int
+
+LEARN IT WELL SHIFT(B: BURROW, FROM: MOVE, SPACE_FROM: int, SPACE_TO: int, STEPS: int) MOVE
+    STAY HERE A = WHO(B, FROM.STATE, SPACE_FROM)
+    STAY HERE STATE = FROM.STATE + A * (B.PLACES[SPACE_TO] - B.PLACES[SPACE_FROM])
+    TAKE IT BACK MOVE(STATE = STATE, COST = FROM.COST + STEPS * [1, 10, 100, 1000][A - 1])
+
+# Going home is never worse than waiting, so if anyone can, that is the only
+# move to try.
+LEARN IT WELL MOVES(B: BURROW, FROM: MOVE) [MOVE]
+    REPEAT H in [0, 1, 2, 3, 4, 5, 6]
+        STAY HERE ROOM = WHO(B, FROM.STATE, H) - 1
+        WHAT IF THIS IS A DREAM ROOM < 0
+            GO ON
+        STAY HERE EMPTY = VACANT(B, FROM.STATE, ROOM)
+        WHAT IF THIS IS A DREAM EMPTY > 0 && CLEAR(B, FROM.STATE, H, ROOM)
+            TAKE IT BACK [SHIFT(B, FROM, H, SPACE(ROOM, EMPTY - 1, B.DEPTH), ALONG(H, ROOM) + EMPTY)]
+    LIQUID METAL OUT: [MOVE] = []
+    REPEAT ROOM in [0, 1, 2, 3]
+        WHAT IF THIS IS A DREAM VACANT(B, FROM.STATE, ROOM) >= 0
+            GO ON
+        LIQUID METAL TOP = 0
+        REPEAT WHO(B, FROM.STATE, SPACE(ROOM, TOP, B.DEPTH)) == 0
+            TOP += 1
+        REPEAT H in [0, 1, 2, 3, 4, 5, 6]
+            WHAT IF THIS IS A DREAM WHO(B, FROM.STATE, H) == 0 && CLEAR(B, FROM.STATE, H, ROOM)
+                OUT = list.append(OUT, SHIFT(B, FROM, SPACE(ROOM, TOP, B.DEPTH), H, ALONG(H, ROOM) + TOP + 1))
+    TAKE IT BACK OUT
+
+# LETTERS is the rows of the rooms from the top, each from the left.
+LEARN IT WELL ORGANISE(LETTERS: [int]) int
+    STAY HERE DEPTH = list.length(LETTERS) / 4
+    LIQUID METAL PLACES = [1]
+    REPEAT list.length(PLACES) < 7 + list.length(LETTERS)
+        PLACES = list.append(PLACES, PLACES[list.length(PLACES) - 1] * 5)
+    STAY HERE B = BURROW(PLACES = PLACES, DEPTH = DEPTH)
+    LIQUID METAL START = 0
+    LIQUID METAL GOAL = 0
+    REPEAT I, LETTER in LETTERS
+        STAY HERE PLACE = PLACES[SPACE(I % 4, I / 4, DEPTH)]
+        START += (LETTER - 64) * PLACE
+        GOAL += (I % 4 + 1) * PLACE
+    LIQUID METAL REACHED = [MOVE(STATE = START, COST = 0)]
+    # Positions in REACHED.
+    LIQUID METAL QUEUE = priority.push(priority.new(65536), 0, 0)
+    LIQUID METAL SETTLED: {int} = {}
+    REPEAT priority.length(QUEUE) > 0
+        # A full queue drops whatever is pushed.
+        WHAT IF THIS IS A DREAM priority.length(QUEUE) > 65500
+            TAKE IT BACK FAIL("too many states")
+        STAY HERE ID = priority.peek(QUEUE)
+        WHAT IF THIS IS A DREAM ID == NO CHANCE
+            ABORT MISSION
+        QUEUE = priority.pop(QUEUE)
+        STAY HERE FROM = REACHED[ID]
+        WHAT IF THIS IS A DREAM FROM.STATE == GOAL
+            TAKE IT BACK FROM.COST
+        WHAT IF THIS IS A DREAM set.contains(SETTLED, FROM.STATE)
+            GO ON
+        SETTLED = set.add(SETTLED, FROM.STATE)
+        REPEAT TO in MOVES(B, FROM)
+            WHAT IF THIS IS A DREAM !set.contains(SETTLED, TO.STATE)
+                QUEUE = priority.push(QUEUE, list.length(REACHED), TO.COST)
+                REACHED = list.append(REACHED, TO)
+    TAKE IT BACK FAIL("no way to organise them")
+
+LEARN IT WELL PARSE(DATA: string) [int]
+    TAKE IT BACK string.codePoints(DATA).filter((C: int) bool => C >= 65 && C <= 68)
+
+# space: O(states)
+# time:  O(states log states)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK ORGANISE(PARSE(DATA))
+
+# space: O(states)
+# time:  O(states log states)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE ROWS = PARSE(DATA)
+    LIQUID METAL ALL = ROWS[0..4]
+    REPEAT LETTER in string.codePoints("DCBADBAC")
+        ALL = list.append(ALL, LETTER)
+    REPEAT LETTER in ROWS[4..8]
+        ALL = list.append(ALL, LETTER)
+    TAKE IT BACK ORGANISE(ALL)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

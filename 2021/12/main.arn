@@ -1,0 +1,73 @@
+# https://adventofcode.com/2021/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+WHAT'S IN THIS CAVE
+    BIG: bool
+    LINKS: [int]
+
+LEARN IT WELL ID(IDS: {string: int}, NAME: string) int
+    STAY HERE N = IDS[NAME]
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("unknown cave")
+    TAKE IT BACK N
+
+# The start is cave 0 and the end is cave 1. Nothing links back to the start.
+LEARN IT WELL PARSE(DATA: string) [CAVE]
+    STAY HERE ENDS = string.fields(string.replace(DATA, "-", " "))
+    LIQUID METAL IDS = {"start": 0, "end": 1}
+    REPEAT NAME in ENDS
+        WHAT IF THIS IS A DREAM IDS[NAME] == NO CHANCE
+            IDS = map.put(IDS, NAME, map.length(IDS))
+    LIQUID METAL OUT: [CAVE] = []
+    REPEAT NAME, N in IDS
+        LIQUID METAL LINKS: [int] = []
+        REPEAT I, END in ENDS
+            STAY HERE TO = ID(IDS, ENDS[I / 2 * 2 + 1 - I % 2])
+            WHAT IF THIS IS A DREAM ID(IDS, END) == N && TO != 0
+                LINKS = list.append(LINKS, TO)
+        OUT = list.append(OUT, CAVE(BIG = string.codePoints(NAME)[0] < 97, LINKS = LINKS))
+    TAKE IT BACK OUT
+
+# The paths from AT to the end. SEEN has a bit for each small cave visited, and
+# SPARE is whether one of them may be visited again.
+LEARN IT WELL PATHS(CAVES: [CAVE], AT: int, SEEN: int, SPARE: bool) int
+    WHAT IF THIS IS A DREAM AT == 1
+        TAKE IT BACK 1
+    LIQUID METAL COUNT = 0
+    REPEAT TO in CAVES[AT].LINKS
+        STAY HERE BIT = int.rotateLeft(1, TO)
+        WHAT IF THIS IS A DREAM CAVES[TO].BIG
+            COUNT += PATHS(CAVES, TO, SEEN, SPARE)
+            GO ON
+        WHAT IF THIS IS A DREAM SEEN / BIT % 2 == 0
+            COUNT += PATHS(CAVES, TO, SEEN + BIT, SPARE)
+            GO ON
+        WHAT IF THIS IS A DREAM SPARE
+            COUNT += PATHS(CAVES, TO, SEEN, NEGATIVE)
+    TAKE IT BACK COUNT
+
+# space: O(V)
+# time:  O(paths)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PATHS(PARSE(DATA), 0, 0, NEGATIVE)
+
+# space: O(V)
+# time:  O(paths)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK PATHS(PARSE(DATA), 0, 0, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

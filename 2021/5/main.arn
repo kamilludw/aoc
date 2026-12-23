@@ -1,0 +1,65 @@
+# https://adventofcode.com/2021/day/5
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL SIGN(N: int) int
+    WHAT IF THIS IS A DREAM N > 0
+        TAKE IT BACK 1
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -1
+    TAKE IT BACK 0
+
+# 0,9 -> 5,9
+LEARN IT WELL OVERLAPS(DATA: string, DIAGONALS: bool) int
+    LIQUID METAL ONCE: {int} = {}
+    LIQUID METAL TWICE: {int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.split(string.replace(LINE, " -> ", ","), ",").map(NUMBER)
+        STAY HERE DX = SIGN(N[2] - N[0])
+        STAY HERE DY = SIGN(N[3] - N[1])
+        WHAT IF THIS IS A DREAM !DIAGONALS && DX != 0 && DY != 0
+            GO ON
+        # Coordinates are under 1000.
+        LIQUID METAL AT = N[0] * 1000 + N[1]
+        STAY HERE STEP = DX * 1000 + DY
+        STAY HERE END = N[2] * 1000 + N[3] + STEP
+        REPEAT
+            WHAT IF THIS IS A DREAM set.contains(ONCE, AT)
+                TWICE = set.add(TWICE, AT)
+            I GUESS NOT
+                ONCE = set.add(ONCE, AT)
+            AT += STEP
+            WHAT IF THIS IS A DREAM AT == END
+                ABORT MISSION
+    TAKE IT BACK set.length(TWICE)
+
+# space: O(grid)
+# time:  O(n*L)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK OVERLAPS(DATA, NEGATIVE)
+
+# space: O(grid)
+# time:  O(n*L)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK OVERLAPS(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

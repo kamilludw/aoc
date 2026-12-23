@@ -1,0 +1,57 @@
+# https://adventofcode.com/2021/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL FUEL(STEPS: int, RISING: bool) int
+    WHAT IF THIS IS A DREAM RISING
+        TAKE IT BACK STEPS * (STEPS + 1) / 2
+    TAKE IT BACK STEPS
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+LEARN IT WELL CHEAPEST(DATA: string, RISING: bool) int
+    STAY HERE CRABS = string.split(DATA, ",").map(NUMBER).sortby((N: int) int => N)
+    LIQUID METAL BEST = 9223372036854775807
+    LIQUID METAL TO = CRABS[0]
+    REPEAT TO <= CRABS[list.length(CRABS) - 1]
+        LIQUID METAL COST = 0
+        REPEAT CRAB in CRABS
+            COST += FUEL(ABS(CRAB - TO), RISING)
+        WHAT IF THIS IS A DREAM COST < BEST
+            BEST = COST
+        TO += 1
+    TAKE IT BACK BEST
+
+# space: O(n)
+# time:  O(n*range)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK CHEAPEST(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(n*range)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK CHEAPEST(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

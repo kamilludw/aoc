@@ -1,0 +1,93 @@
+# https://adventofcode.com/2021/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL PUT(LEVELS: bytes, AT: int, LEVEL: int) bytes
+    STAY HERE OUT = bytes.writeLE(LEVELS, AT, 1, LEVEL)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("bad write"))
+    TAKE IT BACK OUT
+
+# LEVELS has a border of 99 all round, and WIDTH includes it.
+WHAT'S IN THIS CAVE
+    LEVELS: bytes
+    WIDTH: int
+    FLASHES: int
+
+LEARN IT WELL PARSE(DATA: string) CAVE
+    STAY HERE ROWS = string.fields(DATA)
+    STAY HERE WIDTH = string.length(ROWS[0]) + 1
+    LIQUID METAL LEVELS = bytes.encode("")
+    REPEAT bytes.length(LEVELS) <= WIDTH
+        LEVELS = bytes.concat(LEVELS, bytes.fromInt(99))
+    STAY HERE EDGE = LEVELS
+    REPEAT ROW in ROWS
+        REPEAT C in string.codePoints(ROW)
+            LEVELS = bytes.concat(LEVELS, bytes.fromInt(C - 48))
+        LEVELS = bytes.concat(LEVELS, bytes.fromInt(99))
+    TAKE IT BACK CAVE(LEVELS = bytes.concat(LEVELS, EDGE), WIDTH = WIDTH, FLASHES = 0)
+
+LEARN IT WELL STEP(C: CAVE) CAVE
+    LIQUID METAL LEVELS = C.LEVELS
+    LIQUID METAL FLASHED: [int] = []
+    LIQUID METAL AT = C.WIDTH + 1
+    REPEAT AT < bytes.length(LEVELS)
+        STAY HERE LEVEL = bytes.at(LEVELS, AT) + 1
+        WHAT IF THIS IS A DREAM LEVEL < 99
+            LEVELS = PUT(LEVELS, AT, LEVEL)
+        WHAT IF THIS IS A DREAM LEVEL == 10
+            FLASHED = list.append(FLASHED, AT)
+        AT += 1
+    # FLASHED grows as flashes set off others.
+    LIQUID METAL DONE = 0
+    REPEAT DONE < list.length(FLASHED)
+        REPEAT ROW in [-C.WIDTH, 0, C.WIDTH]
+            REPEAT COL in [-1, 0, 1]
+                STAY HERE N = FLASHED[DONE] + ROW + COL
+                STAY HERE LEVEL = bytes.at(LEVELS, N) + 1
+                WHAT IF THIS IS A DREAM LEVEL < 99
+                    LEVELS = PUT(LEVELS, N, LEVEL)
+                WHAT IF THIS IS A DREAM LEVEL == 10
+                    FLASHED = list.append(FLASHED, N)
+        DONE += 1
+    REPEAT N in FLASHED
+        LEVELS = PUT(LEVELS, N, 0)
+    TAKE IT BACK CAVE(LEVELS = LEVELS, WIDTH = C.WIDTH, FLASHES = list.length(FLASHED))
+
+# space: O(R*C)
+# time:  O(steps*R*C)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL C = PARSE(DATA)
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL STEPS = 0
+    REPEAT STEPS < 100
+        C = STEP(C)
+        TOTAL += C.FLASHES
+        STEPS += 1
+    TAKE IT BACK TOTAL
+
+# space: O(R*C)
+# time:  O(steps*R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE ALL = string.length(string.join(string.fields(DATA), ""))
+    LIQUID METAL C = PARSE(DATA)
+    LIQUID METAL STEPS = 0
+    REPEAT C.FLASHES < ALL
+        C = STEP(C)
+        STEPS += 1
+    TAKE IT BACK STEPS
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

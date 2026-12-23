@@ -1,0 +1,65 @@
+# https://adventofcode.com/2021/day/15
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The lowest risk of reaching the far corner of TILES by TILES copies of the
+# map. A position is entered at the same risk from every side, so whichever
+# neighbour is settled first gives its total, and each is queued only once. The
+# queue then holds just the edge of the settled area, far below its limit of
+# 65,536.
+LEARN IT WELL LOWEST(DATA: string, TILES: int) int
+    STAY HERE ROWS = string.fields(DATA)
+    STAY HERE HEIGHT = list.length(ROWS)
+    STAY HERE WIDTH = string.length(ROWS[0])
+    STAY HERE MAP = bytes.encode(string.join(ROWS, ""))
+    STAY HERE COLS = WIDTH * TILES
+    STAY HERE CELLS = COLS * HEIGHT * TILES
+    LIQUID METAL SEEN = {0}
+    # An entry is a total * CELLS + a position.
+    LIQUID METAL QUEUE = priority.push(priority.new(65536), 0, 0)
+    REPEAT priority.length(QUEUE) > 0
+        STAY HERE ENTRY = priority.peek(QUEUE)
+        WHAT IF THIS IS A DREAM ENTRY == NO CHANCE
+            ABORT MISSION
+        QUEUE = priority.pop(QUEUE)
+        STAY HERE AT = ENTRY % CELLS
+        WHAT IF THIS IS A DREAM AT == CELLS - 1
+            TAKE IT BACK ENTRY / CELLS
+        REPEAT I, STEP in [1, -1, COLS, -COLS]
+            STAY HERE N = AT + STEP
+            WHAT IF THIS IS A DREAM N < 0 || N >= CELLS || I == 0 && N % COLS == 0 || I == 1 && AT % COLS == 0
+                GO ON
+            WHAT IF THIS IS A DREAM set.contains(SEEN, N)
+                GO ON
+            SEEN = set.add(SEEN, N)
+            STAY HERE ROW = N / COLS
+            STAY HERE COL = N % COLS
+            STAY HERE RISK = bytes.at(MAP, ROW % HEIGHT * WIDTH + COL % WIDTH) - 48 + ROW / HEIGHT + COL / WIDTH
+            STAY HERE TOTAL = ENTRY / CELLS + (RISK - 1) % 9 + 1
+            QUEUE = priority.push(QUEUE, TOTAL * CELLS + N, TOTAL)
+    TAKE IT BACK FAIL("no way through")
+
+# space: O(R*C)
+# time:  O(R*C log R*C)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK LOWEST(DATA, 1)
+
+# space: O(R*C)
+# time:  O(R*C log R*C)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK LOWEST(DATA, 5)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

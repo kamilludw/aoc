@@ -1,0 +1,95 @@
+# https://adventofcode.com/2021/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# SIGN is 1 if the cubes inside count as on and -1 if they cancel out some that
+# were counted twice.
+WHAT'S IN THIS CUBOID
+    SIGN: int
+    X1: int
+    X2: int
+    Y1: int
+    Y2: int
+    Z1: int
+    Z2: int
+
+# on x=10..12,y=10..12,z=10..12
+LEARN IT WELL PARSE(DATA: string) [CUBOID]
+    LIQUID METAL OUT: [CUBOID] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(string.replace(LINE, "..", " "), ",", " "), "=", " "))
+        LIQUID METAL SIGN = -1
+        WHAT IF THIS IS A DREAM W[0] == "on"
+            SIGN = 1
+        OUT = list.append(OUT, CUBOID(SIGN = SIGN, X1 = NUMBER(W[2]), X2 = NUMBER(W[3]), Y1 = NUMBER(W[5]), Y2 = NUMBER(W[6]), Z1 = NUMBER(W[8]), Z2 = NUMBER(W[9])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL MIN(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL MAX(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# The part of A inside B, which is inside out if they don't meet.
+LEARN IT WELL OVERLAP(A: CUBOID, B: CUBOID, SIGN: int) CUBOID
+    TAKE IT BACK CUBOID(SIGN = SIGN, X1 = MAX(A.X1, B.X1), X2 = MIN(A.X2, B.X2), Y1 = MAX(A.Y1, B.Y1), Y2 = MIN(A.Y2, B.Y2), Z1 = MAX(A.Z1, B.Z1), Z2 = MIN(A.Z2, B.Z2))
+
+LEARN IT WELL IS_EMPTY(C: CUBOID) bool
+    TAKE IT BACK C.X1 > C.X2 || C.Y1 > C.Y2 || C.Z1 > C.Z2
+
+LEARN IT WELL REBOOT(STEPS: [CUBOID]) int
+    LIQUID METAL COUNTED: [CUBOID] = []
+    REPEAT STEP in STEPS
+        # Stop counting whatever is already on in STEP, then count all of it.
+        REPEAT C in COUNTED
+            STAY HERE O = OVERLAP(C, STEP, -C.SIGN)
+            WHAT IF THIS IS A DREAM !IS_EMPTY(O)
+                COUNTED = list.append(COUNTED, O)
+        WHAT IF THIS IS A DREAM STEP.SIGN == 1
+            COUNTED = list.append(COUNTED, STEP)
+    LIQUID METAL ON = 0
+    REPEAT C in COUNTED
+        ON += C.SIGN * (C.X2 - C.X1 + 1) * (C.Y2 - C.Y1 + 1) * (C.Z2 - C.Z1 + 1)
+    TAKE IT BACK ON
+
+# Cuboids may cross the edge of the region.
+# space: O(n^2)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE REGION = CUBOID(SIGN = 1, X1 = -50, X2 = 50, Y1 = -50, Y2 = 50, Z1 = -50, Z2 = 50)
+    LIQUID METAL STEPS: [CUBOID] = []
+    REPEAT STEP in PARSE(DATA)
+        STAY HERE INSIDE = OVERLAP(STEP, REGION, STEP.SIGN)
+        WHAT IF THIS IS A DREAM !IS_EMPTY(INSIDE)
+            STEPS = list.append(STEPS, INSIDE)
+    TAKE IT BACK REBOOT(STEPS)
+
+# space: O(n^2)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK REBOOT(PARSE(DATA))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

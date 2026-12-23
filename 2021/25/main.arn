@@ -1,0 +1,51 @@
+# https://adventofcode.com/2021/day/25
+
+# The herd facing FACING (62 for > or 118 for v) moves once. NEXT is how far on
+# the neighbour is in a list of rows of COLS cells, and WRAP is the length of
+# the part of the list it wraps round in.
+LEARN IT WELL MARCH(CELLS: [int], FACING: int, NEXT: int, WRAP: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT AT, C in CELLS
+        STAY HERE FIRST = AT - AT % WRAP
+        WHAT IF THIS IS A DREAM C == FACING && CELLS[FIRST + (AT + NEXT) % WRAP] == 46
+            OUT = list.append(OUT, 46)
+            GO ON
+        WHAT IF THIS IS A DREAM C == 46 && CELLS[FIRST + (AT + WRAP - NEXT) % WRAP] == FACING
+            OUT = list.append(OUT, FACING)
+            GO ON
+        OUT = list.append(OUT, C)
+    TAKE IT BACK OUT
+
+LEARN IT WELL SAME(A: [int], B: [int]) bool
+    REPEAT I, C in A
+        WHAT IF THIS IS A DREAM C != B[I]
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# space: O(R*C)
+# time:  O(steps*R*C)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE ROWS = string.fields(DATA)
+    STAY HERE COLS = string.length(ROWS[0])
+    LIQUID METAL CELLS = string.codePoints(string.join(ROWS, ""))
+    LIQUID METAL STEPS = 1
+    REPEAT
+        STAY HERE EAST = MARCH(CELLS, 62, 1, COLS)
+        STAY HERE SOUTH = MARCH(EAST, 118, COLS, list.length(CELLS))
+        # A space that empties stays empty until the herd's next turn, so any
+        # move shows.
+        WHAT IF THIS IS A DREAM SAME(CELLS, SOUTH)
+            TAKE IT BACK STEPS
+        CELLS = SOUTH
+        STEPS += 1
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

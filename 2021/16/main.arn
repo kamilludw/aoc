@@ -1,0 +1,96 @@
+# https://adventofcode.com/2021/day/16
+
+WHAT'S IN THIS PACKET
+    VERSIONS: int
+    VALUE: int
+    END: int
+
+LEARN IT WELL PARSE(DATA: string) [int]
+    LIQUID METAL BITS: [int] = []
+    REPEAT C in string.codePoints(DATA)
+        LIQUID METAL DIGIT = C - 48
+        WHAT IF THIS IS A DREAM C >= 65
+            DIGIT = C - 55
+        REPEAT BIT in [8, 4, 2, 1]
+            BITS = list.append(BITS, DIGIT / BIT % 2)
+    TAKE IT BACK BITS
+
+LEARN IT WELL READ(BITS: [int], AT: int, SIZE: int) int
+    LIQUID METAL N = 0
+    LIQUID METAL I = AT
+    REPEAT I < AT + SIZE
+        N = N * 2 + BITS[I]
+        I += 1
+    TAKE IT BACK N
+
+LEARN IT WELL LITERAL(BITS: [int], START: int) PACKET
+    LIQUID METAL VALUE = 0
+    LIQUID METAL AT = START + 6
+    REPEAT
+        VALUE = VALUE * 16 + READ(BITS, AT + 1, 4)
+        AT += 5
+        WHAT IF THIS IS A DREAM BITS[AT - 5] == 0
+            ABORT MISSION
+    TAKE IT BACK PACKET(VERSIONS = READ(BITS, START, 3), VALUE = VALUE, END = AT)
+
+LEARN IT WELL ONE_IF(YES: bool) int
+    WHAT IF THIS IS A DREAM YES
+        TAKE IT BACK 1
+    TAKE IT BACK 0
+
+LEARN IT WELL COMBINE(TYPE: int, VALUES: [int]) int
+    WHAT IF THIS IS A DREAM TYPE == 0
+        TAKE IT BACK VALUES.fold(0, (SUM: int, V: int) int => SUM + V)
+    WHAT IF THIS IS A DREAM TYPE == 1
+        TAKE IT BACK VALUES.fold(1, (PRODUCT: int, V: int) int => PRODUCT * V)
+    WHAT IF THIS IS A DREAM TYPE == 2
+        TAKE IT BACK VALUES.sortby((V: int) int => V)[0]
+    WHAT IF THIS IS A DREAM TYPE == 3
+        TAKE IT BACK VALUES.sortby((V: int) int => -V)[0]
+    WHAT IF THIS IS A DREAM TYPE == 5
+        TAKE IT BACK ONE_IF(VALUES[0] > VALUES[1])
+    WHAT IF THIS IS A DREAM TYPE == 6
+        TAKE IT BACK ONE_IF(VALUES[0] < VALUES[1])
+    TAKE IT BACK ONE_IF(VALUES[0] == VALUES[1])
+
+LEARN IT WELL DECODE(BITS: [int], START: int) PACKET
+    STAY HERE TYPE = READ(BITS, START + 3, 3)
+    WHAT IF THIS IS A DREAM TYPE == 4
+        TAKE IT BACK LITERAL(BITS, START)
+    # Either the bits or the packets inside are counted.
+    STAY HERE BY_COUNT = BITS[START + 6] == 1
+    LIQUID METAL AT = START + 22
+    LIQUID METAL END = AT + READ(BITS, START + 7, 15)
+    WHAT IF THIS IS A DREAM BY_COUNT
+        AT = START + 18
+        END = READ(BITS, START + 7, 11)
+    LIQUID METAL VERSIONS = READ(BITS, START, 3)
+    LIQUID METAL VALUES: [int] = []
+    REPEAT BY_COUNT && list.length(VALUES) < END || !BY_COUNT && AT < END
+        STAY HERE INNER = DECODE(BITS, AT)
+        VERSIONS += INNER.VERSIONS
+        VALUES = list.append(VALUES, INNER.VALUE)
+        AT = INNER.END
+    TAKE IT BACK PACKET(VERSIONS = VERSIONS, VALUE = COMBINE(TYPE, VALUES), END = AT)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK DECODE(PARSE(DATA), 0).VERSIONS
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK DECODE(PARSE(DATA), 0).VALUE
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

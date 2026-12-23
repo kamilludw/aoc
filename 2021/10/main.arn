@@ -1,0 +1,57 @@
+# https://adventofcode.com/2021/day/10
+
+# The first closing bracket in LINE that matches nothing, or an empty string,
+# and the closing brackets still missing, the last one first.
+LEARN IT WELL CHECK(LINE: string) (string, [string])
+    LIQUID METAL MISSING: [string] = []
+    REPEAT C in string.split(LINE, "")
+        STAY HERE KIND = string.search("([\{<", C)
+        STAY HERE LAST = list.length(MISSING) - 1
+        WHAT IF THIS IS A DREAM KIND != NO CHANCE
+            MISSING = list.append(MISSING, [")", "]", "\}", ">"][KIND])
+        I GUESS NOT
+            WHAT IF THIS IS A DREAM LAST < 0 || MISSING[LAST] != C
+                TAKE IT BACK C, MISSING
+            MISSING = MISSING[0..LAST]
+    TAKE IT BACK "", MISSING
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL TOTAL = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ILLEGAL, _ = CHECK(LINE)
+        REPEAT I, C in [")", "]", "\}", ">"]
+            WHAT IF THIS IS A DREAM ILLEGAL == C
+                TOTAL += [3, 57, 1197, 25137][I]
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SCORES: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ILLEGAL, MISSING = CHECK(LINE)
+        WHAT IF THIS IS A DREAM ILLEGAL != ""
+            GO ON
+        LIQUID METAL SCORE = 0
+        LIQUID METAL I = list.length(MISSING) - 1
+        REPEAT I >= 0
+            STAY HERE KIND = string.search(")]\}>", MISSING[I])
+            WHAT IF THIS IS A DREAM KIND != NO CHANCE
+                SCORE = SCORE * 5 + KIND + 1
+            I -= 1
+        SCORES = list.append(SCORES, SCORE)
+    TAKE IT BACK SCORES.sortby((N: int) int => N)[list.length(SCORES) / 2]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
