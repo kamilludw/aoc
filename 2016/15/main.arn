@@ -1,0 +1,59 @@
+# https://adventofcode.com/2016/day/15
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS DISC
+    SIZE: int
+    START: int
+
+# Disc #1 has 5 positions; at time=0, it is at position 4.
+LEARN IT WELL PARSE(DATA: string) [DISC]
+    LIQUID METAL OUT: [DISC] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(LINE, ".", ""))
+        OUT = list.append(OUT, DISC(SIZE = NUMBER(W[3]), START = NUMBER(W[11])))
+    TAKE IT BACK OUT
+
+# The capsule reaches disc I after I + 1 seconds.
+LEARN IT WELL FALLS(DISCS: [DISC], T: int) bool
+    REPEAT I, D in DISCS
+        WHAT IF THIS IS A DREAM (D.START + I + 1 + T) % D.SIZE != 0
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL FIRST_TIME(DISCS: [DISC]) int
+    LIQUID METAL T = 0
+    REPEAT !FALLS(DISCS, T)
+        T += 1
+    TAKE IT BACK T
+
+# space: O(n)
+# time:  O(t)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK FIRST_TIME(PARSE(DATA))
+
+# space: O(n)
+# time:  O(t)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK FIRST_TIME(list.append(PARSE(DATA), DISC(SIZE = 11, START = 0)))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

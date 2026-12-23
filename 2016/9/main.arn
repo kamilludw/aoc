@@ -1,0 +1,52 @@
+# https://adventofcode.com/2016/day/9
+
+# The decompressed length of TEXT from START up to END. A marker (8x2) repeats the
+# next 8 characters twice. DEEP means those can hold markers too.
+LEARN IT WELL SIZE(TEXT: bytes, START: int, END: int, DEEP: bool) int
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL AT = START
+    REPEAT AT < END
+        WHAT IF THIS IS A DREAM bytes.at(TEXT, AT) != 40
+            TOTAL += 1
+            AT += 1
+            GO ON
+        # Read both numbers, moving the first to SPAN at the x.
+        LIQUID METAL SPAN = 0
+        LIQUID METAL N = 0
+        AT += 1
+        REPEAT bytes.at(TEXT, AT) != 41
+            WHAT IF THIS IS A DREAM bytes.at(TEXT, AT) == 120
+                SPAN = N
+                N = 0
+            I GUESS NOT
+                N = N * 10 + bytes.at(TEXT, AT) - 48
+            AT += 1
+        AT += 1
+        WHAT IF THIS IS A DREAM DEEP
+            TOTAL += N * SIZE(TEXT, AT, AT + SPAN, DEEP)
+        I GUESS NOT
+            TOTAL += N * SPAN
+        AT += SPAN
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SIZE(bytes.encode(DATA), 0, string.length(DATA), NEGATIVE)
+
+# space: O(n + d) d = marker depth
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SIZE(bytes.encode(DATA), 0, string.length(DATA), AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

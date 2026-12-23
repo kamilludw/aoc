@@ -1,0 +1,96 @@
+# https://adventofcode.com/2016/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS DISK
+    X: int
+    Y: int
+    SIZE: int
+    USED: int
+    AVAIL: int
+
+# Two lines of headings, then:
+# /dev/grid/node-x0-y0     92T   68T    24T   73%
+LEARN IT WELL PARSE(DATA: string) [DISK]
+    LIQUID METAL OUT: [DISK] = []
+    REPEAT I, LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM I < 2
+            GO ON
+        STAY HERE W = string.fields(string.replace(LINE, "T", ""))
+        STAY HERE NAME = string.split(W[0], "-")
+        STAY HERE X = NUMBER(string.replace(NAME[1], "x", ""))
+        STAY HERE Y = NUMBER(string.replace(NAME[2], "y", ""))
+        OUT = list.append(OUT, DISK(X = X, Y = Y, SIZE = NUMBER(W[1]), USED = NUMBER(W[2]), AVAIL = NUMBER(W[3])))
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE DISKS = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT I, A in DISKS
+        REPEAT J, B in DISKS
+            WHAT IF THIS IS A DREAM I != J && A.USED > 0 && A.USED <= B.AVAIL
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL KEY(X: int, Y: int) int
+    TAKE IT BACK X * 1000 + Y
+
+LEARN IT WELL EMPTY(DISKS: [DISK]) DISK
+    REPEAT D in DISKS
+        WHAT IF THIS IS A DREAM D.USED == 0
+            TAKE IT BACK D
+    TAKE IT BACK DISKS[FAIL("no empty disk")]
+
+# Real grids have one empty disk, and data moves by sliding it into that gap. A
+# few disks hold too much to move and act as walls. So bring the gap next to the
+# goal data, then each step of the data takes 5 moves: one for the data and four
+# to bring the gap round in front again. The last step needs only the one.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE DISKS = PARSE(DATA)
+    STAY HERE GAP = EMPTY(DISKS)
+    LIQUID METAL UNSEEN: {int} = {}
+    LIQUID METAL GOAL = 0
+    REPEAT D in DISKS
+        WHAT IF THIS IS A DREAM D.USED <= GAP.SIZE
+            UNSEEN = set.add(UNSEEN, KEY(D.X, D.Y))
+        WHAT IF THIS IS A DREAM D.X > GOAL
+            GOAL = D.X
+    LIQUID METAL FRONTIER = [KEY(GAP.X, GAP.Y)]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            WHAT IF THIS IS A DREAM AT == KEY(GOAL - 1, 0)
+                TAKE IT BACK STEPS + 1 + 5 * (GOAL - 1)
+            REPEAT TO in [AT + 1000, AT - 1000, AT + 1, AT - 1]
+                WHAT IF THIS IS A DREAM set.contains(UNSEEN, TO)
+                    UNSEEN = set.delete(UNSEEN, TO)
+                    NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+        STEPS += 1
+    TAKE IT BACK FAIL("the gap cannot reach the goal")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

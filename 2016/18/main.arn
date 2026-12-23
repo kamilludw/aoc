@@ -1,0 +1,49 @@
+# https://adventofcode.com/2016/day/18
+
+# Rows hold 1 for a safe tile, with a safe border tile at each end. The four trap
+# rules come down to left and right being different.
+LEARN IT WELL SAFE_TILES(DATA: string, ROWS: int) int
+    STAY HERE LAST = string.length(DATA) + 1
+    LIQUID METAL ROW: [int] = []
+    REPEAT TILE in string.split(".{DATA}.", "")
+        WHAT IF THIS IS A DREAM TILE == "."
+            ROW = list.append(ROW, 1)
+        I GUESS NOT
+            ROW = list.append(ROW, 0)
+    LIQUID METAL SAFE = 0
+    LIQUID METAL LEFT = ROWS
+    REPEAT LEFT > 0
+        LIQUID METAL NEXT = [1]
+        LIQUID METAL I = 1
+        REPEAT I < LAST
+            SAFE += ROW[I]
+            WHAT IF THIS IS A DREAM ROW[I - 1] == ROW[I + 1]
+                NEXT = list.append(NEXT, 1)
+            I GUESS NOT
+                NEXT = list.append(NEXT, 0)
+            I += 1
+        ROW = list.append(NEXT, 1)
+        LEFT -= 1
+    TAKE IT BACK SAFE
+
+# space: O(w)
+# time:  O(w * rows)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SAFE_TILES(DATA, 40)
+
+# space: O(w)
+# time:  O(w * rows)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SAFE_TILES(DATA, 400000)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

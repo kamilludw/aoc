@@ -1,0 +1,120 @@
+# https://adventofcode.com/2016/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT THE HELL ARE YOU OP
+    COPY
+    INC
+    DEC
+    JUMP
+
+# Register REG, counting from a, or the number N if REG is 4.
+WHAT'S IN THIS ARG
+    REG: int
+    N: int
+
+WHAT'S IN THIS INSTR
+    OP: OP
+    X: ARG
+    Y: ARG
+
+WHAT'S IN THIS REGS
+    A: int
+    B: int
+    C: int
+    D: int
+
+LEARN IT WELL OPCODE(WORD: string) OP
+    WHAT IF THIS IS A DREAM WORD == "cpy"
+        TAKE IT BACK OP.COPY
+    WHAT IF THIS IS A DREAM WORD == "inc"
+        TAKE IT BACK OP.INC
+    WHAT IF THIS IS A DREAM WORD == "dec"
+        TAKE IT BACK OP.DEC
+    TAKE IT BACK OP.JUMP
+
+LEARN IT WELL OPERAND(WORD: string) ARG
+    REPEAT I, NAME in ["a", "b", "c", "d"]
+        WHAT IF THIS IS A DREAM WORD == NAME
+            TAKE IT BACK ARG(REG = I, N = 0)
+    TAKE IT BACK ARG(REG = 4, N = NUMBER(WORD))
+
+LEARN IT WELL PARSE(DATA: string) [INSTR]
+    LIQUID METAL OUT: [INSTR] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields("{LINE} 0")
+        OUT = list.append(OUT, INSTR(OP = OPCODE(W[0]), X = OPERAND(W[1]), Y = OPERAND(W[2])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL VALUE(R: REGS, X: ARG) int
+    WHAT IF THIS IS A DREAM X.REG == 0
+        TAKE IT BACK R.A
+    WHAT IF THIS IS A DREAM X.REG == 1
+        TAKE IT BACK R.B
+    WHAT IF THIS IS A DREAM X.REG == 2
+        TAKE IT BACK R.C
+    WHAT IF THIS IS A DREAM X.REG == 3
+        TAKE IT BACK R.D
+    TAKE IT BACK X.N
+
+LEARN IT WELL SET(R: REGS, X: ARG, V: int) REGS
+    WHAT IF THIS IS A DREAM X.REG == 0
+        TAKE IT BACK REGS(A = V, B = R.B, C = R.C, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 1
+        TAKE IT BACK REGS(A = R.A, B = V, C = R.C, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 2
+        TAKE IT BACK REGS(A = R.A, B = R.B, C = V, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 3
+        TAKE IT BACK REGS(A = R.A, B = R.B, C = R.C, D = V)
+    TAKE IT BACK R
+
+LEARN IT WELL RUN(DATA: string, START: REGS) int
+    STAY HERE PROG = PARSE(DATA)
+    LIQUID METAL R = START
+    LIQUID METAL PC = 0
+    REPEAT PC < list.length(PROG)
+        STAY HERE IN = PROG[PC]
+        STAY HERE X = VALUE(R, IN.X)
+        PC += 1
+        HOW DO I LOOK IN.OP
+            COPY
+                R = SET(R, IN.Y, X)
+            INC
+                R = SET(R, IN.X, X + 1)
+            DEC
+                R = SET(R, IN.X, X - 1)
+            JUMP
+                WHAT IF THIS IS A DREAM X != 0
+                    PC += VALUE(R, IN.Y) - 1
+    TAKE IT BACK R.A
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(DATA, REGS(A = 0, B = 0, C = 0, D = 0))
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(DATA, REGS(A = 0, B = 0, C = 1, D = 0))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

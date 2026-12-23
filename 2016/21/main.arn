@@ -1,0 +1,128 @@
+# https://adventofcode.com/2016/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT THE HELL ARE YOU KIND
+    SWAP
+    ROTATE
+    REVERSE
+    MOVE
+
+# SWAP, REVERSE and MOVE use positions A and B. ROTATE goes right by A.
+WHAT'S IN THIS STEP
+    KIND: KIND
+    A: int
+    B: int
+
+LEARN IT WELL INDEX(PW: [string], LETTER: string) int
+    REPEAT I, L in PW
+        WHAT IF THIS IS A DREAM L == LETTER
+            TAKE IT BACK I
+    TAKE IT BACK FAIL("letter not in password")
+
+# How far right to rotate for a letter at position I.
+LEARN IT WELL SPIN(I: int) int
+    WHAT IF THIS IS A DREAM I >= 4
+        TAKE IT BACK I + 2
+    TAKE IT BACK I + 1
+
+# The rotation that brought a letter to position NOW. With eight letters only
+# one fits.
+LEARN IT WELL SPUN(NOW: int, SIZE: int) int
+    LIQUID METAL I = 0
+    REPEAT (I + SPIN(I)) % SIZE != NOW
+        I += 1
+    TAKE IT BACK SPIN(I)
+
+# What LINE does to PW, or what undoes it.
+LEARN IT WELL READ(LINE: string, PW: [string], UNDO: bool) STEP
+    STAY HERE W = string.fields(LINE)
+    WHAT IF THIS IS A DREAM W[0] == "swap" && W[1] == "letter"
+        TAKE IT BACK STEP(KIND = KIND.SWAP, A = INDEX(PW, W[2]), B = INDEX(PW, W[5]))
+    WHAT IF THIS IS A DREAM W[0] == "swap"
+        TAKE IT BACK STEP(KIND = KIND.SWAP, A = NUMBER(W[2]), B = NUMBER(W[5]))
+    WHAT IF THIS IS A DREAM W[0] == "reverse"
+        TAKE IT BACK STEP(KIND = KIND.REVERSE, A = NUMBER(W[2]), B = NUMBER(W[4]))
+    WHAT IF THIS IS A DREAM W[0] == "move" && UNDO
+        TAKE IT BACK STEP(KIND = KIND.MOVE, A = NUMBER(W[5]), B = NUMBER(W[2]))
+    WHAT IF THIS IS A DREAM W[0] == "move"
+        TAKE IT BACK STEP(KIND = KIND.MOVE, A = NUMBER(W[2]), B = NUMBER(W[5]))
+    WHAT IF THIS IS A DREAM W[1] == "based" && UNDO
+        TAKE IT BACK STEP(KIND = KIND.ROTATE, A = -SPUN(INDEX(PW, W[6]), list.length(PW)), B = 0)
+    WHAT IF THIS IS A DREAM W[1] == "based"
+        TAKE IT BACK STEP(KIND = KIND.ROTATE, A = SPIN(INDEX(PW, W[6])), B = 0)
+    WHAT IF THIS IS A DREAM (W[1] == "left") != UNDO
+        TAKE IT BACK STEP(KIND = KIND.ROTATE, A = -NUMBER(W[2]), B = 0)
+    TAKE IT BACK STEP(KIND = KIND.ROTATE, A = NUMBER(W[2]), B = 0)
+
+# Where the letter that ends up at position I comes from.
+LEARN IT WELL SOURCE(S: STEP, I: int, SIZE: int) int
+    HOW DO I LOOK S.KIND
+        SWAP
+            WHAT IF THIS IS A DREAM I == S.A
+                TAKE IT BACK S.B
+            WHAT IF THIS IS A DREAM I == S.B
+                TAKE IT BACK S.A
+            TAKE IT BACK I
+        ROTATE
+            TAKE IT BACK ((I - S.A) % SIZE + SIZE) % SIZE
+        REVERSE
+            WHAT IF THIS IS A DREAM I >= S.A && I <= S.B
+                TAKE IT BACK S.A + S.B - I
+            TAKE IT BACK I
+        MOVE
+            WHAT IF THIS IS A DREAM I == S.B
+                TAKE IT BACK S.A
+            WHAT IF THIS IS A DREAM I >= S.A && I < S.B
+                TAKE IT BACK I + 1
+            WHAT IF THIS IS A DREAM I > S.B && I <= S.A
+                TAKE IT BACK I - 1
+            TAKE IT BACK I
+
+LEARN IT WELL APPLY(LINE: string, PW: [string], UNDO: bool) [string]
+    STAY HERE S = READ(LINE, PW, UNDO)
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < list.length(PW)
+        OUT = list.append(OUT, PW[SOURCE(S, list.length(OUT), list.length(PW))])
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    LIQUID METAL PW = string.split("abcdefgh", "")
+    REPEAT LINE in string.split(DATA, "\n")
+        PW = APPLY(LINE, PW, NEGATIVE)
+    TAKE IT BACK string.join(PW, "")
+
+# Undo every step, last one first.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE LINES = string.split(DATA, "\n")
+    LIQUID METAL PW = string.split("fbgdceah", "")
+    LIQUID METAL I = list.length(LINES) - 1
+    REPEAT I >= 0
+        PW = APPLY(LINES[I], PW, AFFIRMATIVE)
+        I -= 1
+    TAKE IT BACK string.join(PW, "")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,83 @@
+# https://adventofcode.com/2016/day/1
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Facing 0 north, 1 east, 2 south, 3 west.
+LEARN IT WELL TURN(FACING: int, WAY: string) int
+    WHAT IF THIS IS A DREAM WAY == "R"
+        TAKE IT BACK (FACING + 1) % 4
+    TAKE IT BACK (FACING + 3) % 4
+
+LEARN IT WELL DX(FACING: int) int
+    TAKE IT BACK [0, 1, 0, -1][FACING]
+
+LEARN IT WELL DY(FACING: int) int
+    TAKE IT BACK [1, 0, -1, 0][FACING]
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# "R2, L3" as R, 2, L, 3.
+LEARN IT WELL PARSE(DATA: string) [string]
+    TAKE IT BACK string.fields(string.replace(string.replace(string.replace(DATA, ",", " "), "R", "R "), "L", "L "))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE W = PARSE(DATA)
+    LIQUID METAL FACING = 0
+    LIQUID METAL X = 0
+    LIQUID METAL Y = 0
+    LIQUID METAL I = 0
+    REPEAT I < list.length(W)
+        FACING = TURN(FACING, W[I])
+        X += DX(FACING) * NUMBER(W[I + 1])
+        Y += DY(FACING) * NUMBER(W[I + 1])
+        I += 2
+    TAKE IT BACK ABS(X) + ABS(Y)
+
+# space: O(steps)
+# time:  O(steps)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE W = PARSE(DATA)
+    LIQUID METAL FACING = 0
+    LIQUID METAL X = 0
+    LIQUID METAL Y = 0
+    LIQUID METAL SEEN = {0}
+    LIQUID METAL I = 0
+    REPEAT I < list.length(W)
+        FACING = TURN(FACING, W[I])
+        LIQUID METAL LEFT = NUMBER(W[I + 1])
+        REPEAT LEFT > 0
+            X += DX(FACING)
+            Y += DY(FACING)
+            STAY HERE KEY = X * 1000000 + Y
+            WHAT IF THIS IS A DREAM set.contains(SEEN, KEY)
+                TAKE IT BACK ABS(X) + ABS(Y)
+            SEEN = set.add(SEEN, KEY)
+            LEFT -= 1
+        I += 2
+    TAKE IT BACK FAIL("no place visited twice")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

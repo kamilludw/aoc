@@ -1,0 +1,136 @@
+# https://adventofcode.com/2016/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Which element is which makes no difference, so a state only counts how many
+# chip and generator pairs are at each of the 16 combinations of floors: three
+# bits for each CHIP * 4 + GENERATOR, up to 7 pairs. The top bits are the lift's
+# floor.
+LEARN IT WELL PLACE(COMBO: int) int
+    TAKE IT BACK int.rotateLeft(1, COMBO * 3)
+
+LEARN IT WELL LIFT(STATE: int) int
+    TAKE IT BACK STATE / PLACE(16)
+
+LEARN IT WELL COUNT(STATE: int, COMBO: int) int
+    TAKE IT BACK STATE / PLACE(COMBO) % 8
+
+# The first floor contains a polonium generator, a thulium generator, a
+# thulium-compatible microchip, ...
+LEARN IT WELL PARSE(DATA: string) int
+    LIQUID METAL CHIPS: {string: int} = {}
+    LIQUID METAL GENERATORS: {string: int} = {}
+    REPEAT FLOOR, LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(LINE, ",", " "), ".", " "))
+        REPEAT I, WORD in W
+            WHAT IF THIS IS A DREAM WORD == "generator"
+                GENERATORS = map.put(GENERATORS, W[I - 1], FLOOR)
+            WHAT IF THIS IS A DREAM WORD == "microchip"
+                CHIPS = map.put(CHIPS, string.cut(W[I - 1], "-")[0], FLOOR)
+    WHAT IF THIS IS A DREAM map.length(CHIPS) > 5
+        TAKE IT BACK FAIL("too many pairs")
+    LIQUID METAL STATE = 0
+    REPEAT NAME, CHIP in CHIPS
+        STAY HERE GENERATOR = GENERATORS[NAME]
+        WHAT IF THIS IS A DREAM GENERATOR == NO CHANCE
+            TAKE IT BACK FAIL("chip without a generator")
+        STATE += PLACE(CHIP * 4 + GENERATOR)
+    TAKE IT BACK STATE
+
+# A chip away from its generator is fried by any other generator on its floor.
+LEARN IT WELL SAFE(STATE: int) bool
+    LIQUID METAL FLOOR = 0
+    REPEAT FLOOR < 4
+        LIQUID METAL CHIP = NEGATIVE
+        LIQUID METAL GENERATOR = NEGATIVE
+        LIQUID METAL OTHER = 0
+        REPEAT OTHER < 4
+            CHIP = CHIP || OTHER != FLOOR && COUNT(STATE, FLOOR * 4 + OTHER) > 0
+            GENERATOR = GENERATOR || COUNT(STATE, OTHER * 4 + FLOOR) > 0
+            OTHER += 1
+        WHAT IF THIS IS A DREAM CHIP && GENERATOR
+            TAKE IT BACK NEGATIVE
+        FLOOR += 1
+    TAKE IT BACK AFFIRMATIVE
+
+# Every state from moving one item between floors, leaving the lift where it is.
+LEARN IT WELL CARRY(STATE: int, FROM: int, TO: int) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL OTHER = 0
+    REPEAT OTHER < 4
+        WHAT IF THIS IS A DREAM COUNT(STATE, FROM * 4 + OTHER) > 0
+            OUT = list.append(OUT, STATE - PLACE(FROM * 4 + OTHER) + PLACE(TO * 4 + OTHER))
+        WHAT IF THIS IS A DREAM COUNT(STATE, OTHER * 4 + FROM) > 0
+            OUT = list.append(OUT, STATE - PLACE(OTHER * 4 + FROM) + PLACE(OTHER * 4 + TO))
+        OTHER += 1
+    TAKE IT BACK OUT
+
+# Every safe state one lift ride away with one or two items.
+LEARN IT WELL RIDES(STATE: int) [int]
+    STAY HERE FROM = LIFT(STATE)
+    LIQUID METAL OUT: [int] = []
+    REPEAT TO in [FROM + 1, FROM - 1]
+        WHAT IF THIS IS A DREAM TO < 0 || TO > 3
+            GO ON
+        REPEAT ONE in CARRY(STATE + (TO - FROM) * PLACE(16), FROM, TO)
+            WHAT IF THIS IS A DREAM SAFE(ONE)
+                OUT = list.append(OUT, ONE)
+            REPEAT TWO in CARRY(ONE, FROM, TO)
+                WHAT IF THIS IS A DREAM SAFE(TWO)
+                    OUT = list.append(OUT, TWO)
+    TAKE IT BACK OUT
+
+LEARN IT WELL BFS(START: int, PAIRS: int) int
+    # Everything on the top floor.
+    STAY HERE GOAL = 3 * PLACE(16) + PAIRS * PLACE(15)
+    LIQUID METAL SEEN = {START}
+    LIQUID METAL FRONTIER = [START]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT STATE in FRONTIER
+            WHAT IF THIS IS A DREAM STATE == GOAL
+                TAKE IT BACK STEPS
+            REPEAT S in RIDES(STATE)
+                WHAT IF THIS IS A DREAM !set.contains(SEEN, S)
+                    SEEN = set.add(SEEN, S)
+                    NEXT = list.append(NEXT, S)
+        FRONTIER = NEXT
+        STEPS += 1
+    TAKE IT BACK FAIL("no way up")
+
+LEARN IT WELL PAIRS_IN(STATE: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL COMBO = 0
+    REPEAT COMBO < 16
+        OUT += COUNT(STATE, COMBO)
+        COMBO += 1
+    TAKE IT BACK OUT
+
+# space: O(states)
+# time:  O(states)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE START = PARSE(DATA)
+    TAKE IT BACK BFS(START, PAIRS_IN(START))
+
+# Two more pairs on the first floor.
+# space: O(states)
+# time:  O(states)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE START = PARSE(DATA) + 2 * PLACE(0)
+    TAKE IT BACK BFS(START, PAIRS_IN(START))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

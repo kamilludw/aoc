@@ -1,0 +1,65 @@
+# https://adventofcode.com/2016/day/7
+
+# Text outside and inside brackets alternates, so even parts are supernets and
+# odd parts are hypernets.
+LEARN IT WELL PARTS(LINE: string) [string]
+    TAKE IT BACK string.split(string.replace(LINE, "]", "["), "[")
+
+LEARN IT WELL HAS_ABBA(PART: string) bool
+    STAY HERE C = string.codePoints(PART)
+    LIQUID METAL I = 3
+    REPEAT I < list.length(C)
+        WHAT IF THIS IS A DREAM C[I - 3] != C[I - 2] && C[I - 3] == C[I] && C[I - 2] == C[I - 1]
+            TAKE IT BACK AFFIRMATIVE
+        I += 1
+    TAKE IT BACK NEGATIVE
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        LIQUID METAL OUTSIDE = NEGATIVE
+        LIQUID METAL INSIDE = NEGATIVE
+        REPEAT I, PART in PARTS(LINE)
+            WHAT IF THIS IS A DREAM I % 2 == 0
+                OUTSIDE = OUTSIDE || HAS_ABBA(PART)
+            I GUESS NOT
+                INSIDE = INSIDE || HAS_ABBA(PART)
+        WHAT IF THIS IS A DREAM OUTSIDE && !INSIDE
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        # Every aba outside and bab inside, both keyed as ab.
+        LIQUID METAL ABA: {int} = {}
+        LIQUID METAL BAB: {int} = {}
+        REPEAT I, PART in PARTS(LINE)
+            STAY HERE C = string.codePoints(PART)
+            LIQUID METAL J = 2
+            REPEAT J < list.length(C)
+                WHAT IF THIS IS A DREAM C[J] == C[J - 2] && C[J] != C[J - 1]
+                    WHAT IF THIS IS A DREAM I % 2 == 0
+                        ABA = set.add(ABA, C[J] * 256 + C[J - 1])
+                    I GUESS NOT
+                        BAB = set.add(BAB, C[J - 1] * 256 + C[J])
+                J += 1
+        WHAT IF THIS IS A DREAM set.length(set.intersection(ABA, BAB)) > 0
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

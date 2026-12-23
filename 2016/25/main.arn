@@ -1,0 +1,128 @@
+# https://adventofcode.com/2016/day/25
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT THE HELL ARE YOU OP
+    COPY
+    INC
+    DEC
+    JUMP
+    OUT
+
+# Register REG, counting from a, or the number N if REG is 4.
+WHAT'S IN THIS ARG
+    REG: int
+    N: int
+
+WHAT'S IN THIS INSTR
+    OP: OP
+    X: ARG
+    Y: ARG
+
+WHAT'S IN THIS REGS
+    A: int
+    B: int
+    C: int
+    D: int
+
+LEARN IT WELL OPCODE(WORD: string) OP
+    WHAT IF THIS IS A DREAM WORD == "cpy"
+        TAKE IT BACK OP.COPY
+    WHAT IF THIS IS A DREAM WORD == "inc"
+        TAKE IT BACK OP.INC
+    WHAT IF THIS IS A DREAM WORD == "dec"
+        TAKE IT BACK OP.DEC
+    WHAT IF THIS IS A DREAM WORD == "jnz"
+        TAKE IT BACK OP.JUMP
+    TAKE IT BACK OP.OUT
+
+LEARN IT WELL OPERAND(WORD: string) ARG
+    REPEAT I, NAME in ["a", "b", "c", "d"]
+        WHAT IF THIS IS A DREAM WORD == NAME
+            TAKE IT BACK ARG(REG = I, N = 0)
+    TAKE IT BACK ARG(REG = 4, N = NUMBER(WORD))
+
+LEARN IT WELL PARSE(DATA: string) [INSTR]
+    LIQUID METAL OUT: [INSTR] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields("{LINE} 0")
+        OUT = list.append(OUT, INSTR(OP = OPCODE(W[0]), X = OPERAND(W[1]), Y = OPERAND(W[2])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL VALUE(R: REGS, X: ARG) int
+    WHAT IF THIS IS A DREAM X.REG == 0
+        TAKE IT BACK R.A
+    WHAT IF THIS IS A DREAM X.REG == 1
+        TAKE IT BACK R.B
+    WHAT IF THIS IS A DREAM X.REG == 2
+        TAKE IT BACK R.C
+    WHAT IF THIS IS A DREAM X.REG == 3
+        TAKE IT BACK R.D
+    TAKE IT BACK X.N
+
+LEARN IT WELL SET(R: REGS, X: ARG, V: int) REGS
+    WHAT IF THIS IS A DREAM X.REG == 0
+        TAKE IT BACK REGS(A = V, B = R.B, C = R.C, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 1
+        TAKE IT BACK REGS(A = R.A, B = V, C = R.C, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 2
+        TAKE IT BACK REGS(A = R.A, B = R.B, C = V, D = R.D)
+    WHAT IF THIS IS A DREAM X.REG == 3
+        TAKE IT BACK REGS(A = R.A, B = R.B, C = R.C, D = V)
+    TAKE IT BACK R
+
+# Whether the first 100 outputs go 0, 1, 0, 1. Real programs send the bits of a
+# number over and over, so that is long enough to be sure.
+LEARN IT WELL CLOCK(PROG: [INSTR], START: int) bool
+    LIQUID METAL R = REGS(A = START, B = 0, C = 0, D = 0)
+    LIQUID METAL SENT = 0
+    LIQUID METAL PC = 0
+    REPEAT PC < list.length(PROG) && SENT < 100
+        STAY HERE IN = PROG[PC]
+        STAY HERE X = VALUE(R, IN.X)
+        PC += 1
+        HOW DO I LOOK IN.OP
+            COPY
+                R = SET(R, IN.Y, X)
+            INC
+                R = SET(R, IN.X, X + 1)
+            DEC
+                R = SET(R, IN.X, X - 1)
+            JUMP
+                WHAT IF THIS IS A DREAM X != 0
+                    PC += VALUE(R, IN.Y) - 1
+            OUT
+                WHAT IF THIS IS A DREAM X != SENT % 2
+                    TAKE IT BACK NEGATIVE
+                SENT += 1
+    TAKE IT BACK SENT == 100
+
+# Day 25 has no part 2.
+# space: O(n)
+# time:  O(a * steps)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PROG = PARSE(DATA)
+    LIQUID METAL A = 1
+    REPEAT !CLOCK(PROG, A)
+        A += 1
+    TAKE IT BACK A
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

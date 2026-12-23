@@ -1,0 +1,229 @@
+# https://adventofcode.com/2016/day/14
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# MD5 needs bitwise operations and Arnie has none, so BITS holds a table per
+# round of what its mixing function does to three hex digits, indexed by
+# B * 256 + C * 16 + D. The other lists have an entry per step: the constant to
+# add, the rotation as a power of 2 and the block word to use.
+WHAT'S IN THIS TABLES
+    BITS: bytes
+    SINES: [int]
+    SPINS: [int]
+    PICKS: [int]
+    PADDING: bytes
+
+WHAT'S IN THIS DIGEST
+    A: int
+    B: int
+    C: int
+    D: int
+
+# One bit of each round's mixing function.
+LEARN IT WELL MIX_BIT(ROUND: int, B: int, C: int, D: int) int
+    WHAT IF THIS IS A DREAM ROUND == 0
+        TAKE IT BACK B * C + (1 - B) * D
+    WHAT IF THIS IS A DREAM ROUND == 1
+        TAKE IT BACK D * B + (1 - D) * C
+    WHAT IF THIS IS A DREAM ROUND == 2
+        TAKE IT BACK (B + C + D) % 2
+    # C xor (B or not D)
+    TAKE IT BACK (C + 1 - (1 - B) * D) % 2
+
+LEARN IT WELL MIX_DIGIT(ROUND: int, DIGITS: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT < 16
+        OUT += BIT * MIX_BIT(ROUND, DIGITS / 256 / BIT % 2, DIGITS / 16 / BIT % 2, DIGITS / BIT % 2)
+        BIT *= 2
+    TAKE IT BACK OUT
+
+# The Ith constant is the integer part of 2^32 * |sin(I + 1)|.
+LEARN IT WELL SINE(I: int) int
+    STAY HERE S = float.sin(float.fromInt(I + 1))
+    WHAT IF THIS IS A DREAM S == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    STAY HERE N = int.fromFloat(float.abs(S) * 4294967296.0)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    TAKE IT BACK N
+
+LEARN IT WELL TABULATE() TABLES
+    LIQUID METAL BITS = bytes.encode("")
+    REPEAT bytes.length(BITS) < 4 * 4096
+        STAY HERE I = bytes.length(BITS)
+        BITS = bytes.concat(BITS, bytes.fromInt(MIX_DIGIT(I / 4096, I % 4096)))
+    STAY HERE TURNS = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]
+    LIQUID METAL SINES: [int] = []
+    LIQUID METAL SPINS: [int] = []
+    LIQUID METAL PICKS: [int] = []
+    REPEAT list.length(SINES) < 64
+        STAY HERE I = list.length(SINES)
+        SINES = list.append(SINES, SINE(I))
+        SPINS = list.append(SPINS, int.rotateLeft(1, TURNS[I / 16 * 4 + I % 4]))
+        PICKS = list.append(PICKS, ([1, 5, 3, 7][I / 16] * I + [0, 1, 5, 0][I / 16]) % 16)
+    LIQUID METAL PADDING = bytes.fromInt(128)
+    REPEAT bytes.length(PADDING) < 72
+        PADDING = bytes.concat(PADDING, bytes.fromInt(0))
+    TAKE IT BACK TABLES(BITS = BITS, SINES = SINES, SPINS = SPINS, PICKS = PICKS, PADDING = PADDING)
+
+# TEXT as 32-bit words: a 1 bit and zeros follow it, then its length in bits, to
+# fill whole blocks of 16 words.
+LEARN IT WELL PAD(T: TABLES, TEXT: string) [int]
+    STAY HERE B = bytes.concat(bytes.encode(TEXT), T.PADDING)
+    STAY HERE SIZE = bytes.length(B) - 72
+    STAY HERE COUNT = (SIZE + 8) / 64 * 16 + 16
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < COUNT - 2
+        STAY HERE WORD = bytes.readLE(B, list.length(OUT) * 4, 4)
+        WHAT IF THIS IS A DREAM WORD == NO CHANCE
+            TAKE IT BACK [FAIL("too little padding")]
+        I GUESS NOT
+            OUT = list.append(OUT, WORD)
+    OUT = list.append(OUT, SIZE * 8)
+    TAKE IT BACK list.append(OUT, 0)
+
+# The eight characters that spell half a digest word in hex are two block words.
+# This is one of them, from the low 16 bits of N.
+LEARN IT WELL SPELL(N: int) int
+    STAY HERE D0 = N / 16 % 16
+    STAY HERE D1 = N % 16
+    STAY HERE D2 = N / 4096 % 16
+    STAY HERE D3 = N / 256 % 16
+    # 808464432 is "0000", and letters start 39 after the character past 9.
+    TAKE IT BACK 808464432 + D0 + D0 / 10 * 39 + (D1 + D1 / 10 * 39) * 256 + (D2 + D2 / 10 * 39) * 65536 + (D3 + D3 / 10 * 39) * 16777216
+
+# The MD5 of TEXT, then of the digest in hex, STRETCH times over. All in one
+# function because tasks share T, and passing it on for every hash has them
+# contending for its reference count. The lookups are written out for the same
+# reason.
+LEARN IT WELL MD5(T: TABLES, TEXT: string, STRETCH: int) DIGEST
+    LIQUID METAL WORDS = PAD(T, TEXT)
+    LIQUID METAL LEFT = STRETCH
+    REPEAT
+        LIQUID METAL H = DIGEST(A = 1732584193, B = 4023233417, C = 2562383102, D = 271733878)
+        LIQUID METAL START = 0
+        REPEAT START < list.length(WORDS)
+            LIQUID METAL A = H.A
+            LIQUID METAL B = H.B
+            LIQUID METAL C = H.C
+            LIQUID METAL D = H.D
+            LIQUID METAL I = 0
+            REPEAT I < 64
+                STAY HERE AT = I / 16 * 4096
+                STAY HERE MIX0 = bytes.at(T.BITS, AT + B % 16 * 256 + C % 16 * 16 + D % 16) + bytes.at(T.BITS, AT + B / 16 % 16 * 256 + C / 16 % 16 * 16 + D / 16 % 16) * 16
+                STAY HERE MIX1 = bytes.at(T.BITS, AT + B / 256 % 16 * 256 + C / 256 % 16 * 16 + D / 256 % 16) * 256 + bytes.at(T.BITS, AT + B / 4096 % 16 * 256 + C / 4096 % 16 * 16 + D / 4096 % 16) * 4096
+                STAY HERE MIX2 = bytes.at(T.BITS, AT + B / 65536 % 16 * 256 + C / 65536 % 16 * 16 + D / 65536 % 16) * 65536 + bytes.at(T.BITS, AT + B / 1048576 % 16 * 256 + C / 1048576 % 16 * 16 + D / 1048576 % 16) * 1048576
+                STAY HERE MIX3 = bytes.at(T.BITS, AT + B / 16777216 % 16 * 256 + C / 16777216 % 16 * 16 + D / 16777216 % 16) * 16777216 + bytes.at(T.BITS, AT + B / 268435456 % 16 * 256 + C / 268435456 % 16 * 16 + D / 268435456 % 16) * 268435456
+                STAY HERE SUM = (A + MIX0 + MIX1 + MIX2 + MIX3 + T.SINES[I] + WORDS[START + T.PICKS[I]]) % 4294967296
+                # Rotating left by N is multiplying by 2^N and carrying the top round.
+                STAY HERE SPUN = SUM * T.SPINS[I]
+                A = D
+                D = C
+                C = B
+                B = (B + SPUN % 4294967296 + SPUN / 4294967296) % 4294967296
+                I += 1
+            H = DIGEST(A = (H.A + A) % 4294967296, B = (H.B + B) % 4294967296, C = (H.C + C) % 4294967296, D = (H.D + D) % 4294967296)
+            START += 16
+        WHAT IF THIS IS A DREAM LEFT == 0
+            TAKE IT BACK H
+        WORDS = [SPELL(H.A), SPELL(H.A / 65536), SPELL(H.B), SPELL(H.B / 65536), SPELL(H.C), SPELL(H.C / 65536), SPELL(H.D), SPELL(H.D / 65536), 128, 0, 0, 0, 0, 0, 256, 0]
+        LEFT -= 1
+
+# TRIPLE is the first digit to appear three times in a row, or -1. FIVES has the
+# bit set for each digit that appears five times in a row.
+WHAT'S IN THIS CLUE
+    TRIPLE: int
+    FIVES: int
+
+# Hex digit I of a digest. Words hold their lowest byte first, but each byte is
+# written high half first.
+LEARN IT WELL DIGIT(H: DIGEST, I: int) int
+    STAY HERE WORD = [H.A, H.B, H.C, H.D][I / 8]
+    TAKE IT BACK WORD / int.rotateLeft(1, I % 8 / 2 * 8 + 4 - I % 2 * 4) % 16
+
+LEARN IT WELL INSPECT(T: TABLES, SALT: string, N: int, STRETCH: int) CLUE
+    STAY HERE H = MD5(T, "{SALT}{N}", STRETCH)
+    LIQUID METAL TRIPLE = -1
+    LIQUID METAL FIVES = 0
+    LIQUID METAL LAST = -1
+    LIQUID METAL RUN = 0
+    LIQUID METAL I = 0
+    REPEAT I < 32
+        STAY HERE D = DIGIT(H, I)
+        WHAT IF THIS IS A DREAM D != LAST
+            RUN = 0
+        RUN += 1
+        LAST = D
+        WHAT IF THIS IS A DREAM RUN == 3 && TRIPLE < 0
+            TRIPLE = D
+        WHAT IF THIS IS A DREAM RUN == 5 && FIVES / int.rotateLeft(1, D) % 2 == 0
+            FIVES += int.rotateLeft(1, D)
+        I += 1
+    TAKE IT BACK CLUE(TRIPLE = TRIPLE, FIVES = FIVES)
+
+# The next 16 clues, one task each.
+LEARN IT WELL BATCH(T: TABLES, SALT: string, N: int, STRETCH: int) [CLUE]
+    HE HAD TO SPLIT
+        STAY HERE C0 = INSPECT(T, SALT, N, STRETCH)
+        STAY HERE C1 = INSPECT(T, SALT, N + 1, STRETCH)
+        STAY HERE C2 = INSPECT(T, SALT, N + 2, STRETCH)
+        STAY HERE C3 = INSPECT(T, SALT, N + 3, STRETCH)
+        STAY HERE C4 = INSPECT(T, SALT, N + 4, STRETCH)
+        STAY HERE C5 = INSPECT(T, SALT, N + 5, STRETCH)
+        STAY HERE C6 = INSPECT(T, SALT, N + 6, STRETCH)
+        STAY HERE C7 = INSPECT(T, SALT, N + 7, STRETCH)
+        STAY HERE C8 = INSPECT(T, SALT, N + 8, STRETCH)
+        STAY HERE C9 = INSPECT(T, SALT, N + 9, STRETCH)
+        STAY HERE C10 = INSPECT(T, SALT, N + 10, STRETCH)
+        STAY HERE C11 = INSPECT(T, SALT, N + 11, STRETCH)
+        STAY HERE C12 = INSPECT(T, SALT, N + 12, STRETCH)
+        STAY HERE C13 = INSPECT(T, SALT, N + 13, STRETCH)
+        STAY HERE C14 = INSPECT(T, SALT, N + 14, STRETCH)
+        STAY HERE C15 = INSPECT(T, SALT, N + 15, STRETCH)
+    TAKE IT BACK [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15]
+
+# The index of the 64th key.
+LEARN IT WELL SEARCH(SALT: string, STRETCH: int) int
+    STAY HERE T = TABULATE()
+    LIQUID METAL CLUES: [CLUE] = []
+    LIQUID METAL KEYS = 0
+    LIQUID METAL N = -1
+    REPEAT KEYS < 64
+        N += 1
+        REPEAT list.length(CLUES) <= N + 1000
+            REPEAT C in BATCH(T, SALT, list.length(CLUES), STRETCH)
+                CLUES = list.append(CLUES, C)
+        WHAT IF THIS IS A DREAM CLUES[N].TRIPLE < 0
+            GO ON
+        STAY HERE BIT = int.rotateLeft(1, CLUES[N].TRIPLE)
+        REPEAT C in CLUES[N + 1..N + 1001]
+            WHAT IF THIS IS A DREAM C.FIVES / BIT % 2 == 1
+                KEYS += 1
+                ABORT MISSION
+    TAKE IT BACK N
+
+# space: O(k) k = indexes hashed
+# time:  O(k)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SEARCH(DATA, 0)
+
+# space: O(k)
+# time:  O(k * 2017)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SEARCH(DATA, 2016)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

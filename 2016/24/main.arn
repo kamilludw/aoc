@@ -1,0 +1,81 @@
+# https://adventofcode.com/2016/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Fewest steps between two positions. MAP keeps its newlines, so moving down adds
+# WIDTH. Walls all round mean no path leaves it.
+LEARN IT WELL STEPS(MAP: bytes, WIDTH: int, FROM: int, TO: int) int
+    LIQUID METAL SEEN = {FROM}
+    LIQUID METAL FRONTIER = [FROM]
+    LIQUID METAL COUNT = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            WHAT IF THIS IS A DREAM AT == TO
+                TAKE IT BACK COUNT
+            REPEAT N in [AT + 1, AT - 1, AT + WIDTH, AT - WIDTH]
+                WHAT IF THIS IS A DREAM bytes.at(MAP, N) != 35 && !set.contains(SEEN, N)
+                    SEEN = set.add(SEEN, N)
+                    NEXT = list.append(NEXT, N)
+        FRONTIER = NEXT
+        COUNT += 1
+    TAKE IT BACK FAIL("a location is walled off")
+
+# The shortest way from place AT through each place whose bit is set in LEFT.
+# TRIPS has the steps between every two of the SIZE places.
+LEARN IT WELL TOUR(TRIPS: [int], SIZE: int, AT: int, LEFT: int, RETURN: bool) int
+    WHAT IF THIS IS A DREAM LEFT == 0 && RETURN
+        TAKE IT BACK TRIPS[AT * SIZE]
+    WHAT IF THIS IS A DREAM LEFT == 0
+        TAKE IT BACK 0
+    LIQUID METAL BEST = 1000000000
+    LIQUID METAL TO = 0
+    REPEAT TO < SIZE
+        STAY HERE BIT = int.rotateLeft(1, TO)
+        WHAT IF THIS IS A DREAM LEFT / BIT % 2 == 1
+            STAY HERE N = TRIPS[AT * SIZE + TO] + TOUR(TRIPS, SIZE, TO, LEFT - BIT, RETURN)
+            WHAT IF THIS IS A DREAM N < BEST
+                BEST = N
+        TO += 1
+    TAKE IT BACK BEST
+
+LEARN IT WELL VISIT(DATA: string, RETURN: bool) int
+    STAY HERE MAP = bytes.encode(DATA)
+    STAY HERE WIDTH = string.length(string.cut(DATA, "\n")[0]) + 1
+    LIQUID METAL PLACES: [int] = []
+    REPEAT DIGIT in string.split("0123456789", "")
+        STAY HERE AT = bytes.search(MAP, bytes.encode(DIGIT))
+        WHAT IF THIS IS A DREAM AT != NO CHANCE
+            PLACES = list.append(PLACES, AT)
+    LIQUID METAL TRIPS: [int] = []
+    REPEAT FROM in PLACES
+        REPEAT TO in PLACES
+            TRIPS = list.append(TRIPS, STEPS(MAP, WIDTH, FROM, TO))
+    # Every place except the start.
+    STAY HERE LEFT = int.rotateLeft(1, list.length(PLACES)) - 2
+    TAKE IT BACK TOUR(TRIPS, list.length(PLACES), 0, LEFT, RETURN)
+
+# space: O(n)
+# time:  O(n * k^2 + k!) k = locations
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK VISIT(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(n * k^2 + k!)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK VISIT(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

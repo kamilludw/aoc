@@ -1,0 +1,69 @@
+# https://adventofcode.com/2016/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS BLOCKED
+    LOW: int
+    HIGH: int
+
+LEARN IT WELL PARSE(DATA: string) [BLOCKED]
+    LIQUID METAL OUT: [BLOCKED] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ENDS = string.cut(LINE, "-")
+        OUT = list.append(OUT, BLOCKED(LOW = NUMBER(ENDS[0]), HIGH = NUMBER(ENDS[1])))
+    TAKE IT BACK OUT
+
+# Positions in RANGES, lowest range first, so that one pass steps over them all.
+# Only lists of plain values can be sorted.
+LEARN IT WELL ORDER(RANGES: [BLOCKED]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < list.length(RANGES)
+        OUT = list.append(OUT, list.length(OUT))
+    TAKE IT BACK OUT.sortby((I: int) int => RANGES[I].LOW)
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE RANGES = PARSE(DATA)
+    LIQUID METAL IP = 0
+    REPEAT I in ORDER(RANGES)
+        STAY HERE B = RANGES[I]
+        WHAT IF THIS IS A DREAM B.LOW <= IP && B.HIGH >= IP
+            IP = B.HIGH + 1
+    TAKE IT BACK IP
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE RANGES = PARSE(DATA)
+    LIQUID METAL ALLOWED = 0
+    # Everything below IP is settled.
+    LIQUID METAL IP = 0
+    REPEAT I in ORDER(RANGES)
+        STAY HERE B = RANGES[I]
+        WHAT IF THIS IS A DREAM B.LOW > IP
+            ALLOWED += B.LOW - IP
+        WHAT IF THIS IS A DREAM B.HIGH >= IP
+            IP = B.HIGH + 1
+    TAKE IT BACK ALLOWED + 4294967296 - IP
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

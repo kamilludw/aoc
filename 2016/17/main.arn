@@ -1,0 +1,181 @@
+# https://adventofcode.com/2016/day/17
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# MD5 needs bitwise operations and Arnie has none, so BITS holds a table per
+# round of what its mixing function does to three hex digits, indexed by
+# B * 256 + C * 16 + D. The other lists have an entry per step: the constant to
+# add, the rotation as a power of 2 and the block word to use.
+WHAT'S IN THIS TABLES
+    BITS: bytes
+    SINES: [int]
+    SPINS: [int]
+    PICKS: [int]
+    PADDING: bytes
+
+WHAT'S IN THIS DIGEST
+    A: int
+    B: int
+    C: int
+    D: int
+
+# One bit of each round's mixing function.
+LEARN IT WELL MIX_BIT(ROUND: int, B: int, C: int, D: int) int
+    WHAT IF THIS IS A DREAM ROUND == 0
+        TAKE IT BACK B * C + (1 - B) * D
+    WHAT IF THIS IS A DREAM ROUND == 1
+        TAKE IT BACK D * B + (1 - D) * C
+    WHAT IF THIS IS A DREAM ROUND == 2
+        TAKE IT BACK (B + C + D) % 2
+    # C xor (B or not D)
+    TAKE IT BACK (C + 1 - (1 - B) * D) % 2
+
+LEARN IT WELL MIX_DIGIT(ROUND: int, DIGITS: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT < 16
+        OUT += BIT * MIX_BIT(ROUND, DIGITS / 256 / BIT % 2, DIGITS / 16 / BIT % 2, DIGITS / BIT % 2)
+        BIT *= 2
+    TAKE IT BACK OUT
+
+# The Ith constant is the integer part of 2^32 * |sin(I + 1)|.
+LEARN IT WELL SINE(I: int) int
+    STAY HERE S = float.sin(float.fromInt(I + 1))
+    WHAT IF THIS IS A DREAM S == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    STAY HERE N = int.fromFloat(float.abs(S) * 4294967296.0)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    TAKE IT BACK N
+
+LEARN IT WELL TABULATE() TABLES
+    LIQUID METAL BITS = bytes.encode("")
+    REPEAT bytes.length(BITS) < 4 * 4096
+        STAY HERE I = bytes.length(BITS)
+        BITS = bytes.concat(BITS, bytes.fromInt(MIX_DIGIT(I / 4096, I % 4096)))
+    STAY HERE TURNS = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]
+    LIQUID METAL SINES: [int] = []
+    LIQUID METAL SPINS: [int] = []
+    LIQUID METAL PICKS: [int] = []
+    REPEAT list.length(SINES) < 64
+        STAY HERE I = list.length(SINES)
+        SINES = list.append(SINES, SINE(I))
+        SPINS = list.append(SPINS, int.rotateLeft(1, TURNS[I / 16 * 4 + I % 4]))
+        PICKS = list.append(PICKS, ([1, 5, 3, 7][I / 16] * I + [0, 1, 5, 0][I / 16]) % 16)
+    LIQUID METAL PADDING = bytes.fromInt(128)
+    REPEAT bytes.length(PADDING) < 72
+        PADDING = bytes.concat(PADDING, bytes.fromInt(0))
+    TAKE IT BACK TABLES(BITS = BITS, SINES = SINES, SPINS = SPINS, PICKS = PICKS, PADDING = PADDING)
+
+# TEXT as 32-bit words: a 1 bit and zeros follow it, then its length in bits, to
+# fill whole blocks of 16 words.
+LEARN IT WELL PAD(T: TABLES, TEXT: string) [int]
+    STAY HERE B = bytes.concat(bytes.encode(TEXT), T.PADDING)
+    STAY HERE SIZE = bytes.length(B) - 72
+    STAY HERE COUNT = (SIZE + 8) / 64 * 16 + 16
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < COUNT - 2
+        STAY HERE WORD = bytes.readLE(B, list.length(OUT) * 4, 4)
+        WHAT IF THIS IS A DREAM WORD == NO CHANCE
+            TAKE IT BACK [FAIL("too little padding")]
+        I GUESS NOT
+            OUT = list.append(OUT, WORD)
+    OUT = list.append(OUT, SIZE * 8)
+    TAKE IT BACK list.append(OUT, 0)
+
+# The lookups are written out because passing the table to a function takes
+# longer than using it.
+LEARN IT WELL MD5(T: TABLES, TEXT: string) DIGEST
+    STAY HERE WORDS = PAD(T, TEXT)
+    LIQUID METAL H = DIGEST(A = 1732584193, B = 4023233417, C = 2562383102, D = 271733878)
+    LIQUID METAL START = 0
+    REPEAT START < list.length(WORDS)
+        LIQUID METAL A = H.A
+        LIQUID METAL B = H.B
+        LIQUID METAL C = H.C
+        LIQUID METAL D = H.D
+        LIQUID METAL I = 0
+        REPEAT I < 64
+            STAY HERE AT = I / 16 * 4096
+            STAY HERE MIX0 = bytes.at(T.BITS, AT + B % 16 * 256 + C % 16 * 16 + D % 16) + bytes.at(T.BITS, AT + B / 16 % 16 * 256 + C / 16 % 16 * 16 + D / 16 % 16) * 16
+            STAY HERE MIX1 = bytes.at(T.BITS, AT + B / 256 % 16 * 256 + C / 256 % 16 * 16 + D / 256 % 16) * 256 + bytes.at(T.BITS, AT + B / 4096 % 16 * 256 + C / 4096 % 16 * 16 + D / 4096 % 16) * 4096
+            STAY HERE MIX2 = bytes.at(T.BITS, AT + B / 65536 % 16 * 256 + C / 65536 % 16 * 16 + D / 65536 % 16) * 65536 + bytes.at(T.BITS, AT + B / 1048576 % 16 * 256 + C / 1048576 % 16 * 16 + D / 1048576 % 16) * 1048576
+            STAY HERE MIX3 = bytes.at(T.BITS, AT + B / 16777216 % 16 * 256 + C / 16777216 % 16 * 16 + D / 16777216 % 16) * 16777216 + bytes.at(T.BITS, AT + B / 268435456 % 16 * 256 + C / 268435456 % 16 * 16 + D / 268435456 % 16) * 268435456
+            STAY HERE SUM = (A + MIX0 + MIX1 + MIX2 + MIX3 + T.SINES[I] + WORDS[START + T.PICKS[I]]) % 4294967296
+            # Rotating left by N is multiplying by 2^N and carrying the top round.
+            STAY HERE SPUN = SUM * T.SPINS[I]
+            A = D
+            D = C
+            C = B
+            B = (B + SPUN % 4294967296 + SPUN / 4294967296) % 4294967296
+            I += 1
+        H = DIGEST(A = (H.A + A) % 4294967296, B = (H.B + B) % 4294967296, C = (H.C + C) % 4294967296, D = (H.D + D) % 4294967296)
+        START += 16
+    TAKE IT BACK H
+
+WHAT'S IN THIS ROOM
+    X: int
+    Y: int
+    PATH: string
+
+LEARN IT WELL VAULT(R: ROOM) bool
+    TAKE IT BACK R.X == 3 && R.Y == 3
+
+# The rooms through open doors: a door is open if its hex digit is over a.
+LEARN IT WELL DOORS(T: TABLES, PASSCODE: string, R: ROOM) [ROOM]
+    STAY HERE A = MD5(T, "{PASSCODE}{R.PATH}").A
+    LIQUID METAL OUT: [ROOM] = []
+    REPEAT I, DIGIT in [A / 16 % 16, A % 16, A / 4096 % 16, A / 256 % 16]
+        STAY HERE X = R.X + [0, 0, -1, 1][I]
+        STAY HERE Y = R.Y + [-1, 1, 0, 0][I]
+        WHAT IF THIS IS A DREAM DIGIT > 10 && X >= 0 && X < 4 && Y >= 0 && Y < 4
+            OUT = list.append(OUT, ROOM(X = X, Y = Y, PATH = "{R.PATH}{["U", "D", "L", "R"][I]}"))
+    TAKE IT BACK OUT
+
+# space: O(s) s = paths tried
+# time:  O(s)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE T = TABULATE()
+    LIQUID METAL FRONTIER = [ROOM(X = 0, Y = 0, PATH = "")]
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [ROOM] = []
+        REPEAT R in FRONTIER
+            WHAT IF THIS IS A DREAM VAULT(R)
+                TAKE IT BACK R.PATH
+            REPEAT D in DOORS(T, DATA, R)
+                NEXT = list.append(NEXT, D)
+        FRONTIER = NEXT
+    TAKE IT BACK "{FAIL("no path to the vault")}"
+
+# space: O(s)
+# time:  O(s)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE T = TABULATE()
+    LIQUID METAL FRONTIER = [ROOM(X = 0, Y = 0, PATH = "")]
+    LIQUID METAL LONGEST = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [ROOM] = []
+        REPEAT R in FRONTIER
+            # Paths end at the vault.
+            WHAT IF THIS IS A DREAM VAULT(R)
+                LONGEST = string.length(R.PATH)
+                GO ON
+            REPEAT D in DOORS(T, DATA, R)
+                NEXT = list.append(NEXT, D)
+        FRONTIER = NEXT
+    TAKE IT BACK LONGEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

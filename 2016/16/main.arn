@@ -1,0 +1,51 @@
+# https://adventofcode.com/2016/day/16
+
+# The number of 1s in the first LENGTH digits of the data grown from SEED.
+#
+# Data of size M grows to that data, a 0, then the data reversed and inverted.
+# If LENGTH reaches PAST digits into the last part, those hold a 1 for each 0 in
+# the last PAST digits of the first part. Counting both parts, the ones in the
+# last PAST digits cancel out: ones(LENGTH) = PAST + ones(M - PAST).
+LEARN IT WELL ONES(SEED: string, LENGTH: int) int
+    STAY HERE SIZE = string.length(SEED)
+    WHAT IF THIS IS A DREAM LENGTH <= SIZE
+        TAKE IT BACK list.length(string.codePoints(SEED)[0..LENGTH].filter((C: int) bool => C == 49))
+    LIQUID METAL M = SIZE
+    REPEAT M * 2 + 1 < LENGTH
+        M = M * 2 + 1
+    STAY HERE PAST = LENGTH - M - 1
+    TAKE IT BACK PAST + ONES(SEED, M - PAST)
+
+# Each checksum digit covers a block whose size is the largest power of 2 in
+# LENGTH, and is 1 if the block has an even number of 1s. LENGTH must be even.
+LEARN IT WELL CHECKSUM(SEED: string, LENGTH: int) string
+    STAY HERE BLOCK = int.rotateLeft(1, int.trailingZeros(LENGTH))
+    LIQUID METAL OUT = ""
+    LIQUID METAL END = BLOCK
+    REPEAT END <= LENGTH
+        STAY HERE IN_BLOCK = ONES(SEED, END) - ONES(SEED, END - BLOCK)
+        OUT = "{OUT}{1 - IN_BLOCK % 2}"
+        END += BLOCK
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * log^2(L)) L = disk size
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK CHECKSUM(DATA, 272)
+
+# space: O(n)
+# time:  O(n * log^2(L))
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK CHECKSUM(DATA, 35651584)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

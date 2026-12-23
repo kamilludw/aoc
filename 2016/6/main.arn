@@ -1,0 +1,43 @@
+# https://adventofcode.com/2016/day/6
+
+# The letters in column COL, least common first.
+LEARN IT WELL RANKED(LINES: [string], COL: int) [string]
+    LIQUID METAL COLUMN: [string] = []
+    REPEAT LINE in LINES
+        COLUMN = list.append(COLUMN, string.split(LINE, "")[COL])
+    STAY HERE TEXT = string.join(COLUMN, "")
+    STAY HERE LETTERS = string.split("abcdefghijklmnopqrstuvwxyz", "")
+    # Splitting on a letter gives one more part than it has occurrences.
+    STAY HERE USED = LETTERS.filter((L: string) bool => list.length(string.split(TEXT, L)) > 1)
+    TAKE IT BACK USED.sortby((L: string) int => list.length(string.split(TEXT, L)))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE LINES = string.fields(DATA)
+    LIQUID METAL OUT = ""
+    REPEAT string.length(OUT) < string.length(LINES[0])
+        STAY HERE R = RANKED(LINES, string.length(OUT))
+        OUT = "{OUT}{R[list.length(R) - 1]}"
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE LINES = string.fields(DATA)
+    LIQUID METAL OUT = ""
+    REPEAT string.length(OUT) < string.length(LINES[0])
+        OUT = "{OUT}{RANKED(LINES, string.length(OUT))[0]}"
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

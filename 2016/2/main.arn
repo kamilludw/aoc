@@ -1,0 +1,42 @@
+# https://adventofcode.com/2016/day/2
+
+# KEYS is a keypad WIDTH wide, written row by row with a border of spaces.
+LEARN IT WELL CODE(DATA: string, KEYS: string, WIDTH: int, START: int) string
+    STAY HERE PAD = string.split(KEYS, "")
+    LIQUID METAL AT = START
+    LIQUID METAL OUT = ""
+    REPEAT LINE in string.split(DATA, "\n")
+        REPEAT MOVE in string.split(LINE, "")
+            LIQUID METAL NEXT = AT + 1
+            WHAT IF THIS IS A DREAM MOVE == "U"
+                NEXT = AT - WIDTH
+            WHAT IF THIS IS A DREAM MOVE == "D"
+                NEXT = AT + WIDTH
+            WHAT IF THIS IS A DREAM MOVE == "L"
+                NEXT = AT - 1
+            WHAT IF THIS IS A DREAM PAD[NEXT] != " "
+                AT = NEXT
+        OUT = "{OUT}{PAD[AT]}"
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK CODE(DATA, "      123  456  789      ", 5, 12)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK CODE(DATA, "          1     234   56789   ABC     D          ", 7, 22)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
