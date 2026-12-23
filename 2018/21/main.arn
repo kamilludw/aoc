@@ -1,0 +1,59 @@
+# https://adventofcode.com/2018/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The program loops until register 0 equals a value that it works out from the
+# last one. This is that sum, with a number from the input in instruction 7.
+LEARN IT WELL NEXT_VALUE(LAST: int, MAGIC: int) int
+    LIQUID METAL LEFT = LAST
+    # Set bit 16.
+    WHAT IF THIS IS A DREAM LAST / 65536 % 2 == 0
+        LEFT += 65536
+    LIQUID METAL OUT = MAGIC
+    REPEAT LEFT > 0
+        OUT = (OUT + LEFT % 256) % 16777216 * 65899 % 16777216
+        LEFT /= 256
+    TAKE IT BACK OUT
+
+LEARN IT WELL PARSE(DATA: string) int
+    TAKE IT BACK NUMBER(string.fields(string.split(DATA, "\n")[8])[1])
+
+# space: O(1)
+# time:  O(1)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK NEXT_VALUE(0, PARSE(DATA))
+
+# The values repeat in the end, so the last new one takes longest to reach.
+# space: O(values)
+# time:  O(values)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE MAGIC = PARSE(DATA)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL LAST = 0
+    LIQUID METAL V = NEXT_VALUE(0, MAGIC)
+    REPEAT !set.contains(SEEN, V)
+        SEEN = set.add(SEEN, V)
+        LAST = V
+        V = NEXT_VALUE(V, MAGIC)
+    TAKE IT BACK LAST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

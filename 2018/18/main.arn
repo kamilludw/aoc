@@ -1,0 +1,73 @@
+# https://adventofcode.com/2018/day/18
+
+LEARN IT WELL COUNT(AREA: string, MARK: string) int
+    TAKE IT BACK list.length(string.split(AREA, MARK)) - 1
+
+# The acre at AT a minute later. AREA keeps its newlines, so moving down adds
+# WIDTH.
+LEARN IT WELL NEXT_ACRE(AREA: bytes, WIDTH: int, AT: int) string
+    LIQUID METAL TREES = 0
+    LIQUID METAL YARDS = 0
+    REPEAT N in [AT - WIDTH - 1, AT - WIDTH, AT - WIDTH + 1, AT - 1, AT + 1, AT + WIDTH - 1, AT + WIDTH, AT + WIDTH + 1]
+        WHAT IF THIS IS A DREAM N < 0 || N >= bytes.length(AREA)
+            GO ON
+        WHAT IF THIS IS A DREAM bytes.at(AREA, N) == 124
+            TREES += 1
+        WHAT IF THIS IS A DREAM bytes.at(AREA, N) == 35
+            YARDS += 1
+    STAY HERE NOW = bytes.at(AREA, AT)
+    WHAT IF THIS IS A DREAM NOW == 10
+        TAKE IT BACK "\n"
+    WHAT IF THIS IS A DREAM NOW == 46 && TREES >= 3 || NOW == 124 && YARDS < 3
+        TAKE IT BACK "|"
+    WHAT IF THIS IS A DREAM NOW == 124 || NOW == 35 && YARDS > 0 && TREES > 0
+        TAKE IT BACK "#"
+    TAKE IT BACK "."
+
+LEARN IT WELL STEP(TEXT: string) string
+    STAY HERE AREA = bytes.encode(TEXT)
+    STAY HERE WIDTH = string.length(string.split(TEXT, "\n")[0]) + 1
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < bytes.length(AREA)
+        OUT = list.append(OUT, NEXT_ACRE(AREA, WIDTH, list.length(OUT)))
+    TAKE IT BACK string.join(OUT, "")
+
+LEARN IT WELL RUN(START: string, MINUTES: int) int
+    LIQUID METAL AREA = START
+    LIQUID METAL I = 0
+    REPEAT I < MINUTES
+        AREA = STEP(AREA)
+        I += 1
+    TAKE IT BACK COUNT(AREA, "|") * COUNT(AREA, "#")
+
+# space: O(W*H)
+# time:  O(W*H * minutes)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(DATA, 10)
+
+# space: O(W*H * cycle)
+# time:  O(W*H * cycle)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL AREA = DATA
+    LIQUID METAL SEEN: {string: int} = {}
+    LIQUID METAL MINUTE = 0
+    REPEAT MINUTE < 1000000000
+        STAY HERE BEFORE = SEEN[AREA]
+        WHAT IF THIS IS A DREAM BEFORE != NO CHANCE
+            TAKE IT BACK RUN(AREA, (1000000000 - MINUTE) % (MINUTE - BEFORE))
+        SEEN = map.put(SEEN, AREA, MINUTE)
+        AREA = STEP(AREA)
+        MINUTE += 1
+    TAKE IT BACK RUN(AREA, 0)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

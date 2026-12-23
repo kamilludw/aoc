@@ -1,0 +1,171 @@
+# https://adventofcode.com/2018/day/19
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT THE HELL ARE YOU KIND
+    ADD
+    MULTIPLY
+    AND
+    OR
+    SET
+    GREATER
+    EQUAL
+
+# A_REG and B_REG: whether A and B number a register or are the value itself.
+WHAT'S IN THIS OP
+    KIND: KIND
+    A_REG: bool
+    B_REG: bool
+
+LEARN IT WELL READ_OP(NAME: string) OP
+    STAY HERE L = string.split(NAME, "")
+    STAY HERE C_REG = L[2] == "r"
+    STAY HERE D_REG = L[3] == "r"
+    WHAT IF THIS IS A DREAM L[0] == "g"
+        TAKE IT BACK OP(KIND = KIND.GREATER, A_REG = C_REG, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "e"
+        TAKE IT BACK OP(KIND = KIND.EQUAL, A_REG = C_REG, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "s"
+        TAKE IT BACK OP(KIND = KIND.SET, A_REG = D_REG, B_REG = NEGATIVE)
+    WHAT IF THIS IS A DREAM L[0] == "a"
+        TAKE IT BACK OP(KIND = KIND.ADD, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "m"
+        TAKE IT BACK OP(KIND = KIND.MULTIPLY, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[1] == "a"
+        TAKE IT BACK OP(KIND = KIND.AND, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    TAKE IT BACK OP(KIND = KIND.OR, A_REG = AFFIRMATIVE, B_REG = D_REG)
+
+LEARN IT WELL BIT_AND(X: int, Y: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT <= X && BIT <= Y
+        OUT += X / BIT % 2 * (Y / BIT % 2) * BIT
+        BIT *= 2
+    TAKE IT BACK OUT
+
+LEARN IT WELL ONE_IF(YES: bool) int
+    WHAT IF THIS IS A DREAM YES
+        TAKE IT BACK 1
+    TAKE IT BACK 0
+
+LEARN IT WELL CALC(K: KIND, X: int, Y: int) int
+    HOW DO I LOOK K
+        ADD
+            TAKE IT BACK X + Y
+        MULTIPLY
+            TAKE IT BACK X * Y
+        AND
+            TAKE IT BACK BIT_AND(X, Y)
+        OR
+            TAKE IT BACK X + Y - BIT_AND(X, Y)
+        SET
+            TAKE IT BACK X
+        GREATER
+            TAKE IT BACK ONE_IF(X > Y)
+        EQUAL
+            TAKE IT BACK ONE_IF(X == Y)
+
+WHAT'S IN THIS INSTR
+    OP: OP
+    A: int
+    B: int
+    C: int
+
+# The first line, #ip 4, names the register that holds the instruction pointer.
+WHAT'S IN THIS PROGRAM
+    IP: int
+    CODE: [INSTR]
+
+LEARN IT WELL PARSE(DATA: string) PROGRAM
+    LIQUID METAL CODE: [INSTR] = []
+    LIQUID METAL IP = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        WHAT IF THIS IS A DREAM W[0] == "#ip"
+            IP = NUMBER(W[1])
+        I GUESS NOT
+            CODE = list.append(CODE, INSTR(OP = READ_OP(W[0]), A = NUMBER(W[1]), B = NUMBER(W[2]), C = NUMBER(W[3])))
+    TAKE IT BACK PROGRAM(IP = IP, CODE = CODE)
+
+# Registers take 8 octets each.
+LEARN IT WELL LOAD(REGS: bytes, I: int) int
+    STAY HERE V = bytes.readLE(REGS, I * 8, 8)
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK FAIL("no such register")
+    TAKE IT BACK V
+
+LEARN IT WELL STORE(REGS: bytes, I: int, V: int) bytes
+    STAY HERE OUT = bytes.writeLE(REGS, I * 8, 8, V)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("bad register or a negative value"))
+    TAKE IT BACK OUT
+
+# The registers when the program halts, or after LIMIT steps.
+LEARN IT WELL RUN(P: PROGRAM, FIRST: int, LIMIT: int) bytes
+    LIQUID METAL REGS = bytes.fromInt(FIRST)
+    REPEAT bytes.length(REGS) < 6 * 8
+        REGS = bytes.concat(REGS, bytes.fromInt(0))
+    LIQUID METAL AT = 0
+    LIQUID METAL STEPS = 0
+    REPEAT AT < list.length(P.CODE) && STEPS < LIMIT
+        REGS = STORE(REGS, P.IP, AT)
+        STAY HERE IN = P.CODE[AT]
+        LIQUID METAL X = IN.A
+        LIQUID METAL Y = IN.B
+        WHAT IF THIS IS A DREAM IN.OP.A_REG
+            X = LOAD(REGS, IN.A)
+        WHAT IF THIS IS A DREAM IN.OP.B_REG
+            Y = LOAD(REGS, IN.B)
+        REGS = STORE(REGS, IN.C, CALC(IN.OP.KIND, X, Y))
+        AT = LOAD(REGS, P.IP) + 1
+        STEPS += 1
+    TAKE IT BACK REGS
+
+LEARN IT WELL DIVISOR_SUM(N: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL I = 1
+    REPEAT I * I <= N
+        WHAT IF THIS IS A DREAM N % I == 0
+            OUT += I
+            WHAT IF THIS IS A DREAM I * I != N
+                OUT += N / I
+        I += 1
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK LOAD(RUN(PARSE(DATA), 0, 1000000000000), 0)
+
+# The program adds up the divisors of a number that it works out first, and that
+# is the largest in any register once it has started looking for them.
+# space: O(n)
+# time:  O(sqrt(N))
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE REGS = RUN(PARSE(DATA), 1, 501)
+    LIQUID METAL LARGEST = 0
+    REPEAT I in [0, 1, 2, 3, 4, 5]
+        WHAT IF THIS IS A DREAM LOAD(REGS, I) > LARGEST
+            LARGEST = LOAD(REGS, I)
+    TAKE IT BACK DIVISOR_SUM(LARGEST)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

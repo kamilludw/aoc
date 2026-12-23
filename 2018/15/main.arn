@@ -1,0 +1,160 @@
+# https://adventofcode.com/2018/day/15
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL PUT(B: bytes, AT: int, V: int) bytes
+    STAY HERE OUT = bytes.writeLE(B, AT, 1, V)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("bad write"))
+    TAKE IT BACK OUT
+
+# The map keeps its newlines, so moving down adds WIDTH. Walls all round mean no
+# path leaves it. In reading order, so the first of equals is the right one.
+LEARN IT WELL AROUND(AT: int, WIDTH: int) [int]
+    TAKE IT BACK [AT - WIDTH, AT - 1, AT + 1, AT + WIDTH]
+
+# The goal with the shortest way through open squares, the first in reading order
+# if there are several, or -1.
+LEARN IT WELL NEAREST(CAVE: bytes, WIDTH: int, FROM: int, GOALS: {int}) int
+    # Squares seen before become walls.
+    LIQUID METAL MAP = PUT(CAVE, FROM, 35)
+    LIQUID METAL FRONTIER = [FROM]
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL FOUND = -1
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            WHAT IF THIS IS A DREAM set.contains(GOALS, AT) && (FOUND == -1 || AT < FOUND)
+                FOUND = AT
+            REPEAT N in AROUND(AT, WIDTH)
+                WHAT IF THIS IS A DREAM bytes.at(MAP, N) == 46
+                    MAP = PUT(MAP, N, 35)
+                    NEXT = list.append(NEXT, N)
+        WHAT IF THIS IS A DREAM FOUND != -1
+            TAKE IT BACK FOUND
+        FRONTIER = NEXT
+    TAKE IT BACK -1
+
+LEARN IT WELL OPEN_AROUND(MAP: bytes, WIDTH: int, AT: int, SO_FAR: {int}) {int}
+    LIQUID METAL OUT = SO_FAR
+    REPEAT N in AROUND(AT, WIDTH)
+        WHAT IF THIS IS A DREAM bytes.at(MAP, N) == 46
+            OUT = set.add(OUT, N)
+    TAKE IT BACK OUT
+
+# Where the unit at AT moves to.
+LEARN IT WELL STEP(MAP: bytes, WIDTH: int, AT: int, FOE: int) int
+    LIQUID METAL IN_RANGE: {int} = {}
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(MAP)
+        WHAT IF THIS IS A DREAM bytes.at(MAP, I) == FOE
+            IN_RANGE = OPEN_AROUND(MAP, WIDTH, I, IN_RANGE)
+        I += 1
+    STAY HERE CHOSEN = NEAREST(MAP, WIDTH, AT, IN_RANGE)
+    WHAT IF THIS IS A DREAM CHOSEN == -1
+        TAKE IT BACK AT
+    TAKE IT BACK NEAREST(MAP, WIDTH, CHOSEN, OPEN_AROUND(MAP, WIDTH, AT, {}))
+
+# The adjacent foe with the fewest hit points, or -1.
+LEARN IT WELL WEAKEST(MAP: bytes, WIDTH: int, HP: bytes, AT: int, FOE: int) int
+    LIQUID METAL OUT = -1
+    REPEAT N in AROUND(AT, WIDTH)
+        WHAT IF THIS IS A DREAM bytes.at(MAP, N) == FOE && (OUT == -1 || bytes.at(HP, N) < bytes.at(HP, OUT))
+            OUT = N
+    TAKE IT BACK OUT
+
+# HP has each unit's hit points at its position, and 0 everywhere else.
+LEARN IT WELL START_HP(MAP: bytes) bytes
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT bytes.length(OUT) < bytes.length(MAP)
+        STAY HERE KIND = bytes.at(MAP, bytes.length(OUT))
+        WHAT IF THIS IS A DREAM KIND == 69 || KIND == 71
+            OUT = bytes.concat(OUT, bytes.fromInt(200))
+        I GUESS NOT
+            OUT = bytes.concat(OUT, bytes.fromInt(0))
+    TAKE IT BACK OUT
+
+LEARN IT WELL TOTAL(HP: bytes) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(HP)
+        OUT += bytes.at(HP, I)
+        I += 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL UNITS(HP: bytes) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(HP)
+        WHAT IF THIS IS A DREAM bytes.at(HP, I) > 0
+            OUT = list.append(OUT, I)
+        I += 1
+    TAKE IT BACK OUT
+
+# The outcome when elves attack with POWER, or -1 if SAVE_ALL and an elf dies.
+LEARN IT WELL FIGHT(DATA: string, POWER: int, SAVE_ALL: bool) int
+    STAY HERE WIDTH = string.length(string.cut(DATA, "\n")[0]) + 1
+    LIQUID METAL MAP = bytes.encode(DATA)
+    LIQUID METAL HP = START_HP(MAP)
+    LIQUID METAL ROUNDS = 0
+    REPEAT ROUNDS < 1000000
+        LIQUID METAL ACTED: {int} = {}
+        REPEAT START in UNITS(HP)
+            # The unit there may have died, and one that has acted moved in.
+            WHAT IF THIS IS A DREAM bytes.at(HP, START) == 0 || set.contains(ACTED, START)
+                GO ON
+            STAY HERE KIND = bytes.at(MAP, START)
+            # E is 69 and G is 71.
+            STAY HERE FOE = 140 - KIND
+            WHAT IF THIS IS A DREAM bytes.search(MAP, bytes.fromInt(FOE)) == NO CHANCE
+                TAKE IT BACK ROUNDS * TOTAL(HP)
+            LIQUID METAL AT = START
+            WHAT IF THIS IS A DREAM WEAKEST(MAP, WIDTH, HP, AT, FOE) == -1
+                AT = STEP(MAP, WIDTH, START, FOE)
+                MAP = PUT(PUT(MAP, START, 46), AT, KIND)
+                HP = PUT(PUT(HP, START, 0), AT, bytes.at(HP, START))
+            ACTED = set.add(ACTED, AT)
+            STAY HERE VICTIM = WEAKEST(MAP, WIDTH, HP, AT, FOE)
+            WHAT IF THIS IS A DREAM VICTIM == -1
+                GO ON
+            LIQUID METAL LEFT = bytes.at(HP, VICTIM) - 3
+            WHAT IF THIS IS A DREAM KIND == 69
+                LEFT = bytes.at(HP, VICTIM) - POWER
+            WHAT IF THIS IS A DREAM LEFT > 0
+                HP = PUT(HP, VICTIM, LEFT)
+                GO ON
+            WHAT IF THIS IS A DREAM SAVE_ALL && FOE == 69
+                TAKE IT BACK -1
+            HP = PUT(HP, VICTIM, 0)
+            MAP = PUT(MAP, VICTIM, 46)
+        ROUNDS += 1
+    TAKE IT BACK FAIL("the two sides never meet")
+
+# space: O(grid)
+# time:  O(rounds * units * grid)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK FIGHT(DATA, 3, NEGATIVE)
+
+# space: O(grid)
+# time:  O(rounds * units * grid * trials)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL POWER = 4
+    LIQUID METAL OUTCOME = -1
+    REPEAT OUTCOME == -1
+        OUTCOME = FIGHT(DATA, POWER, AFFIRMATIVE)
+        POWER += 1
+    TAKE IT BACK OUTCOME
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,93 @@
+# https://adventofcode.com/2018/day/13
+
+# DIR counts clockwise from 0 for up. TURNS is how many crossings it has met.
+WHAT'S IN THIS CART
+    X: int
+    Y: int
+    DIR: int
+    TURNS: int
+
+# In reading order.
+LEARN IT WELL SORT(CARTS: [CART]) [CART]
+    LIQUID METAL ORDER: [int] = []
+    REPEAT list.length(ORDER) < list.length(CARTS)
+        ORDER = list.append(ORDER, list.length(ORDER))
+    LIQUID METAL OUT: [CART] = []
+    REPEAT I in ORDER.sortby((I: int) int => CARTS[I].Y * 1000 + CARTS[I].X)
+        OUT = list.append(OUT, CARTS[I])
+    TAKE IT BACK OUT
+
+LEARN IT WELL FIND_CARTS(TRACK: [string]) [CART]
+    LIQUID METAL OUT: [CART] = []
+    REPEAT Y, ROW in TRACK
+        REPEAT X, MARK in string.split(ROW, "")
+            STAY HERE DIR = string.search("^>v<", MARK)
+            WHAT IF THIS IS A DREAM DIR != NO CHANCE
+                OUT = list.append(OUT, CART(X = X, Y = Y, DIR = DIR, TURNS = 0))
+    TAKE IT BACK OUT
+
+LEARN IT WELL MOVE(TRACK: [string], C: CART) CART
+    STAY HERE X = C.X + [0, 1, 0, -1][C.DIR]
+    STAY HERE Y = C.Y + [-1, 0, 1, 0][C.DIR]
+    STAY HERE MARK = bytes.at(bytes.encode(TRACK[Y]), X)
+    # /
+    WHAT IF THIS IS A DREAM MARK == 47
+        TAKE IT BACK CART(X = X, Y = Y, DIR = [1, 0, 3, 2][C.DIR], TURNS = C.TURNS)
+    # \
+    WHAT IF THIS IS A DREAM MARK == 92
+        TAKE IT BACK CART(X = X, Y = Y, DIR = 3 - C.DIR, TURNS = C.TURNS)
+    # +, where carts take turns to go left, straight on and right
+    WHAT IF THIS IS A DREAM MARK == 43
+        TAKE IT BACK CART(X = X, Y = Y, DIR = (C.DIR + [3, 0, 1][C.TURNS % 3]) % 4, TURNS = C.TURNS + 1)
+    TAKE IT BACK CART(X = X, Y = Y, DIR = C.DIR, TURNS = C.TURNS)
+
+# Where the first crash is, or if not STOP, where the last cart left is.
+LEARN IT WELL DRIVE(DATA: string, STOP: bool) string
+    STAY HERE TRACK = string.split(DATA, "\n")
+    LIQUID METAL CARTS = FIND_CARTS(TRACK)
+    REPEAT list.length(CARTS) > 1
+        CARTS = SORT(CARTS)
+        LIQUID METAL MOVED: [CART] = []
+        LIQUID METAL CRASHED: {int} = {}
+        REPEAT I, BEFORE in CARTS
+            WHAT IF THIS IS A DREAM set.contains(CRASHED, I)
+                MOVED = list.append(MOVED, BEFORE)
+                GO ON
+            STAY HERE C = MOVE(TRACK, BEFORE)
+            MOVED = list.append(MOVED, C)
+            REPEAT J, CAR in CARTS
+                LIQUID METAL OTHER = CAR
+                WHAT IF THIS IS A DREAM J < I
+                    OTHER = MOVED[J]
+                WHAT IF THIS IS A DREAM J == I || OTHER.X != C.X || OTHER.Y != C.Y || set.contains(CRASHED, J)
+                    GO ON
+                WHAT IF THIS IS A DREAM STOP
+                    TAKE IT BACK "{C.X},{C.Y}"
+                CRASHED = set.add(set.add(CRASHED, I), J)
+        CARTS = []
+        REPEAT I, C in MOVED
+            WHAT IF THIS IS A DREAM !set.contains(CRASHED, I)
+                CARTS = list.append(CARTS, C)
+    TAKE IT BACK "{CARTS[0].X},{CARTS[0].Y}"
+
+# space: O(grid)
+# time:  O(steps * carts^2)
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK DRIVE(DATA, AFFIRMATIVE)
+
+# space: O(grid)
+# time:  O(steps * carts^2)
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK DRIVE(DATA, NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        # Not trimmed, as the first row can start with spaces.
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

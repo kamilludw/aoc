@@ -1,0 +1,178 @@
+# https://adventofcode.com/2018/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS GROUP
+    INFECTION: bool
+    HP: int
+    WEAK: [string]
+    IMMUNE: [string]
+    DAMAGE: int
+    TYPE: string
+    INITIATIVE: int
+
+# UNITS has the number of units in each of GROUPS.
+WHAT'S IN THIS ARMIES
+    GROUPS: [GROUP]
+    UNITS: [int]
+
+# UNITS is what the winner has left, or 0 if the fight never ends.
+WHAT'S IN THIS RESULT
+    INFECTION_WON: bool
+    UNITS: int
+
+# TRAITS is like: weak to fire, cold; immune to slashing
+LEARN IT WELL TYPES(TRAITS: string, KIND: string) [string]
+    REPEAT PART in string.split(TRAITS, "; ")
+        WHAT IF THIS IS A DREAM string.hasPrefix(PART, KIND)
+            TAKE IT BACK string.split(string.cut(PART, " to ")[1], ", ")
+    TAKE IT BACK []
+
+# 18 units each with 729 hit points (weak to fire; immune to cold, slashing)
+#  with an attack that does 8 radiation damage at initiative 10
+LEARN IT WELL PARSE(DATA: string, BOOST: int) ARMIES
+    LIQUID METAL GROUPS: [GROUP] = []
+    LIQUID METAL UNITS: [int] = []
+    LIQUID METAL INFECTION = NEGATIVE
+    LIQUID METAL EXTRA = BOOST
+    REPEAT LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM LINE == "Infection:"
+            INFECTION = AFFIRMATIVE
+            EXTRA = 0
+        STAY HERE ATTACK = string.cut(LINE, " with an attack that does ")
+        WHAT IF THIS IS A DREAM list.length(ATTACK) == 0
+            GO ON
+        STAY HERE W = string.fields(ATTACK[0])
+        STAY HERE A = string.fields(ATTACK[1])
+        LIQUID METAL TRAITS = ""
+        WHAT IF THIS IS A DREAM string.hasSuffix(ATTACK[0], ")")
+            TRAITS = string.replace(string.cut(ATTACK[0], "(")[1], ")", "")
+        GROUPS = list.append(GROUPS, GROUP(INFECTION = INFECTION, HP = NUMBER(W[4]), WEAK = TYPES(TRAITS, "weak"), IMMUNE = TYPES(TRAITS, "immune"), DAMAGE = NUMBER(A[0]) + EXTRA, TYPE = A[1], INITIATIVE = NUMBER(A[5])))
+        UNITS = list.append(UNITS, NUMBER(W[0]))
+    TAKE IT BACK ARMIES(GROUPS = GROUPS, UNITS = UNITS)
+
+LEARN IT WELL HAS(TYPES_IN: [string], TYPE: string) bool
+    REPEAT T in TYPES_IN
+        WHAT IF THIS IS A DREAM T == TYPE
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# What the damage of an attack by FROM is multiplied by.
+LEARN IT WELL FACTOR(FROM: GROUP, TO: GROUP) int
+    WHAT IF THIS IS A DREAM FROM.INFECTION == TO.INFECTION || HAS(TO.IMMUNE, FROM.TYPE)
+        TAKE IT BACK 0
+    WHAT IF THIS IS A DREAM HAS(TO.WEAK, FROM.TYPE)
+        TAKE IT BACK 2
+    TAKE IT BACK 1
+
+# FACTOR for each attacker * number of groups + target.
+LEARN IT WELL FACTORS(GROUPS: [GROUP]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT FROM in GROUPS
+        REPEAT TO in GROUPS
+            OUT = list.append(OUT, FACTOR(FROM, TO))
+    TAKE IT BACK OUT
+
+# Effective power, then initiative.
+LEARN IT WELL RANK(GROUPS: [GROUP], UNITS: [int]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, G in GROUPS
+        OUT = list.append(OUT, UNITS[I] * G.DAMAGE * 1000 + G.INITIATIVE)
+    TAKE IT BACK OUT
+
+# Who attacks whom, as attacker * 100 + target, in the order they attack.
+LEARN IT WELL PLAN(GROUPS: [GROUP], UNITS: [int], FACTORS_OF: [int]) [int]
+    STAY HERE RANKS = RANK(GROUPS, UNITS)
+    LIQUID METAL ORDER: [int] = []
+    REPEAT I, N in UNITS
+        WHAT IF THIS IS A DREAM N > 0
+            ORDER = list.append(ORDER, I)
+    LIQUID METAL TAKEN: {int} = {}
+    LIQUID METAL OUT: [int] = []
+    REPEAT FROM in ORDER.sortby((I: int) int => -RANKS[I])
+        LIQUID METAL BEST = -1
+        LIQUID METAL MOST = 0
+        REPEAT TO in ORDER
+            STAY HERE BY = FACTORS_OF[FROM * list.length(GROUPS) + TO]
+            STAY HERE SCORE = BY * 1000000000000000 + RANKS[TO]
+            WHAT IF THIS IS A DREAM BY > 0 && SCORE > MOST && !set.contains(TAKEN, TO)
+                MOST = SCORE
+                BEST = TO
+        WHAT IF THIS IS A DREAM BEST != -1
+            TAKEN = set.add(TAKEN, BEST)
+            OUT = list.append(OUT, FROM * 100 + BEST)
+    TAKE IT BACK OUT.sortby((P: int) int => -GROUPS[P / 100].INITIATIVE)
+
+LEARN IT WELL LOSE(UNITS: [int], GROUP_AT: int, LOST: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, N in UNITS
+        WHAT IF THIS IS A DREAM I != GROUP_AT
+            OUT = list.append(OUT, N)
+            GO ON
+        WHAT IF THIS IS A DREAM LOST > N
+            OUT = list.append(OUT, 0)
+        I GUESS NOT
+            OUT = list.append(OUT, N - LOST)
+    TAKE IT BACK OUT
+
+LEARN IT WELL TOTAL(UNITS: [int]) int
+    TAKE IT BACK UNITS.fold(0, (SUM: int, N: int) int => SUM + N)
+
+LEARN IT WELL BATTLE(DATA: string, BOOST: int) RESULT
+    STAY HERE START = PARSE(DATA, BOOST)
+    STAY HERE GROUPS = START.GROUPS
+    STAY HERE BY = FACTORS(GROUPS)
+    LIQUID METAL UNITS = START.UNITS
+    LIQUID METAL ATTACKS = PLAN(GROUPS, UNITS, BY)
+    REPEAT list.length(ATTACKS) > 0
+        STAY HERE BEFORE = TOTAL(UNITS)
+        REPEAT P in ATTACKS
+            STAY HERE FROM = P / 100
+            STAY HERE TO = P % 100
+            UNITS = LOSE(UNITS, TO, UNITS[FROM] * GROUPS[FROM].DAMAGE * BY[FROM * list.length(GROUPS) + TO] / GROUPS[TO].HP)
+        WHAT IF THIS IS A DREAM TOTAL(UNITS) == BEFORE
+            ABORT MISSION
+        ATTACKS = PLAN(GROUPS, UNITS, BY)
+    LIQUID METAL INFECTION = 0
+    REPEAT I, G in GROUPS
+        WHAT IF THIS IS A DREAM G.INFECTION
+            INFECTION += UNITS[I]
+    WHAT IF THIS IS A DREAM INFECTION > 0 && INFECTION < TOTAL(UNITS)
+        TAKE IT BACK RESULT(INFECTION_WON = NEGATIVE, UNITS = 0)
+    TAKE IT BACK RESULT(INFECTION_WON = INFECTION > 0, UNITS = TOTAL(UNITS))
+
+# space: O(n^2)
+# time:  O(n^2 * rounds)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BATTLE(DATA, 0).UNITS
+
+# space: O(n^2)
+# time:  O(n^2 * rounds * boosts)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL BOOST = 1
+    LIQUID METAL R = BATTLE(DATA, BOOST)
+    REPEAT R.INFECTION_WON || R.UNITS == 0
+        BOOST += 1
+        R = BATTLE(DATA, BOOST)
+    TAKE IT BACK R.UNITS
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

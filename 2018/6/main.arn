@@ -1,0 +1,116 @@
+# https://adventofcode.com/2018/day/6
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS PLACES
+    XS: [int]
+    YS: [int]
+
+LEARN IT WELL PARSE(DATA: string) PLACES
+    LIQUID METAL XS: [int] = []
+    LIQUID METAL YS: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.split(LINE, ", ").map(NUMBER)
+        XS = list.append(XS, N[0])
+        YS = list.append(YS, N[1])
+    TAKE IT BACK PLACES(XS = XS, YS = YS)
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+LEARN IT WELL SELF(N: int) int
+    TAKE IT BACK N
+
+# The only place nearest to a point, or -1 on a tie.
+LEARN IT WELL NEAREST(P: PLACES, X: int, Y: int) int
+    LIQUID METAL OUT = -1
+    LIQUID METAL BEST = 1000000000
+    REPEAT I, PX in P.XS
+        STAY HERE D = ABS(X - PX) + ABS(Y - P.YS[I])
+        WHAT IF THIS IS A DREAM D == BEST
+            OUT = -1
+        WHAT IF THIS IS A DREAM D < BEST
+            BEST = D
+            OUT = I
+    TAKE IT BACK OUT
+
+# An area that touches the edge of the box around all places never ends.
+# space: O(area)
+# time:  O(area * n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE P = PARSE(DATA)
+    STAY HERE XS = P.XS.sortby(SELF)
+    STAY HERE YS = P.YS.sortby(SELF)
+    STAY HERE LAST = list.length(XS) - 1
+    LIQUID METAL OWNERS: [int] = []
+    LIQUID METAL ENDLESS: {int} = {}
+    LIQUID METAL Y = YS[0]
+    REPEAT Y <= YS[LAST]
+        LIQUID METAL X = XS[0]
+        REPEAT X <= XS[LAST]
+            STAY HERE OWNER = NEAREST(P, X, Y)
+            OWNERS = list.append(OWNERS, OWNER)
+            WHAT IF THIS IS A DREAM X == XS[0] || X == XS[LAST] || Y == YS[0] || Y == YS[LAST]
+                ENDLESS = set.add(ENDLESS, OWNER)
+            X += 1
+        Y += 1
+    LIQUID METAL LARGEST = 0
+    LIQUID METAL I = 0
+    REPEAT I <= LAST
+        LIQUID METAL SIZE = 0
+        REPEAT OWNER in OWNERS
+            WHAT IF THIS IS A DREAM OWNER == I
+                SIZE += 1
+        WHAT IF THIS IS A DREAM SIZE > LARGEST && !set.contains(ENDLESS, I)
+            LARGEST = SIZE
+        I += 1
+    TAKE IT BACK LARGEST
+
+# Along one axis, the total distance to all places from each position that could
+# be in the region, least first. A position D outside the box around the places
+# is at least D from each of them.
+LEARN IT WELL TOTALS(PLACES_AT: [int]) [int]
+    STAY HERE MARGIN = 10000 / list.length(PLACES_AT)
+    STAY HERE SORTED = PLACES_AT.sortby(SELF)
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL X = SORTED[0] - MARGIN
+    REPEAT X <= SORTED[list.length(SORTED) - 1] + MARGIN
+        LIQUID METAL SUM = 0
+        REPEAT P in SORTED
+            SUM += ABS(X - P)
+        OUT = list.append(OUT, SUM)
+        X += 1
+    TAKE IT BACK OUT.sortby(SELF)
+
+# space: O(w)
+# time:  O(w * n) w = width of the region
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE P = PARSE(DATA)
+    STAY HERE ROWS = TOTALS(P.YS)
+    LIQUID METAL COUNT = 0
+    REPEAT SUM in TOTALS(P.XS)
+        COUNT += ROWS.lowerbound(10000 - SUM, SELF)
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

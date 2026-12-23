@@ -1,0 +1,107 @@
+# https://adventofcode.com/2018/day/17
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# x=495, y=2..7
+# A square is y * 10000 + x.
+LEARN IT WELL PARSE(DATA: string) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE SIDES = string.split(LINE, ", ")
+        STAY HERE FIXED = NUMBER(string.cut(SIDES[0], "=")[1])
+        STAY HERE ENDS = string.split(string.cut(SIDES[1], "=")[1], "..").map(NUMBER)
+        LIQUID METAL I = ENDS[0]
+        REPEAT I <= ENDS[1]
+            WHAT IF THIS IS A DREAM string.hasPrefix(LINE, "x")
+                OUT = set.add(OUT, I * 10000 + FIXED)
+            I GUESS NOT
+                OUT = set.add(OUT, FIXED * 10000 + I)
+            I += 1
+    TAKE IT BACK OUT
+
+# Squares water reaches, which include those where it stays.
+WHAT'S IN THIS WATER
+    REACHED: int
+    STILL: int
+
+LEARN IT WELL POUR(DATA: string) WATER
+    STAY HERE CLAY = PARSE(DATA)
+    LIQUID METAL TOP = 1000000000
+    LIQUID METAL BOTTOM = 0
+    REPEAT AT in CLAY
+        WHAT IF THIS IS A DREAM AT / 10000 < TOP
+            TOP = AT / 10000
+        WHAT IF THIS IS A DREAM AT / 10000 > BOTTOM
+            BOTTOM = AT / 10000
+    # What holds water up: clay and still water.
+    LIQUID METAL FLOOR = CLAY
+    LIQUID METAL WET = {(TOP - 1) * 10000 + 500}
+    # Squares to work out what the water in them does. One comes back when the
+    # square below it fills up.
+    LIQUID METAL FLOWS = [(TOP - 1) * 10000 + 500]
+    LIQUID METAL I = 0
+    REPEAT I < list.length(FLOWS)
+        STAY HERE AT = FLOWS[I]
+        I += 1
+        WHAT IF THIS IS A DREAM AT / 10000 == BOTTOM || set.contains(FLOOR, AT)
+            GO ON
+        STAY HERE BELOW = AT + 10000
+        WHAT IF THIS IS A DREAM !set.contains(FLOOR, BELOW)
+            WHAT IF THIS IS A DREAM !set.contains(WET, BELOW)
+                WET = set.add(WET, BELOW)
+                FLOWS = list.append(FLOWS, BELOW)
+            GO ON
+        # Spread to a wall or over an edge both ways.
+        LIQUID METAL LEFT = AT
+        REPEAT !set.contains(CLAY, LEFT - 1) && set.contains(FLOOR, LEFT + 10000)
+            LEFT -= 1
+        LIQUID METAL RIGHT = AT
+        REPEAT !set.contains(CLAY, RIGHT + 1) && set.contains(FLOOR, RIGHT + 10000)
+            RIGHT += 1
+        STAY HERE CLOSED = set.contains(FLOOR, LEFT + 10000) && set.contains(FLOOR, RIGHT + 10000)
+        LIQUID METAL X = LEFT
+        REPEAT X <= RIGHT
+            WHAT IF THIS IS A DREAM !set.contains(WET, X)
+                WET = set.add(WET, X)
+                FLOWS = list.append(FLOWS, X)
+            WHAT IF THIS IS A DREAM CLOSED
+                FLOOR = set.add(FLOOR, X)
+                WHAT IF THIS IS A DREAM set.contains(WET, X - 10000)
+                    FLOWS = list.append(FLOWS, X - 10000)
+            X += 1
+    LIQUID METAL REACHED = 0
+    REPEAT AT in WET
+        WHAT IF THIS IS A DREAM AT / 10000 >= TOP
+            REACHED += 1
+    TAKE IT BACK WATER(REACHED = REACHED, STILL = set.length(FLOOR) - set.length(CLAY))
+
+# space: O(grid)
+# time:  O(grid)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK POUR(DATA).REACHED
+
+# space: O(grid)
+# time:  O(grid)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK POUR(DATA).STILL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

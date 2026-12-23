@@ -1,0 +1,91 @@
+# https://adventofcode.com/2018/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The pots from the first plant, in pot FIRST, to the last one.
+WHAT'S IN THIS ROW
+    POTS: bytes
+    FIRST: int
+
+LEARN IT WELL PARSE(DATA: string) ROW
+    TAKE IT BACK TRIM(bytes.encode(string.fields(DATA)[2]), 0)
+
+LEARN IT WELL TRIM(POTS: bytes, FIRST: int) ROW
+    STAY HERE LO = bytes.search(POTS, bytes.encode("#"))
+    STAY HERE HI = bytes.searchLast(POTS, bytes.encode("#"))
+    WHAT IF THIS IS A DREAM LO == NO CHANCE
+        TAKE IT BACK ROW(POTS = bytes.encode(""), FIRST = 0)
+    WHAT IF THIS IS A DREAM HI == NO CHANCE
+        TAKE IT BACK ROW(POTS = bytes.encode(""), FIRST = 0)
+    TAKE IT BACK ROW(POTS = bytes.slice(POTS, LO, HI + 1), FIRST = FIRST + LO)
+
+# The patterns that grow a plant.
+LEARN IT WELL RULES(DATA: string) {bytes}
+    LIQUID METAL OUT: {bytes} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM string.hasSuffix(LINE, " => #")
+            OUT = set.add(OUT, bytes.encode(string.fields(LINE)[0]))
+    TAKE IT BACK OUT
+
+LEARN IT WELL STEP(R: ROW, GROW: {bytes}) ROW
+    STAY HERE EDGE = bytes.encode("....")
+    STAY HERE PADDED = bytes.concat(bytes.concat(EDGE, R.POTS), EDGE)
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT bytes.length(OUT) < bytes.length(PADDED) - 4
+        STAY HERE I = bytes.length(OUT)
+        WHAT IF THIS IS A DREAM set.contains(GROW, bytes.slice(PADDED, I, I + 5))
+            OUT = bytes.concat(OUT, bytes.encode("#"))
+        I GUESS NOT
+            OUT = bytes.concat(OUT, bytes.encode("."))
+    TAKE IT BACK TRIM(OUT, R.FIRST - 2)
+
+LEARN IT WELL SCORE(R: ROW) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(R.POTS)
+        WHAT IF THIS IS A DREAM bytes.at(R.POTS, I) == 35
+            OUT += R.FIRST + I
+        I += 1
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * gens)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE GROW = RULES(DATA)
+    LIQUID METAL R = PARSE(DATA)
+    LIQUID METAL GEN = 0
+    REPEAT GEN < 20
+        R = STEP(R, GROW)
+        GEN += 1
+    TAKE IT BACK SCORE(R)
+
+# Real inputs settle into one pattern that moves by the same distance every
+# generation.
+# space: O(n)
+# time:  O(n * generations until then)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE GROW = RULES(DATA)
+    LIQUID METAL R = PARSE(DATA)
+    LIQUID METAL GEN = 0
+    REPEAT GEN < 1000
+        STAY HERE NEXT = STEP(R, GROW)
+        WHAT IF THIS IS A DREAM NEXT.POTS == R.POTS
+            TAKE IT BACK SCORE(ROW(POTS = R.POTS, FIRST = R.FIRST + (50000000000 - GEN) * (NEXT.FIRST - R.FIRST)))
+        R = NEXT
+        GEN += 1
+    TAKE IT BACK FAIL("the pattern never settles")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

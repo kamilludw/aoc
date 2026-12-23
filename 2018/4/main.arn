@@ -1,0 +1,106 @@
+# https://adventofcode.com/2018/day/4
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Asleep from minute FROM until just before minute TO.
+WHAT'S IN THIS NAP
+    GUARD: int
+    FROM: int
+    TO: int
+
+# [1518-11-01 00:05] falls asleep
+# The digits of the time, read as one number.
+LEARN IT WELL STAMP(LINE: string) int
+    LIQUID METAL DIGITS = string.cut(LINE, "]")[0]
+    REPEAT MARK in ["[", "-", " ", ":"]
+        DIGITS = string.replace(DIGITS, MARK, "")
+    TAKE IT BACK NUMBER(DIGITS)
+
+LEARN IT WELL PARSE(DATA: string) [NAP]
+    LIQUID METAL OUT: [NAP] = []
+    LIQUID METAL GUARD = 0
+    LIQUID METAL FROM = 0
+    REPEAT LINE in string.split(DATA, "\n").sortby(STAMP)
+        STAY HERE MINUTE = STAMP(LINE) % 100
+        STAY HERE W = string.fields(LINE)
+        WHAT IF THIS IS A DREAM W[2] == "Guard"
+            GUARD = NUMBER(string.replace(W[3], "#", ""))
+        WHAT IF THIS IS A DREAM W[2] == "falls"
+            FROM = MINUTE
+        WHAT IF THIS IS A DREAM W[2] == "wakes"
+            OUT = list.append(OUT, NAP(GUARD = GUARD, FROM = FROM, TO = MINUTE))
+    TAKE IT BACK OUT
+
+LEARN IT WELL GUARDS(NAPS: [NAP]) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT N in NAPS
+        OUT = set.add(OUT, N.GUARD)
+    TAKE IT BACK OUT
+
+# How often GUARD is asleep at MINUTE.
+LEARN IT WELL TIMES(NAPS: [NAP], GUARD: int, MINUTE: int) int
+    LIQUID METAL OUT = 0
+    REPEAT N in NAPS
+        WHAT IF THIS IS A DREAM N.GUARD == GUARD && N.FROM <= MINUTE && MINUTE < N.TO
+            OUT += 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL SLEEPIEST_MINUTE(NAPS: [NAP], GUARD: int) int
+    LIQUID METAL BEST = 0
+    LIQUID METAL MINUTE = 1
+    REPEAT MINUTE < 60
+        WHAT IF THIS IS A DREAM TIMES(NAPS, GUARD, MINUTE) > TIMES(NAPS, GUARD, BEST)
+            BEST = MINUTE
+        MINUTE += 1
+    TAKE IT BACK BEST
+
+# space: O(n)
+# time:  O(n log n + g * n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE NAPS = PARSE(DATA)
+    LIQUID METAL SLEEPIEST = 0
+    LIQUID METAL MOST = 0
+    REPEAT GUARD in GUARDS(NAPS)
+        LIQUID METAL ASLEEP = 0
+        REPEAT N in NAPS
+            WHAT IF THIS IS A DREAM N.GUARD == GUARD
+                ASLEEP += N.TO - N.FROM
+        WHAT IF THIS IS A DREAM ASLEEP > MOST
+            MOST = ASLEEP
+            SLEEPIEST = GUARD
+    TAKE IT BACK SLEEPIEST * SLEEPIEST_MINUTE(NAPS, SLEEPIEST)
+
+# space: O(n)
+# time:  O(n log n + g * n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE NAPS = PARSE(DATA)
+    LIQUID METAL OUT = 0
+    LIQUID METAL MOST = 0
+    REPEAT GUARD in GUARDS(NAPS)
+        STAY HERE MINUTE = SLEEPIEST_MINUTE(NAPS, GUARD)
+        STAY HERE N = TIMES(NAPS, GUARD, MINUTE)
+        WHAT IF THIS IS A DREAM N > MOST
+            MOST = N
+            OUT = GUARD * MINUTE
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

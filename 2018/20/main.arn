@@ -1,0 +1,94 @@
+# https://adventofcode.com/2018/day/20
+
+# An open group: where it began, where the options read so far ended, and the
+# position of the group around it.
+WHAT'S IN THIS GROUP
+    STARTS: {int}
+    ENDS: {int}
+    OUTER: int
+
+# A room is y * 65536 + x, counted from the start, and a door the sum of the two
+# rooms it joins.
+LEARN IT WELL WAY(MARK: string) int
+    WHAT IF THIS IS A DREAM MARK == "N"
+        TAKE IT BACK -65536
+    WHAT IF THIS IS A DREAM MARK == "S"
+        TAKE IT BACK 65536
+    WHAT IF THIS IS A DREAM MARK == "W"
+        TAKE IT BACK -1
+    TAKE IT BACK 1
+
+LEARN IT WELL FIND_DOORS(DATA: string) {int}
+    LIQUID METAL DOORS: {int} = {}
+    # Every room the path so far can end in.
+    LIQUID METAL ROOMS = {0}
+    # Only ever grows: a changed group goes on the end.
+    LIQUID METAL GROUPS: [GROUP] = []
+    LIQUID METAL INNER = -1
+    REPEAT MARK in string.split(DATA, "")
+        WHAT IF THIS IS A DREAM MARK == "^" || MARK == "$"
+            GO ON
+        WHAT IF THIS IS A DREAM MARK == "("
+            GROUPS = list.append(GROUPS, GROUP(STARTS = ROOMS, ENDS = {}, OUTER = INNER))
+            INNER = list.length(GROUPS) - 1
+            GO ON
+        WHAT IF THIS IS A DREAM MARK == "|"
+            STAY HERE G = GROUPS[INNER]
+            GROUPS = list.append(GROUPS, GROUP(STARTS = G.STARTS, ENDS = set.union(G.ENDS, ROOMS), OUTER = G.OUTER))
+            INNER = list.length(GROUPS) - 1
+            ROOMS = G.STARTS
+            GO ON
+        WHAT IF THIS IS A DREAM MARK == ")"
+            ROOMS = set.union(GROUPS[INNER].ENDS, ROOMS)
+            INNER = GROUPS[INNER].OUTER
+            GO ON
+        LIQUID METAL NEXT: {int} = {}
+        REPEAT ROOM in ROOMS
+            STAY HERE TO = ROOM + WAY(MARK)
+            DOORS = set.add(DOORS, ROOM + TO)
+            NEXT = set.add(NEXT, TO)
+        ROOMS = NEXT
+    TAKE IT BACK DOORS
+
+# How many rooms are at each distance from the start.
+LEARN IT WELL ROOMS_BY_DISTANCE(DATA: string) [int]
+    STAY HERE DOORS = FIND_DOORS(DATA)
+    LIQUID METAL SEEN = {0}
+    LIQUID METAL FRONTIER = [0]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(FRONTIER) > 0
+        OUT = list.append(OUT, list.length(FRONTIER))
+        LIQUID METAL NEXT: [int] = []
+        REPEAT ROOM in FRONTIER
+            REPEAT TO in [ROOM - 65536, ROOM + 65536, ROOM - 1, ROOM + 1]
+                WHAT IF THIS IS A DREAM set.contains(DOORS, ROOM + TO) && !set.contains(SEEN, TO)
+                    SEEN = set.add(SEEN, TO)
+                    NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+    TAKE IT BACK OUT
+
+# space: O(rooms)
+# time:  O(rooms)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK list.length(ROOMS_BY_DISTANCE(DATA)) - 1
+
+# space: O(rooms)
+# time:  O(rooms)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL OUT = 0
+    REPEAT DISTANCE, COUNT in ROOMS_BY_DISTANCE(DATA)
+        WHAT IF THIS IS A DREAM DISTANCE >= 1000
+            OUT += COUNT
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

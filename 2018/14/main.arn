@@ -1,0 +1,72 @@
+# https://adventofcode.com/2018/day/14
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE N = NUMBER(DATA)
+    LIQUID METAL RECIPES = [3, 7]
+    LIQUID METAL A = 0
+    LIQUID METAL B = 1
+    REPEAT list.length(RECIPES) < N + 10
+        STAY HERE SUM = RECIPES[A] + RECIPES[B]
+        WHAT IF THIS IS A DREAM SUM >= 10
+            RECIPES = list.append(RECIPES, 1)
+        RECIPES = list.append(RECIPES, SUM % 10)
+        A = (A + 1 + RECIPES[A]) % list.length(RECIPES)
+        B = (B + 1 + RECIPES[B]) % list.length(RECIPES)
+    LIQUID METAL OUT = ""
+    LIQUID METAL I = N
+    REPEAT I < N + 10
+        OUT = "{OUT}{RECIPES[I]}"
+        I += 1
+    TAKE IT BACK OUT
+
+# LATEST is the last few scores read as one number of as many digits as the
+# input, which has at least three.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE TARGET = NUMBER(DATA)
+    STAY HERE SIZE = string.length(DATA)
+    LIQUID METAL LIMIT = 1
+    REPEAT string.length("{LIMIT}") <= SIZE
+        LIMIT *= 10
+    LIQUID METAL LATEST = 37
+    LIQUID METAL RECIPES = [3, 7]
+    LIQUID METAL A = 0
+    LIQUID METAL B = 1
+    REPEAT LATEST != TARGET || list.length(RECIPES) < SIZE
+        STAY HERE SUM = RECIPES[A] + RECIPES[B]
+        WHAT IF THIS IS A DREAM SUM >= 10
+            RECIPES = list.append(RECIPES, 1)
+            LATEST = (LATEST * 10 + 1) % LIMIT
+            WHAT IF THIS IS A DREAM LATEST == TARGET && list.length(RECIPES) >= SIZE
+                ABORT MISSION
+        RECIPES = list.append(RECIPES, SUM % 10)
+        LATEST = (LATEST * 10 + SUM % 10) % LIMIT
+        A = (A + 1 + RECIPES[A]) % list.length(RECIPES)
+        B = (B + 1 + RECIPES[B]) % list.length(RECIPES)
+    TAKE IT BACK list.length(RECIPES) - SIZE
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

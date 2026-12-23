@@ -1,0 +1,82 @@
+# https://adventofcode.com/2018/day/3
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS CLAIM
+    ID: int
+    X: int
+    Y: int
+    W: int
+    H: int
+
+# #1 @ 1,3: 4x4
+LEARN IT WELL PARSE(DATA: string) [CLAIM]
+    LIQUID METAL TEXT = DATA
+    REPEAT MARK in ["#", "@", ",", ":", "x"]
+        TEXT = string.replace(TEXT, MARK, " ")
+    LIQUID METAL OUT: [CLAIM] = []
+    REPEAT LINE in string.split(TEXT, "\n")
+        STAY HERE N = string.fields(LINE).map(NUMBER)
+        OUT = list.append(OUT, CLAIM(ID = N[0], X = N[1], Y = N[2], W = N[3], H = N[4]))
+    TAKE IT BACK OUT
+
+LEARN IT WELL SQUARES(C: CLAIM) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < C.W * C.H
+        STAY HERE I = list.length(OUT)
+        OUT = list.append(OUT, (C.Y + I / C.W) * 10000 + C.X + I % C.W)
+    TAKE IT BACK OUT
+
+# The squares in two or more claims.
+LEARN IT WELL SHARED(CLAIMS: [CLAIM]) {int}
+    LIQUID METAL CLAIMED: {int} = {}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT C in CLAIMS
+        REPEAT AT in SQUARES(C)
+            WHAT IF THIS IS A DREAM set.contains(CLAIMED, AT)
+                OUT = set.add(OUT, AT)
+            I GUESS NOT
+                CLAIMED = set.add(CLAIMED, AT)
+    TAKE IT BACK OUT
+
+# space: O(area)
+# time:  O(n * area)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK set.length(SHARED(PARSE(DATA)))
+
+LEARN IT WELL ALONE(C: CLAIM, TAKEN: {int}) bool
+    REPEAT AT in SQUARES(C)
+        WHAT IF THIS IS A DREAM set.contains(TAKEN, AT)
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# space: O(area)
+# time:  O(n * area)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE CLAIMS = PARSE(DATA)
+    STAY HERE TAKEN = SHARED(CLAIMS)
+    REPEAT C in CLAIMS
+        WHAT IF THIS IS A DREAM ALONE(C, TAKEN)
+            TAKE IT BACK C.ID
+    TAKE IT BACK FAIL("every claim overlaps")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

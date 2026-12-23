@@ -1,0 +1,106 @@
+# https://adventofcode.com/2018/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS SCAN
+    DEPTH: int
+    X: int
+    Y: int
+
+# depth: 510
+# target: 10,10
+LEARN IT WELL PARSE(DATA: string) SCAN
+    STAY HERE W = string.fields(string.replace(DATA, ",", " "))
+    TAKE IT BACK SCAN(DEPTH = NUMBER(W[1]), X = NUMBER(W[3]), Y = NUMBER(W[4]))
+
+# The erosion level of each region, row by row.
+LEARN IT WELL SURVEY(S: SCAN, WIDTH: int, HEIGHT: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < WIDTH * HEIGHT
+        STAY HERE AT = list.length(OUT)
+        STAY HERE X = AT % WIDTH
+        STAY HERE Y = AT / WIDTH
+        LIQUID METAL INDEX = X * 16807 + Y * 48271
+        WHAT IF THIS IS A DREAM X > 0 && Y > 0
+            INDEX = OUT[AT - 1] * OUT[AT - WIDTH]
+        WHAT IF THIS IS A DREAM X == S.X && Y == S.Y
+            INDEX = 0
+        OUT = list.append(OUT, (INDEX + S.DEPTH) % 20183)
+    TAKE IT BACK OUT
+
+# space: O(area)
+# time:  O(area)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE S = PARSE(DATA)
+    TAKE IT BACK SURVEY(S, S.X + 1, S.Y + 1).fold(0, (SUM: int, LEVEL: int) int => SUM + LEVEL % 3)
+
+# Tools are 0 for climbing gear, 1 for the torch and 2 for neither, so that the
+# one a region of type T does not allow is 2 - T, and the other one to TOOL is
+# 1 + T - TOOL. A state is a region's position * 3 + the tool in hand.
+# The fewest minutes to the target, going at most MARGIN regions past it.
+LEARN IT WELL RESCUE(S: SCAN, MARGIN: int) int
+    STAY HERE WIDTH = S.X + 1 + MARGIN
+    STAY HERE HEIGHT = S.Y + 1 + MARGIN
+    STAY HERE LEVELS = SURVEY(S, WIDTH, HEIGHT)
+    STAY HERE GOAL = (S.Y * WIDTH + S.X) * 3 + 1
+    LIQUID METAL DONE: {int} = {}
+    # States a move reaches this minute. Changing tool takes 7 minutes however
+    # it happens, so those wait in one queue.
+    LIQUID METAL FRONTIER = [1]
+    LIQUID METAL CHANGES: [int] = []
+    LIQUID METAL DUE: [int] = []
+    LIQUID METAL HEAD = 0
+    LIQUID METAL MINUTE = 0
+    REPEAT list.length(FRONTIER) > 0 || HEAD < list.length(DUE)
+        REPEAT HEAD < list.length(DUE) && DUE[HEAD] == MINUTE
+            FRONTIER = list.append(FRONTIER, CHANGES[HEAD])
+            HEAD += 1
+        LIQUID METAL NEXT: [int] = []
+        REPEAT STATE in FRONTIER
+            WHAT IF THIS IS A DREAM STATE == GOAL
+                TAKE IT BACK MINUTE
+            WHAT IF THIS IS A DREAM set.contains(DONE, STATE)
+                GO ON
+            DONE = set.add(DONE, STATE)
+            STAY HERE AT = STATE / 3
+            STAY HERE TOOL = STATE % 3
+            CHANGES = list.append(CHANGES, AT * 3 + 1 + LEVELS[AT] % 3 - TOOL)
+            DUE = list.append(DUE, MINUTE + 7)
+            REPEAT TO in [AT + 1, AT - 1, AT + WIDTH, AT - WIDTH]
+                # Off the grid, or round its side to another row.
+                WHAT IF THIS IS A DREAM TO < 0 || TO >= WIDTH * HEIGHT || TO - AT == 1 && TO % WIDTH == 0 || AT - TO == 1 && AT % WIDTH == 0
+                    GO ON
+                WHAT IF THIS IS A DREAM TOOL != 2 - LEVELS[TO] % 3
+                    NEXT = list.append(NEXT, TO * 3 + TOOL)
+        FRONTIER = NEXT
+        MINUTE += 1
+    TAKE IT BACK FAIL("no way to the target")
+
+# Neighbouring regions always share a tool, so there is a way with no margin. A
+# faster one can go past the target by half of the minutes that way wastes.
+# space: O(area)
+# time:  O(area)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE S = PARSE(DATA)
+    TAKE IT BACK RESCUE(S, (RESCUE(S, 0) - S.X - S.Y) / 2)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

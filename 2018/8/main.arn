@@ -1,0 +1,62 @@
+# https://adventofcode.com/2018/day/8
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# META is the sum of all metadata in the tree under a node, VALUE the node's
+# value and END the position after it.
+WHAT'S IN THIS NODE
+    META: int
+    VALUE: int
+    END: int
+
+LEARN IT WELL READ(NUMS: [int], START: int) NODE
+    LIQUID METAL CHILDREN: [int] = []
+    LIQUID METAL META = 0
+    LIQUID METAL VALUE = 0
+    LIQUID METAL AT = START + 2
+    REPEAT list.length(CHILDREN) < NUMS[START]
+        STAY HERE CHILD = READ(NUMS, AT)
+        CHILDREN = list.append(CHILDREN, CHILD.VALUE)
+        META += CHILD.META
+        AT = CHILD.END
+    STAY HERE END = AT + NUMS[START + 1]
+    REPEAT AT < END
+        STAY HERE N = NUMS[AT]
+        META += N
+        WHAT IF THIS IS A DREAM NUMS[START] == 0
+            VALUE += N
+        WHAT IF THIS IS A DREAM N >= 1 && N <= list.length(CHILDREN)
+            VALUE += CHILDREN[N - 1]
+        AT += 1
+    TAKE IT BACK NODE(META = META, VALUE = VALUE, END = END)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK READ(string.fields(DATA).map(NUMBER), 0).META
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK READ(string.fields(DATA).map(NUMBER), 0).VALUE
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,59 @@
+# https://adventofcode.com/2018/day/2
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Whether some letter is in ID exactly N times.
+LEARN IT WELL REPEATS(ID: string, N: int) bool
+    REPEAT LETTER in string.split(ID, "")
+        WHAT IF THIS IS A DREAM list.length(string.split(ID, LETTER)) == N + 1
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# space: O(m)
+# time:  O(n * m^2)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL TWOS = 0
+    LIQUID METAL THREES = 0
+    REPEAT ID in string.fields(DATA)
+        WHAT IF THIS IS A DREAM REPEATS(ID, 2)
+            TWOS += 1
+        WHAT IF THIS IS A DREAM REPEATS(ID, 3)
+            THREES += 1
+    TAKE IT BACK TWOS * THREES
+
+# The letters at the same place in both.
+LEARN IT WELL COMMON(A: string, B: string) string
+    STAY HERE LETTERS = string.split(B, "")
+    LIQUID METAL OUT = ""
+    REPEAT I, LETTER in string.split(A, "")
+        WHAT IF THIS IS A DREAM LETTER == LETTERS[I]
+            OUT = string.concat(OUT, LETTER)
+    TAKE IT BACK OUT
+
+# space: O(n*m)
+# time:  O(n^2 * m)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE IDS = string.fields(DATA)
+    REPEAT I, A in IDS
+        LIQUID METAL J = 0
+        REPEAT J < I
+            STAY HERE SAME = COMMON(A, IDS[J])
+            WHAT IF THIS IS A DREAM string.length(SAME) == string.length(A) - 1
+                TAKE IT BACK SAME
+            J += 1
+    TAKE IT BACK "{FAIL("no similar IDs")}"
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

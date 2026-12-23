@@ -1,0 +1,120 @@
+# https://adventofcode.com/2018/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS BOT
+    X: int
+    Y: int
+    Z: int
+    R: int
+
+# pos=<0,0,0>, r=4
+LEARN IT WELL PARSE(DATA: string) [BOT]
+    LIQUID METAL TEXT = DATA
+    REPEAT MARK in ["pos=<", ",", ">", "r="]
+        TEXT = string.replace(TEXT, MARK, " ")
+    LIQUID METAL OUT: [BOT] = []
+    REPEAT LINE in string.split(TEXT, "\n")
+        STAY HERE N = string.fields(LINE).map(NUMBER)
+        OUT = list.append(OUT, BOT(X = N[0], Y = N[1], Z = N[2], R = N[3]))
+    TAKE IT BACK OUT
+
+# The cube of SIZE positions a side with its lowest corner at X, Y, Z.
+WHAT'S IN THIS CUBE
+    X: int
+    Y: int
+    Z: int
+    SIZE: int
+
+# How far P is from the nearest of the SIZE positions from LOW up.
+LEARN IT WELL GAP(LOW: int, SIZE: int, P: int) int
+    WHAT IF THIS IS A DREAM P < LOW
+        TAKE IT BACK LOW - P
+    WHAT IF THIS IS A DREAM P >= LOW + SIZE
+        TAKE IT BACK P - LOW - SIZE + 1
+    TAKE IT BACK 0
+
+LEARN IT WELL DISTANCE(C: CUBE, X: int, Y: int, Z: int) int
+    TAKE IT BACK GAP(C.X, C.SIZE, X) + GAP(C.Y, C.SIZE, Y) + GAP(C.Z, C.SIZE, Z)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE BOTS = PARSE(DATA)
+    LIQUID METAL BEST = BOTS[0]
+    REPEAT B in BOTS
+        WHAT IF THIS IS A DREAM B.R > BEST.R
+            BEST = B
+    LIQUID METAL COUNT = 0
+    REPEAT B in BOTS
+        WHAT IF THIS IS A DREAM DISTANCE(CUBE(X = BEST.X, Y = BEST.Y, Z = BEST.Z, SIZE = 1), B.X, B.Y, B.Z) <= BEST.R
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# Lowest first: out of range of the fewest bots, then nearest to the origin,
+# then smallest. A cube is no worse in any of these than the cubes inside it.
+LEARN IT WELL PRIORITY(BOTS: [BOT], C: CUBE) int
+    LIQUID METAL MISSED = 0
+    REPEAT B in BOTS
+        WHAT IF THIS IS A DREAM DISTANCE(C, B.X, B.Y, B.Z) > B.R
+            MISSED += 1
+    TAKE IT BACK (MISSED * 4294967296 + DISTANCE(C, 0, 0, 0)) * 64 + int.trailingZeros(C.SIZE)
+
+# The best position is in the smallest box around the bots and the origin, as
+# moving to the box brings every one of them closer. So start with a cube around
+# that, and split the most promising cube into 8 until it is a single position.
+# space: O(cubes)
+# time:  O(cubes * n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE BOTS = PARSE(DATA)
+    LIQUID METAL LOW = 0
+    LIQUID METAL HIGH = 0
+    REPEAT B in BOTS
+        REPEAT N in [B.X, B.Y, B.Z]
+            WHAT IF THIS IS A DREAM N < LOW
+                LOW = N
+            WHAT IF THIS IS A DREAM N > HIGH
+                HIGH = N
+    LIQUID METAL SIZE = 1
+    REPEAT SIZE < HIGH - LOW + 1
+        SIZE *= 2
+    LIQUID METAL CUBES = [CUBE(X = LOW, Y = LOW, Z = LOW, SIZE = SIZE)]
+    LIQUID METAL QUEUE = priority.push(priority.new(65536), 0, 0)
+    # A full queue would drop cubes without a word.
+    REPEAT priority.length(QUEUE) < 65528
+        STAY HERE ID = priority.peek(QUEUE)
+        WHAT IF THIS IS A DREAM ID == NO CHANCE
+            ABORT MISSION
+        QUEUE = priority.pop(QUEUE)
+        STAY HERE C = CUBES[ID]
+        WHAT IF THIS IS A DREAM C.SIZE == 1
+            TAKE IT BACK DISTANCE(C, 0, 0, 0)
+        STAY HERE HALF = C.SIZE / 2
+        REPEAT X in [C.X, C.X + HALF]
+            REPEAT Y in [C.Y, C.Y + HALF]
+                REPEAT Z in [C.Z, C.Z + HALF]
+                    STAY HERE PART = CUBE(X = X, Y = Y, Z = Z, SIZE = HALF)
+                    QUEUE = priority.push(QUEUE, list.length(CUBES), PRIORITY(BOTS, PART))
+                    CUBES = list.append(CUBES, PART)
+    TAKE IT BACK FAIL("too many cubes")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

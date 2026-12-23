@@ -1,0 +1,87 @@
+# https://adventofcode.com/2018/day/9
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The circle is a queue: placing a marble moves the front one to the back and
+# puts the new one behind it. Every 23rd marble takes the 8th from the back and
+# leaves the 7th from the back as the last, so the 6 after it are next in line
+# at the front. All 8 were put there within the last 22 marbles, so hold back
+# those 6 and the circle only ever grows.
+LEARN IT WELL PLAY(PLAYERS: int, LAST: int) int
+    LIQUID METAL CIRCLE = [0]
+    LIQUID METAL FRONT = 0
+    LIQUID METAL HELD: [int] = []
+    LIQUID METAL WON: [int] = []
+    REPEAT list.length(WON) < LAST / 23
+        STAY HERE FIRST = list.length(WON) * 23
+        LIQUID METAL NEXT_HELD: [int] = []
+        LIQUID METAL TAKEN = 0
+        LIQUID METAL I = 1
+        REPEAT I <= 22
+            LIQUID METAL MOVED = 0
+            WHAT IF THIS IS A DREAM I <= list.length(HELD)
+                MOVED = HELD[I - 1]
+            I GUESS NOT
+                MOVED = CIRCLE[FRONT]
+                FRONT += 1
+            WHAT IF THIS IS A DREAM I >= 20
+                NEXT_HELD = list.append(list.append(NEXT_HELD, MOVED), FIRST + I)
+            I GUESS NOT
+                WHAT IF THIS IS A DREAM I == 19
+                    TAKEN = MOVED
+                I GUESS NOT
+                    CIRCLE = list.append(CIRCLE, MOVED)
+                CIRCLE = list.append(CIRCLE, FIRST + I)
+            I += 1
+        HELD = NEXT_HELD
+        WON = list.append(WON, FIRST + 23 + TAKEN)
+    # Scoring turns between two of the same player.
+    LIQUID METAL ROUND = PLAYERS
+    WHAT IF THIS IS A DREAM PLAYERS % 23 == 0
+        ROUND = PLAYERS / 23
+    LIQUID METAL BEST = 0
+    LIQUID METAL PLAYER = 0
+    REPEAT PLAYER < ROUND
+        LIQUID METAL SCORE = 0
+        LIQUID METAL TURN = PLAYER
+        REPEAT TURN < list.length(WON)
+            SCORE += WON[TURN]
+            TURN += ROUND
+        WHAT IF THIS IS A DREAM SCORE > BEST
+            BEST = SCORE
+        PLAYER += 1
+    TAKE IT BACK BEST
+
+# 10 players; last marble is worth 1618 points
+# space: O(last)
+# time:  O(last)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE W = string.fields(DATA)
+    TAKE IT BACK PLAY(NUMBER(W[0]), NUMBER(W[6]))
+
+# space: O(last*100)
+# time:  O(last*100)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE W = string.fields(DATA)
+    TAKE IT BACK PLAY(NUMBER(W[0]), NUMBER(W[6]) * 100)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,77 @@
+# https://adventofcode.com/2018/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Entry Y * 301 + X is the power of all cells up to and including X and Y.
+LEARN IT WELL SUMMED_AREA(SERIAL: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < 301 * 301
+        STAY HERE AT = list.length(OUT)
+        STAY HERE X = AT % 301
+        STAY HERE Y = AT / 301
+        WHAT IF THIS IS A DREAM X == 0 || Y == 0
+            OUT = list.append(OUT, 0)
+            GO ON
+        STAY HERE POWER = ((X + 10) * Y + SERIAL) * (X + 10) / 100 % 10 - 5
+        OUT = list.append(OUT, POWER + OUT[AT - 301] + OUT[AT - 1] - OUT[AT - 302])
+    TAKE IT BACK OUT
+
+WHAT'S IN THIS SQUARE
+    X: int
+    Y: int
+    SIZE: int
+    POWER: int
+
+LEARN IT WELL BEST_SQUARE(SUMS: [int], SIZE: int) SQUARE
+    LIQUID METAL BEST = SQUARE(X = 0, Y = 0, SIZE = SIZE, POWER = -1000000)
+    LIQUID METAL Y = 1
+    REPEAT Y <= 301 - SIZE
+        LIQUID METAL X = 1
+        REPEAT X <= 301 - SIZE
+            STAY HERE AT = (Y - 1) * 301 + X - 1
+            STAY HERE POWER = SUMS[AT] + SUMS[AT + SIZE * 302] - SUMS[AT + SIZE] - SUMS[AT + SIZE * 301]
+            WHAT IF THIS IS A DREAM POWER > BEST.POWER
+                BEST = SQUARE(X = X, Y = Y, SIZE = SIZE, POWER = POWER)
+            X += 1
+        Y += 1
+    TAKE IT BACK BEST
+
+# space: O(N^2)
+# time:  O(N^2)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE S = BEST_SQUARE(SUMMED_AREA(NUMBER(DATA)), 3)
+    TAKE IT BACK "{S.X},{S.Y}"
+
+# space: O(N^2)
+# time:  O(N^3)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE SUMS = SUMMED_AREA(NUMBER(DATA))
+    LIQUID METAL BEST = BEST_SQUARE(SUMS, 1)
+    LIQUID METAL SIZE = 2
+    REPEAT SIZE <= 300
+        STAY HERE S = BEST_SQUARE(SUMS, SIZE)
+        WHAT IF THIS IS A DREAM S.POWER > BEST.POWER
+            BEST = S
+        SIZE += 1
+    TAKE IT BACK "{BEST.X},{BEST.Y},{BEST.SIZE}"
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

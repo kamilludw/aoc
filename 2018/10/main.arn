@@ -1,0 +1,104 @@
+# https://adventofcode.com/2018/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS POINT
+    X: int
+    Y: int
+    VX: int
+    VY: int
+
+WHAT'S IN THIS BOX
+    LEFT: int
+    RIGHT: int
+    TOP: int
+    BOTTOM: int
+
+# position=< 9,  1> velocity=< 0,  2>
+LEARN IT WELL PARSE(DATA: string) [POINT]
+    LIQUID METAL TEXT = DATA
+    REPEAT MARK in ["position=<", "velocity=<", ",", ">"]
+        TEXT = string.replace(TEXT, MARK, " ")
+    LIQUID METAL OUT: [POINT] = []
+    REPEAT LINE in string.split(TEXT, "\n")
+        STAY HERE N = string.fields(LINE).map(NUMBER)
+        OUT = list.append(OUT, POINT(X = N[0], Y = N[1], VX = N[2], VY = N[3]))
+    TAKE IT BACK OUT
+
+# The smallest box around all points after T seconds.
+LEARN IT WELL BOUNDS(POINTS: [POINT], T: int) BOX
+    LIQUID METAL LEFT = 1000000000
+    LIQUID METAL RIGHT = -1000000000
+    LIQUID METAL TOP = 1000000000
+    LIQUID METAL BOTTOM = -1000000000
+    REPEAT P in POINTS
+        STAY HERE X = P.X + T * P.VX
+        STAY HERE Y = P.Y + T * P.VY
+        WHAT IF THIS IS A DREAM X < LEFT
+            LEFT = X
+        WHAT IF THIS IS A DREAM X > RIGHT
+            RIGHT = X
+        WHAT IF THIS IS A DREAM Y < TOP
+            TOP = Y
+        WHAT IF THIS IS A DREAM Y > BOTTOM
+            BOTTOM = Y
+    TAKE IT BACK BOX(LEFT = LEFT, RIGHT = RIGHT, TOP = TOP, BOTTOM = BOTTOM)
+
+LEARN IT WELL AREA(B: BOX) int
+    TAKE IT BACK (B.RIGHT - B.LEFT) * (B.BOTTOM - B.TOP)
+
+# The points spell the message when they are closest together.
+LEARN IT WELL CONVERGE(POINTS: [POINT]) int
+    LIQUID METAL T = 1
+    REPEAT AREA(BOUNDS(POINTS, T + 1)) <= AREA(BOUNDS(POINTS, T))
+        T += 1
+    TAKE IT BACK T
+
+# space: O(n)
+# time:  O(n * t)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE POINTS = PARSE(DATA)
+    STAY HERE T = CONVERGE(POINTS)
+    STAY HERE B = BOUNDS(POINTS, T)
+    LIQUID METAL LIT: {string} = {}
+    REPEAT P in POINTS
+        LIT = set.add(LIT, "{P.X + T * P.VX} {P.Y + T * P.VY}")
+    LIQUID METAL OUT = ""
+    LIQUID METAL Y = B.TOP
+    REPEAT Y <= B.BOTTOM
+        OUT = string.concat(OUT, "\n")
+        LIQUID METAL X = B.LEFT
+        REPEAT X <= B.RIGHT
+            WHAT IF THIS IS A DREAM set.contains(LIT, "{X} {Y}")
+                OUT = string.concat(OUT, "#")
+            I GUESS NOT
+                OUT = string.concat(OUT, " ")
+            X += 1
+        Y += 1
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * t)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK CONVERGE(PARSE(DATA))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

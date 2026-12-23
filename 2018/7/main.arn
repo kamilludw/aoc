@@ -1,0 +1,102 @@
+# https://adventofcode.com/2018/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+WHAT'S IN THIS RULE
+    BEFORE: int
+    AFTER: int
+
+WHAT'S IN THIS JOB
+    STEP: int
+    END: int
+
+# Steps count from 1 for A.
+#   Step C must be finished before step A can begin.
+LEARN IT WELL PARSE(DATA: string) [RULE]
+    LIQUID METAL OUT: [RULE] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        OUT = list.append(OUT, RULE(BEFORE = string.codePoints(W[1])[0] - 64, AFTER = string.codePoints(W[7])[0] - 64))
+    TAKE IT BACK OUT
+
+LEARN IT WELL STEPS(RULES: [RULE]) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT R in RULES
+        OUT = set.add(set.add(OUT, R.BEFORE), R.AFTER)
+    TAKE IT BACK OUT
+
+LEARN IT WELL READY(RULES: [RULE], DONE: {int}, STEP: int) bool
+    REPEAT R in RULES
+        WHAT IF THIS IS A DREAM R.AFTER == STEP && !set.contains(DONE, R.BEFORE)
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# The first step of LEFT in the alphabet that can begin, or 0.
+LEARN IT WELL NEXT_STEP(RULES: [RULE], DONE: {int}, LEFT: {int}) int
+    LIQUID METAL STEP = 1
+    REPEAT STEP <= 26
+        WHAT IF THIS IS A DREAM set.contains(LEFT, STEP) && READY(RULES, DONE, STEP)
+            TAKE IT BACK STEP
+        STEP += 1
+    TAKE IT BACK 0
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE RULES = PARSE(DATA)
+    STAY HERE LETTERS = string.split("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "")
+    LIQUID METAL LEFT = STEPS(RULES)
+    LIQUID METAL DONE: {int} = {}
+    LIQUID METAL OUT = ""
+    REPEAT set.length(LEFT) > 0
+        STAY HERE STEP = NEXT_STEP(RULES, DONE, LEFT)
+        WHAT IF THIS IS A DREAM STEP == 0
+            TAKE IT BACK "{FAIL("the steps go round in a circle")}"
+        LEFT = set.delete(LEFT, STEP)
+        DONE = set.add(DONE, STEP)
+        OUT = string.concat(OUT, LETTERS[STEP - 1])
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * t)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE RULES = PARSE(DATA)
+    LIQUID METAL LEFT = STEPS(RULES)
+    LIQUID METAL DONE: {int} = {}
+    LIQUID METAL JOBS: [JOB] = []
+    LIQUID METAL LAST = 0
+    LIQUID METAL T = 0
+    REPEAT set.length(LEFT) > 0
+        LIQUID METAL BUSY = 0
+        REPEAT J in JOBS
+            WHAT IF THIS IS A DREAM J.END > T
+                BUSY += 1
+            I GUESS NOT
+                DONE = set.add(DONE, J.STEP)
+        REPEAT BUSY < 5
+            STAY HERE STEP = NEXT_STEP(RULES, DONE, LEFT)
+            WHAT IF THIS IS A DREAM STEP == 0
+                ABORT MISSION
+            STAY HERE END = T + 60 + STEP
+            LEFT = set.delete(LEFT, STEP)
+            JOBS = list.append(JOBS, JOB(STEP = STEP, END = END))
+            BUSY += 1
+            WHAT IF THIS IS A DREAM END > LAST
+                LAST = END
+        T += 1
+    TAKE IT BACK LAST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

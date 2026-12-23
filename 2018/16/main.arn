@@ -1,0 +1,203 @@
+# https://adventofcode.com/2018/day/16
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT THE HELL ARE YOU KIND
+    ADD
+    MULTIPLY
+    AND
+    OR
+    SET
+    GREATER
+    EQUAL
+
+# A_REG and B_REG: whether A and B number a register or are the value itself.
+WHAT'S IN THIS OP
+    KIND: KIND
+    A_REG: bool
+    B_REG: bool
+
+LEARN IT WELL READ_OP(NAME: string) OP
+    STAY HERE L = string.split(NAME, "")
+    STAY HERE C_REG = L[2] == "r"
+    STAY HERE D_REG = L[3] == "r"
+    WHAT IF THIS IS A DREAM L[0] == "g"
+        TAKE IT BACK OP(KIND = KIND.GREATER, A_REG = C_REG, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "e"
+        TAKE IT BACK OP(KIND = KIND.EQUAL, A_REG = C_REG, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "s"
+        TAKE IT BACK OP(KIND = KIND.SET, A_REG = D_REG, B_REG = NEGATIVE)
+    WHAT IF THIS IS A DREAM L[0] == "a"
+        TAKE IT BACK OP(KIND = KIND.ADD, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[0] == "m"
+        TAKE IT BACK OP(KIND = KIND.MULTIPLY, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    WHAT IF THIS IS A DREAM L[1] == "a"
+        TAKE IT BACK OP(KIND = KIND.AND, A_REG = AFFIRMATIVE, B_REG = D_REG)
+    TAKE IT BACK OP(KIND = KIND.OR, A_REG = AFFIRMATIVE, B_REG = D_REG)
+
+LEARN IT WELL BIT_AND(X: int, Y: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT <= X && BIT <= Y
+        OUT += X / BIT % 2 * (Y / BIT % 2) * BIT
+        BIT *= 2
+    TAKE IT BACK OUT
+
+LEARN IT WELL ONE_IF(YES: bool) int
+    WHAT IF THIS IS A DREAM YES
+        TAKE IT BACK 1
+    TAKE IT BACK 0
+
+LEARN IT WELL CALC(K: KIND, X: int, Y: int) int
+    HOW DO I LOOK K
+        ADD
+            TAKE IT BACK X + Y
+        MULTIPLY
+            TAKE IT BACK X * Y
+        AND
+            TAKE IT BACK BIT_AND(X, Y)
+        OR
+            TAKE IT BACK X + Y - BIT_AND(X, Y)
+        SET
+            TAKE IT BACK X
+        GREATER
+            TAKE IT BACK ONE_IF(X > Y)
+        EQUAL
+            TAKE IT BACK ONE_IF(X == Y)
+
+LEARN IT WELL OPS() [OP]
+    LIQUID METAL OUT: [OP] = []
+    REPEAT NAME in string.fields("addr addi mulr muli banr bani borr bori setr seti gtir gtri gtrr eqir eqri eqrr")
+        OUT = list.append(OUT, READ_OP(NAME))
+    TAKE IT BACK OUT
+
+LEARN IT WELL EXECUTE(O: OP, REGS: [int], A: int, B: int) int
+    LIQUID METAL X = A
+    LIQUID METAL Y = B
+    WHAT IF THIS IS A DREAM O.A_REG
+        X = REGS[A]
+    WHAT IF THIS IS A DREAM O.B_REG
+        Y = REGS[B]
+    TAKE IT BACK CALC(O.KIND, X, Y)
+
+# REGS with V in register C.
+LEARN IT WELL STORE(REGS: [int], C: int, V: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, R in REGS
+        WHAT IF THIS IS A DREAM I == C
+            OUT = list.append(OUT, V)
+        I GUESS NOT
+            OUT = list.append(OUT, R)
+    TAKE IT BACK OUT
+
+WHAT'S IN THIS SAMPLE
+    BEFORE: [int]
+    CODE: int
+    A: int
+    B: int
+    C: int
+    AFTER: [int]
+
+# Before: [3, 2, 1, 1]
+# 9 2 1 2
+# After:  [3, 2, 2, 1]
+LEARN IT WELL SAMPLES(DATA: string) [SAMPLE]
+    LIQUID METAL TEXT = string.split(DATA, "\n\n\n\n")[0]
+    REPEAT MARK in ["Before:", "After:", "[", "]", ","]
+        TEXT = string.replace(TEXT, MARK, " ")
+    STAY HERE N = string.fields(TEXT).map(NUMBER)
+    LIQUID METAL OUT: [SAMPLE] = []
+    REPEAT list.length(OUT) < list.length(N) / 12
+        STAY HERE I = list.length(OUT) * 12
+        OUT = list.append(OUT, SAMPLE(BEFORE = [N[I], N[I + 1], N[I + 2], N[I + 3]], CODE = N[I + 4], A = N[I + 5], B = N[I + 6], C = N[I + 7], AFTER = [N[I + 8], N[I + 9], N[I + 10], N[I + 11]]))
+    TAKE IT BACK OUT
+
+LEARN IT WELL FITS(S: SAMPLE, O: OP) bool
+    REPEAT I, R in STORE(S.BEFORE, S.C, EXECUTE(O, S.BEFORE, S.A, S.B))
+        WHAT IF THIS IS A DREAM R != S.AFTER[I]
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# space: O(n)
+# time:  O(n * 16)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE ALL = OPS()
+    LIQUID METAL OUT = 0
+    REPEAT S in SAMPLES(DATA)
+        LIQUID METAL COUNT = 0
+        REPEAT O in ALL
+            WHAT IF THIS IS A DREAM FITS(S, O)
+                COUNT += 1
+        WHAT IF THIS IS A DREAM COUNT >= 3
+            OUT += 1
+    TAKE IT BACK OUT
+
+# The only operation, as a position in OPS, that CODE can still be, or -1.
+# WRONG holds code * 16 + operation for the pairs ruled out.
+LEARN IT WELL ONLY(WRONG: {int}, CODE: int) int
+    LIQUID METAL OUT = -1
+    LIQUID METAL O = 0
+    REPEAT O < 16
+        WHAT IF THIS IS A DREAM !set.contains(WRONG, CODE * 16 + O)
+            WHAT IF THIS IS A DREAM OUT != -1
+                TAKE IT BACK -1
+            OUT = O
+        O += 1
+    TAKE IT BACK OUT
+
+# The operation of each code.
+LEARN IT WELL DECODE(DATA: string) [int]
+    LIQUID METAL WRONG: {int} = {}
+    STAY HERE ALL = OPS()
+    REPEAT S in SAMPLES(DATA)
+        REPEAT I, O in ALL
+            WHAT IF THIS IS A DREAM !FITS(S, O)
+                WRONG = set.add(WRONG, S.CODE * 16 + I)
+    # An operation known for one code is wrong for the rest.
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL PASS = 0
+    REPEAT PASS < 16
+        OUT = []
+        REPEAT list.length(OUT) < 16
+            STAY HERE CODE = list.length(OUT)
+            STAY HERE O = ONLY(WRONG, CODE)
+            OUT = list.append(OUT, O)
+            LIQUID METAL OTHER = 0
+            REPEAT O != -1 && OTHER < 16
+                WHAT IF THIS IS A DREAM OTHER != CODE
+                    WRONG = set.add(WRONG, OTHER * 16 + O)
+                OTHER += 1
+        PASS += 1
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * 16)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE ALL = OPS()
+    STAY HERE CODES = DECODE(DATA)
+    LIQUID METAL REGS = [0, 0, 0, 0]
+    REPEAT LINE in string.split(string.split(DATA, "\n\n\n\n")[1], "\n")
+        STAY HERE N = string.fields(LINE).map(NUMBER)
+        REGS = STORE(REGS, N[3], EXECUTE(ALL[CODES[N[0]]], REGS, N[1], N[2]))
+    TAKE IT BACK REGS[0]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
