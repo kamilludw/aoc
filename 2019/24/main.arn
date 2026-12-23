@@ -1,0 +1,112 @@
+# https://adventofcode.com/2019/day/24
+
+# Distances from a cell to its neighbours in a list of cells.
+WHAT'S IN THIS LINKS
+    TO: [int]
+
+LEARN IT WELL PARSE(DATA: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT CELL in string.split(string.replace(DATA, "\n", ""), "")
+        WHAT IF THIS IS A DREAM CELL == "#"
+            OUT = list.append(OUT, 1)
+        I GUESS NOT
+            OUT = list.append(OUT, 0)
+    TAKE IT BACK OUT
+
+LEARN IT WELL EVOLVE(CELLS: [int], NEXT_TO: [LINKS]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT AT, BUG in CELLS
+        LIQUID METAL N = 0
+        REPEAT D in NEXT_TO[AT % 25].TO
+            WHAT IF THIS IS A DREAM AT + D >= 0 && AT + D < list.length(CELLS)
+                N += CELLS[AT + D]
+        WHAT IF THIS IS A DREAM N == 1 || N == 2 && BUG == 0
+            OUT = list.append(OUT, 1)
+        I GUESS NOT
+            OUT = list.append(OUT, 0)
+    TAKE IT BACK OUT
+
+LEARN IT WELL FLAT() [LINKS]
+    LIQUID METAL OUT: [LINKS] = []
+    REPEAT list.length(OUT) < 25
+        STAY HERE I = list.length(OUT)
+        LIQUID METAL TO: [int] = []
+        WHAT IF THIS IS A DREAM I > 4
+            TO = list.append(TO, -5)
+        WHAT IF THIS IS A DREAM I < 20
+            TO = list.append(TO, 5)
+        WHAT IF THIS IS A DREAM I % 5 > 0
+            TO = list.append(TO, -1)
+        WHAT IF THIS IS A DREAM I % 5 < 4
+            TO = list.append(TO, 1)
+        OUT = list.append(OUT, LINKS(TO = TO))
+    TAKE IT BACK OUT
+
+# space: O(states)
+# time:  O(states)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE LINKED = FLAT()
+    LIQUID METAL CELLS = PARSE(DATA)
+    LIQUID METAL SEEN: {int} = {}
+    REPEAT
+        LIQUID METAL SCORE = 0
+        REPEAT I, BUG in CELLS
+            SCORE += BUG * int.rotateLeft(1, I)
+        WHAT IF THIS IS A DREAM set.contains(SEEN, SCORE)
+            TAKE IT BACK SCORE
+        SEEN = set.add(SEEN, SCORE)
+        CELLS = EVOLVE(CELLS, LINKED)
+
+# The next level in is the next 25 cells, and the middle cell is always empty.
+LEARN IT WELL NESTED() [LINKS]
+    LIQUID METAL OUT: [LINKS] = []
+    REPEAT list.length(OUT) < 25
+        STAY HERE I = list.length(OUT)
+        LIQUID METAL TO: [int] = []
+        REPEAT STEP in [-5, 5, -1, 1]
+            LIQUID METAL NEXT = I + STEP
+            WHAT IF THIS IS A DREAM NEXT < 0 || NEXT > 24 || STEP == -1 && I % 5 == 0 || STEP == 1 && I % 5 == 4
+                NEXT = 12 + STEP - 25
+            WHAT IF THIS IS A DREAM I != 12 && NEXT != 12
+                TO = list.append(TO, NEXT - I)
+            WHAT IF THIS IS A DREAM I != 12 && NEXT == 12
+                # The side of the inner level that faces I.
+                LIQUID METAL J = 0
+                REPEAT J < 25
+                    STAY HERE FACES = STEP == 5 && J < 5 || STEP == -5 && J > 19 || STEP == 1 && J % 5 == 0 || STEP == -1 && J % 5 == 4
+                    WHAT IF THIS IS A DREAM FACES
+                        TO = list.append(TO, 25 + J - I)
+                    J += 1
+        OUT = list.append(OUT, LINKS(TO = TO))
+    TAKE IT BACK OUT
+
+# space: O(minutes)
+# time:  O(minutes^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE START = PARSE(DATA)
+    STAY HERE LINKED = NESTED()
+    LIQUID METAL CELLS: [int] = []
+    # Bugs need two minutes to cross a level.
+    REPEAT list.length(CELLS) < 25 * 201
+        STAY HERE AT = list.length(CELLS) - 25 * 100
+        WHAT IF THIS IS A DREAM AT >= 0 && AT < 25 && AT != 12
+            CELLS = list.append(CELLS, START[AT])
+        I GUESS NOT
+            CELLS = list.append(CELLS, 0)
+    LIQUID METAL MINUTE = 0
+    REPEAT MINUTE < 200
+        CELLS = EVOLVE(CELLS, LINKED)
+        MINUTE += 1
+    TAKE IT BACK CELLS.fold(0, (SUM: int, BUG: int) int => SUM + BUG)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

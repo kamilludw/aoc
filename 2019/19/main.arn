@@ -1,0 +1,167 @@
+# https://adventofcode.com/2019/day/19
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Arnie can't assign to a list element, and replacing a field of a bytes copies
+# all of it. So only the cells that have been written are in bytes: SLOTS holds
+# each address's place in CELLS, or 0 while it still has its value from PROG.
+WHAT'S IN THIS MEMORY
+    PROG: [int]
+    SLOTS: bytes
+    CELLS: bytes
+    USED: int
+
+LEARN IT WELL LOAD(PROG: [int]) MEMORY
+    TAKE IT BACK MEMORY(PROG = PROG, SLOTS = bytes.fromInt(0), CELLS = bytes.fromInt(0), USED = 0)
+
+LEARN IT WELL ZEROS(N: int) bytes
+    LIQUID METAL B = bytes.fromInt(0)
+    REPEAT bytes.length(B) < N
+        B = bytes.concat(B, B)
+    TAKE IT BACK B
+
+# Field I of B, or 0 past the end.
+LEARN IT WELL FIELD(B: bytes, I: int, WIDTH: int) int
+    STAY HERE V = bytes.readLE(B, I * WIDTH, WIDTH)
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK V
+
+LEARN IT WELL WITH_FIELD(B: bytes, I: int, WIDTH: int, V: int) bytes
+    STAY HERE NEW = bytes.writeLE(B, I * WIDTH, WIDTH, V)
+    WHAT IF THIS IS A DREAM NEW == NO CHANCE
+        TAKE IT BACK WITH_FIELD(bytes.concat(B, ZEROS(bytes.length(B))), I, WIDTH, V)
+    TAKE IT BACK NEW
+
+# Fields can't be negative, so CELLS holds each value plus this.
+LEARN IT WELL BIAS() int
+    TAKE IT BACK 4611686018427387904
+
+LEARN IT WELL PEEK(MEM: MEMORY, AT: int) int
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK FIELD(MEM.CELLS, SLOT, 8) - BIAS()
+    WHAT IF THIS IS A DREAM AT < list.length(MEM.PROG)
+        TAKE IT BACK MEM.PROG[AT]
+    TAKE IT BACK 0
+
+LEARN IT WELL POKE(MEM: MEMORY, AT: int, V: int) MEMORY
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = MEM.SLOTS, CELLS = WITH_FIELD(MEM.CELLS, SLOT, 8, V + BIAS()), USED = MEM.USED)
+    STAY HERE USED = MEM.USED + 1
+    TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = WITH_FIELD(MEM.SLOTS, AT, 3, USED), CELLS = WITH_FIELD(MEM.CELLS, USED, 8, V + BIAS()), USED = USED)
+
+# OUT is what the last RUN wrote.
+WHAT'S IN THIS MACHINE
+    MEM: MEMORY
+    IP: int
+    BASE: int
+    HALTED: bool
+    OUT: [int]
+
+LEARN IT WELL BOOT(DATA: string) MACHINE
+    STAY HERE MEM = LOAD(string.split(DATA, ",").map(NUMBER))
+    TAKE IT BACK MACHINE(MEM = MEM, IP = 0, BASE = 0, HALTED = NEGATIVE, OUT = [])
+
+# The address the parameter at AT refers to. MODES has its mode as the last digit.
+LEARN IT WELL ADDRESS(MEM: MEMORY, AT: int, MODES: int, BASE: int) int
+    STAY HERE MODE = MODES % 10
+    WHAT IF THIS IS A DREAM MODE == 1
+        TAKE IT BACK AT
+    WHAT IF THIS IS A DREAM MODE == 2
+        TAKE IT BACK PEEK(MEM, AT) + BASE
+    TAKE IT BACK PEEK(MEM, AT)
+
+# Run until M halts or wants more than INPUT.
+LEARN IT WELL RUN(M: MACHINE, INPUT: [int]) MACHINE
+    LIQUID METAL MEM = M.MEM
+    LIQUID METAL IP = M.IP
+    LIQUID METAL BASE = M.BASE
+    LIQUID METAL FED = 0
+    LIQUID METAL OUT: [int] = []
+    REPEAT
+        STAY HERE CODE = PEEK(MEM, IP)
+        STAY HERE OP = CODE % 100
+        WHAT IF THIS IS A DREAM OP == 99 || OP == 3 && FED == list.length(INPUT)
+            TAKE IT BACK MACHINE(MEM = MEM, IP = IP, BASE = BASE, HALTED = OP == 99, OUT = OUT)
+        STAY HERE A = ADDRESS(MEM, IP + 1, CODE / 100, BASE)
+        WHAT IF THIS IS A DREAM OP == 3
+            MEM = POKE(MEM, A, INPUT[FED])
+            FED += 1
+            IP += 2
+            GO ON
+        STAY HERE X = PEEK(MEM, A)
+        WHAT IF THIS IS A DREAM OP == 4
+            OUT = list.append(OUT, X)
+            IP += 2
+            GO ON
+        WHAT IF THIS IS A DREAM OP == 9
+            BASE += X
+            IP += 2
+            GO ON
+        STAY HERE Y = PEEK(MEM, ADDRESS(MEM, IP + 2, CODE / 1000, BASE))
+        WHAT IF THIS IS A DREAM OP == 5 || OP == 6
+            IP += 3
+            WHAT IF THIS IS A DREAM (X != 0) == (OP == 5)
+                IP = Y
+            GO ON
+        LIQUID METAL Z = 0
+        WHAT IF THIS IS A DREAM OP == 1
+            Z = X + Y
+        WHAT IF THIS IS A DREAM OP == 2
+            Z = X * Y
+        WHAT IF THIS IS A DREAM OP == 7 && X < Y || OP == 8 && X == Y
+            Z = 1
+        MEM = POKE(MEM, ADDRESS(MEM, IP + 3, CODE / 10000, BASE), Z)
+        IP += 4
+
+LEARN IT WELL PULLED(DRONE: MACHINE, X: int, Y: int) bool
+    TAKE IT BACK RUN(DRONE, [X, Y]).OUT[0] == 1
+
+# space: O(1)
+# time:  O(50^2 * intcode)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE DRONE = BOOT(DATA)
+    LIQUID METAL COUNT = 0
+    LIQUID METAL I = 0
+    REPEAT I < 2500
+        WHAT IF THIS IS A DREAM PULLED(DRONE, I % 50, I / 50)
+            COUNT += 1
+        I += 1
+    TAKE IT BACK COUNT
+
+# Follow the beam's lower left edge until the square's upper right corner fits.
+# space: O(1)
+# time:  O(N * intcode)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE DRONE = BOOT(DATA)
+    LIQUID METAL X = 0
+    LIQUID METAL Y = 100
+    REPEAT
+        REPEAT !PULLED(DRONE, X, Y)
+            X += 1
+        WHAT IF THIS IS A DREAM PULLED(DRONE, X + 99, Y - 99)
+            TAKE IT BACK X * 10000 + Y - 99
+        Y += 1
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

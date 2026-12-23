@@ -1,0 +1,52 @@
+# https://adventofcode.com/2019/day/6
+
+LEARN IT WELL PARSE(DATA: string) {string: string}
+    LIQUID METAL PARENT: {string: string} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE PAIR = string.cut(LINE, ")")
+        PARENT = map.put(PARENT, PAIR[1], PAIR[0])
+    TAKE IT BACK PARENT
+
+# What NODE orbits, nearest first.
+LEARN IT WELL ANCESTORS(PARENT: {string: string}, NODE: string) [string]
+    LIQUID METAL OUT: [string] = []
+    LIQUID METAL NEXT = PARENT[NODE]
+    REPEAT NEXT != NO CHANCE
+        OUT = list.append(OUT, NEXT)
+        NEXT = PARENT[NEXT]
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PARENT = PARSE(DATA)
+    LIQUID METAL TOTAL = 0
+    REPEAT CENTRE in PARENT
+        TOTAL += 1 + list.length(ANCESTORS(PARENT, CENTRE))
+    TAKE IT BACK TOTAL
+
+# Past the last common ancestor the two paths are the same.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PARENT = PARSE(DATA)
+    STAY HERE A = ANCESTORS(PARENT, "YOU")
+    STAY HERE B = ANCESTORS(PARENT, "SAN")
+    LIQUID METAL I = list.length(A) - 1
+    LIQUID METAL J = list.length(B) - 1
+    REPEAT I >= 0 && J >= 0 && A[I] == B[J]
+        I -= 1
+        J -= 1
+    TAKE IT BACK I + J + 2
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

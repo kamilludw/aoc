@@ -1,0 +1,239 @@
+# https://adventofcode.com/2019/day/25
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Arnie can't assign to a list element, and replacing a field of a bytes copies
+# all of it. So only the cells that have been written are in bytes: SLOTS holds
+# each address's place in CELLS, or 0 while it still has its value from PROG.
+WHAT'S IN THIS MEMORY
+    PROG: [int]
+    SLOTS: bytes
+    CELLS: bytes
+    USED: int
+
+LEARN IT WELL LOAD(PROG: [int]) MEMORY
+    TAKE IT BACK MEMORY(PROG = PROG, SLOTS = bytes.fromInt(0), CELLS = bytes.fromInt(0), USED = 0)
+
+LEARN IT WELL ZEROS(N: int) bytes
+    LIQUID METAL B = bytes.fromInt(0)
+    REPEAT bytes.length(B) < N
+        B = bytes.concat(B, B)
+    TAKE IT BACK B
+
+# Field I of B, or 0 past the end.
+LEARN IT WELL FIELD(B: bytes, I: int, WIDTH: int) int
+    STAY HERE V = bytes.readLE(B, I * WIDTH, WIDTH)
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK V
+
+LEARN IT WELL WITH_FIELD(B: bytes, I: int, WIDTH: int, V: int) bytes
+    STAY HERE NEW = bytes.writeLE(B, I * WIDTH, WIDTH, V)
+    WHAT IF THIS IS A DREAM NEW == NO CHANCE
+        TAKE IT BACK WITH_FIELD(bytes.concat(B, ZEROS(bytes.length(B))), I, WIDTH, V)
+    TAKE IT BACK NEW
+
+# Fields can't be negative, so CELLS holds each value plus this.
+LEARN IT WELL BIAS() int
+    TAKE IT BACK 4611686018427387904
+
+LEARN IT WELL PEEK(MEM: MEMORY, AT: int) int
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK FIELD(MEM.CELLS, SLOT, 8) - BIAS()
+    WHAT IF THIS IS A DREAM AT < list.length(MEM.PROG)
+        TAKE IT BACK MEM.PROG[AT]
+    TAKE IT BACK 0
+
+LEARN IT WELL POKE(MEM: MEMORY, AT: int, V: int) MEMORY
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = MEM.SLOTS, CELLS = WITH_FIELD(MEM.CELLS, SLOT, 8, V + BIAS()), USED = MEM.USED)
+    STAY HERE USED = MEM.USED + 1
+    TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = WITH_FIELD(MEM.SLOTS, AT, 3, USED), CELLS = WITH_FIELD(MEM.CELLS, USED, 8, V + BIAS()), USED = USED)
+
+# OUT is what the last RUN wrote.
+WHAT'S IN THIS MACHINE
+    MEM: MEMORY
+    IP: int
+    BASE: int
+    HALTED: bool
+    OUT: [int]
+
+LEARN IT WELL BOOT(DATA: string) MACHINE
+    STAY HERE MEM = LOAD(string.split(DATA, ",").map(NUMBER))
+    TAKE IT BACK MACHINE(MEM = MEM, IP = 0, BASE = 0, HALTED = NEGATIVE, OUT = [])
+
+# The address the parameter at AT refers to. MODES has its mode as the last digit.
+LEARN IT WELL ADDRESS(MEM: MEMORY, AT: int, MODES: int, BASE: int) int
+    STAY HERE MODE = MODES % 10
+    WHAT IF THIS IS A DREAM MODE == 1
+        TAKE IT BACK AT
+    WHAT IF THIS IS A DREAM MODE == 2
+        TAKE IT BACK PEEK(MEM, AT) + BASE
+    TAKE IT BACK PEEK(MEM, AT)
+
+# Run until M halts or wants more than INPUT.
+LEARN IT WELL RUN(M: MACHINE, INPUT: [int]) MACHINE
+    LIQUID METAL MEM = M.MEM
+    LIQUID METAL IP = M.IP
+    LIQUID METAL BASE = M.BASE
+    LIQUID METAL FED = 0
+    LIQUID METAL OUT: [int] = []
+    REPEAT
+        STAY HERE CODE = PEEK(MEM, IP)
+        STAY HERE OP = CODE % 100
+        WHAT IF THIS IS A DREAM OP == 99 || OP == 3 && FED == list.length(INPUT)
+            TAKE IT BACK MACHINE(MEM = MEM, IP = IP, BASE = BASE, HALTED = OP == 99, OUT = OUT)
+        STAY HERE A = ADDRESS(MEM, IP + 1, CODE / 100, BASE)
+        WHAT IF THIS IS A DREAM OP == 3
+            MEM = POKE(MEM, A, INPUT[FED])
+            FED += 1
+            IP += 2
+            GO ON
+        STAY HERE X = PEEK(MEM, A)
+        WHAT IF THIS IS A DREAM OP == 4
+            OUT = list.append(OUT, X)
+            IP += 2
+            GO ON
+        WHAT IF THIS IS A DREAM OP == 9
+            BASE += X
+            IP += 2
+            GO ON
+        STAY HERE Y = PEEK(MEM, ADDRESS(MEM, IP + 2, CODE / 1000, BASE))
+        WHAT IF THIS IS A DREAM OP == 5 || OP == 6
+            IP += 3
+            WHAT IF THIS IS A DREAM (X != 0) == (OP == 5)
+                IP = Y
+            GO ON
+        LIQUID METAL Z = 0
+        WHAT IF THIS IS A DREAM OP == 1
+            Z = X + Y
+        WHAT IF THIS IS A DREAM OP == 2
+            Z = X * Y
+        WHAT IF THIS IS A DREAM OP == 7 && X < Y || OP == 8 && X == Y
+            Z = 1
+        MEM = POKE(MEM, ADDRESS(MEM, IP + 3, CODE / 10000, BASE), Z)
+        IP += 4
+
+WHAT'S IN THIS ROOM
+    NAME: string
+    DOORS: [string]
+    ITEMS: [string]
+
+# TRAIL is the way to the checkpoint, once found.
+WHAT'S IN THIS SEARCH
+    DROID: MACHINE
+    SEEN: {string}
+    HELD: [string]
+    TRAIL: string
+
+LEARN IT WELL TYPE(DROID: MACHINE, LINES: string) MACHINE
+    TAKE IT BACK RUN(DROID, string.codePoints(LINES))
+
+LEARN IT WELL PRINTED(DROID: MACHINE) string
+    LIQUID METAL B = bytes.encode("")
+    REPEAT C in DROID.OUT
+        B = bytes.concat(B, bytes.fromInt(C))
+    STAY HERE S = string.decode(B)
+    WHAT IF THIS IS A DREAM S == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK S
+
+# == Hull Breach ==, then lists of "- " lines, doors before items.
+LEARN IT WELL LOOK(DROID: MACHINE) ROOM
+    LIQUID METAL NAME = ""
+    LIQUID METAL DOORS: [string] = []
+    LIQUID METAL ITEMS: [string] = []
+    LIQUID METAL AT_ITEMS = NEGATIVE
+    REPEAT LINE in string.split(PRINTED(DROID), "\n")
+        WHAT IF THIS IS A DREAM NAME == "" && string.hasPrefix(LINE, "== ")
+            NAME = string.trim(string.replace(LINE, "=", ""))
+        WHAT IF THIS IS A DREAM LINE == "Items here:"
+            AT_ITEMS = AFFIRMATIVE
+        WHAT IF THIS IS A DREAM !string.hasPrefix(LINE, "- ")
+            GO ON
+        STAY HERE ENTRY = string.cut(LINE, "- ")[1]
+        WHAT IF THIS IS A DREAM AT_ITEMS
+            ITEMS = list.append(ITEMS, ENTRY)
+        I GUESS NOT
+            DOORS = list.append(DOORS, ENTRY)
+    TAKE IT BACK ROOM(NAME = NAME, DOORS = DOORS, ITEMS = ITEMS)
+
+LEARN IT WELL OPPOSITE(DOOR: string) string
+    WHAT IF THIS IS A DREAM DOOR == "north"
+        TAKE IT BACK "south"
+    WHAT IF THIS IS A DREAM DOOR == "south"
+        TAKE IT BACK "north"
+    WHAT IF THIS IS A DREAM DOOR == "east"
+        TAKE IT BACK "west"
+    TAKE IT BACK "east"
+
+# Pick up everything safe in HERE and beyond, ending where it began.
+LEARN IT WELL EXPLORE(S: SEARCH, HERE: ROOM, WAY: string) SEARCH
+    LIQUID METAL DROID = S.DROID
+    LIQUID METAL HELD = S.HELD
+    REPEAT ITEM in HERE.ITEMS
+        WHAT IF THIS IS A DREAM !set.contains({"photons", "infinite loop", "escape pod", "giant electromagnet", "molten lava"}, ITEM)
+            DROID = TYPE(DROID, "take {ITEM}\n")
+            HELD = list.append(HELD, ITEM)
+    LIQUID METAL NOW = SEARCH(DROID = DROID, SEEN = set.add(S.SEEN, HERE.NAME), HELD = HELD, TRAIL = S.TRAIL)
+    REPEAT DOOR in HERE.DOORS
+        STAY HERE THERE = TYPE(NOW.DROID, "{DOOR}\n")
+        STAY HERE BEYOND = LOOK(THERE)
+        STAY HERE ON = "{WAY}{DOOR}\n"
+        WHAT IF THIS IS A DREAM BEYOND.NAME == "Security Checkpoint"
+            NOW = SEARCH(DROID = NOW.DROID, SEEN = NOW.SEEN, HELD = NOW.HELD, TRAIL = ON)
+            GO ON
+        WHAT IF THIS IS A DREAM set.contains(NOW.SEEN, BEYOND.NAME)
+            GO ON
+        NOW = EXPLORE(SEARCH(DROID = THERE, SEEN = NOW.SEEN, HELD = NOW.HELD, TRAIL = NOW.TRAIL), BEYOND, ON)
+        NOW = SEARCH(DROID = TYPE(NOW.DROID, "{OPPOSITE(DOOR)}\n"), SEEN = NOW.SEEN, HELD = NOW.HELD, TRAIL = NOW.TRAIL)
+    TAKE IT BACK NOW
+
+# The way from the checkpoint to the scales.
+LEARN IT WELL ONWARD(DROID: MACHINE) string
+    REPEAT DOOR in ["north", "south", "east", "west"]
+        WHAT IF THIS IS A DREAM LOOK(TYPE(DROID, "{DOOR}\n")).NAME == "Pressure-Sensitive Floor"
+            TAKE IT BACK DOOR
+    TAKE IT BACK ""
+
+# Try every set of items on the scales.
+# space: O(map)
+# time:  O(map * 2^items)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE START = RUN(BOOT(DATA), [])
+    STAY HERE S = EXPLORE(SEARCH(DROID = START, SEEN = {}, HELD = [], TRAIL = ""), LOOK(START), "")
+    STAY HERE DROID = TYPE(S.DROID, S.TRAIL)
+    STAY HERE DOOR = ONWARD(DROID)
+    LIQUID METAL DROPPED = 0
+    REPEAT DROPPED < int.rotateLeft(1, list.length(S.HELD))
+        LIQUID METAL LINES = ""
+        REPEAT I, ITEM in S.HELD
+            WHAT IF THIS IS A DREAM DROPPED / int.rotateLeft(1, I) % 2 == 1
+                LINES = "{LINES}drop {ITEM}\n"
+        STAY HERE REPLY = string.cut(PRINTED(TYPE(DROID, "{LINES}{DOOR}\n")), "typing ")
+        WHAT IF THIS IS A DREAM list.length(REPLY) == 2
+            TAKE IT BACK string.fields(REPLY[1])[0]
+        DROPPED += 1
+    TAKE IT BACK "failed"
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

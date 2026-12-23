@@ -1,0 +1,97 @@
+# https://adventofcode.com/2019/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+WHAT'S IN THIS POINT
+    X: int
+    Y: int
+
+LEARN IT WELL PARSE(DATA: string) [POINT]
+    LIQUID METAL OUT: [POINT] = []
+    REPEAT Y, LINE in string.split(DATA, "\n")
+        REPEAT X, CELL in string.split(LINE, "")
+            WHAT IF THIS IS A DREAM CELL == "#"
+                OUT = list.append(OUT, POINT(X = X, Y = Y))
+    TAKE IT BACK OUT
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+LEARN IT WELL DISTANCE(FROM: POINT, TO: POINT) int
+    TAKE IT BACK ABS(TO.X - FROM.X) + ABS(TO.Y - FROM.Y)
+
+# A number that grows as the direction turns clockwise from up, from 0 to
+# 4_000_000. It stands in for the angle: equal only for the same direction, as
+# different ones are at least 1 / DISTANCE^2 apart before scaling.
+LEARN IT WELL DIRECTION(FROM: POINT, TO: POINT) int
+    STAY HERE SLOPE = (TO.Y - FROM.Y) * 1000000 / DISTANCE(FROM, TO)
+    WHAT IF THIS IS A DREAM TO.X >= FROM.X
+        TAKE IT BACK 1000000 + SLOPE
+    TAKE IT BACK 3000000 - SLOPE
+
+LEARN IT WELL VISIBLE(ROCKS: [POINT], FROM: int) int
+    LIQUID METAL SEEN: {int} = {}
+    REPEAT I, ROCK in ROCKS
+        WHAT IF THIS IS A DREAM I != FROM
+            SEEN = set.add(SEEN, DIRECTION(ROCKS[FROM], ROCK))
+    TAKE IT BACK set.length(SEEN)
+
+LEARN IT WELL STATION(ROCKS: [POINT]) int
+    LIQUID METAL BEST = 0
+    LIQUID METAL MOST = 0
+    LIQUID METAL I = 0
+    REPEAT I < list.length(ROCKS)
+        STAY HERE SEEN = VISIBLE(ROCKS, I)
+        WHAT IF THIS IS A DREAM SEEN > MOST
+            MOST = SEEN
+            BEST = I
+        I += 1
+    TAKE IT BACK BEST
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE ROCKS = PARSE(DATA)
+    TAKE IT BACK VISIBLE(ROCKS, STATION(ROCKS))
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE ROCKS = PARSE(DATA)
+    STAY HERE LASER = ROCKS[STATION(ROCKS)]
+    # When each rock goes: how many are in front of it, then its direction.
+    LIQUID METAL ORDER: [int] = []
+    LIQUID METAL TARGETS: [POINT] = []
+    REPEAT ROCK in ROCKS
+        STAY HERE D = DISTANCE(LASER, ROCK)
+        WHAT IF THIS IS A DREAM D == 0
+            GO ON
+        LIQUID METAL TURNS = 0
+        REPEAT OTHER in ROCKS
+            STAY HERE NEAR = DISTANCE(LASER, OTHER)
+            WHAT IF THIS IS A DREAM NEAR > 0 && NEAR < D && DIRECTION(LASER, OTHER) == DIRECTION(LASER, ROCK)
+                TURNS += 1
+        ORDER = list.append(ORDER, TURNS * 4000000 + DIRECTION(LASER, ROCK))
+        TARGETS = list.append(TARGETS, ROCK)
+    STAY HERE LAST = ORDER.sortby((N: int) int => N)[199]
+    REPEAT I, N in ORDER
+        WHAT IF THIS IS A DREAM N == LAST
+            TAKE IT BACK TARGETS[I].X * 100 + TARGETS[I].Y
+    TAKE IT BACK FAIL("unreachable")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

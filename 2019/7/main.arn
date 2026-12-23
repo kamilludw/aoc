@@ -1,0 +1,184 @@
+# https://adventofcode.com/2019/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Arnie can't assign to a list element, and replacing a field of a bytes copies
+# all of it. So only the cells that have been written are in bytes: SLOTS holds
+# each address's place in CELLS, or 0 while it still has its value from PROG.
+WHAT'S IN THIS MEMORY
+    PROG: [int]
+    SLOTS: bytes
+    CELLS: bytes
+    USED: int
+
+LEARN IT WELL LOAD(PROG: [int]) MEMORY
+    TAKE IT BACK MEMORY(PROG = PROG, SLOTS = bytes.fromInt(0), CELLS = bytes.fromInt(0), USED = 0)
+
+LEARN IT WELL ZEROS(N: int) bytes
+    LIQUID METAL B = bytes.fromInt(0)
+    REPEAT bytes.length(B) < N
+        B = bytes.concat(B, B)
+    TAKE IT BACK B
+
+# Field I of B, or 0 past the end.
+LEARN IT WELL FIELD(B: bytes, I: int, WIDTH: int) int
+    STAY HERE V = bytes.readLE(B, I * WIDTH, WIDTH)
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK V
+
+LEARN IT WELL WITH_FIELD(B: bytes, I: int, WIDTH: int, V: int) bytes
+    STAY HERE NEW = bytes.writeLE(B, I * WIDTH, WIDTH, V)
+    WHAT IF THIS IS A DREAM NEW == NO CHANCE
+        TAKE IT BACK WITH_FIELD(bytes.concat(B, ZEROS(bytes.length(B))), I, WIDTH, V)
+    TAKE IT BACK NEW
+
+# Fields can't be negative, so CELLS holds each value plus this.
+LEARN IT WELL BIAS() int
+    TAKE IT BACK 4611686018427387904
+
+LEARN IT WELL PEEK(MEM: MEMORY, AT: int) int
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK FIELD(MEM.CELLS, SLOT, 8) - BIAS()
+    WHAT IF THIS IS A DREAM AT < list.length(MEM.PROG)
+        TAKE IT BACK MEM.PROG[AT]
+    TAKE IT BACK 0
+
+LEARN IT WELL POKE(MEM: MEMORY, AT: int, V: int) MEMORY
+    STAY HERE SLOT = FIELD(MEM.SLOTS, AT, 3)
+    WHAT IF THIS IS A DREAM SLOT > 0
+        TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = MEM.SLOTS, CELLS = WITH_FIELD(MEM.CELLS, SLOT, 8, V + BIAS()), USED = MEM.USED)
+    STAY HERE USED = MEM.USED + 1
+    TAKE IT BACK MEMORY(PROG = MEM.PROG, SLOTS = WITH_FIELD(MEM.SLOTS, AT, 3, USED), CELLS = WITH_FIELD(MEM.CELLS, USED, 8, V + BIAS()), USED = USED)
+
+# OUT is what the last RUN wrote.
+WHAT'S IN THIS MACHINE
+    MEM: MEMORY
+    IP: int
+    BASE: int
+    HALTED: bool
+    OUT: [int]
+
+LEARN IT WELL BOOT(DATA: string) MACHINE
+    STAY HERE MEM = LOAD(string.split(DATA, ",").map(NUMBER))
+    TAKE IT BACK MACHINE(MEM = MEM, IP = 0, BASE = 0, HALTED = NEGATIVE, OUT = [])
+
+# The address the parameter at AT refers to. MODES has its mode as the last digit.
+LEARN IT WELL ADDRESS(MEM: MEMORY, AT: int, MODES: int, BASE: int) int
+    STAY HERE MODE = MODES % 10
+    WHAT IF THIS IS A DREAM MODE == 1
+        TAKE IT BACK AT
+    WHAT IF THIS IS A DREAM MODE == 2
+        TAKE IT BACK PEEK(MEM, AT) + BASE
+    TAKE IT BACK PEEK(MEM, AT)
+
+# Run until M halts or wants more than INPUT.
+LEARN IT WELL RUN(M: MACHINE, INPUT: [int]) MACHINE
+    LIQUID METAL MEM = M.MEM
+    LIQUID METAL IP = M.IP
+    LIQUID METAL BASE = M.BASE
+    LIQUID METAL FED = 0
+    LIQUID METAL OUT: [int] = []
+    REPEAT
+        STAY HERE CODE = PEEK(MEM, IP)
+        STAY HERE OP = CODE % 100
+        WHAT IF THIS IS A DREAM OP == 99 || OP == 3 && FED == list.length(INPUT)
+            TAKE IT BACK MACHINE(MEM = MEM, IP = IP, BASE = BASE, HALTED = OP == 99, OUT = OUT)
+        STAY HERE A = ADDRESS(MEM, IP + 1, CODE / 100, BASE)
+        WHAT IF THIS IS A DREAM OP == 3
+            MEM = POKE(MEM, A, INPUT[FED])
+            FED += 1
+            IP += 2
+            GO ON
+        STAY HERE X = PEEK(MEM, A)
+        WHAT IF THIS IS A DREAM OP == 4
+            OUT = list.append(OUT, X)
+            IP += 2
+            GO ON
+        WHAT IF THIS IS A DREAM OP == 9
+            BASE += X
+            IP += 2
+            GO ON
+        STAY HERE Y = PEEK(MEM, ADDRESS(MEM, IP + 2, CODE / 1000, BASE))
+        WHAT IF THIS IS A DREAM OP == 5 || OP == 6
+            IP += 3
+            WHAT IF THIS IS A DREAM (X != 0) == (OP == 5)
+                IP = Y
+            GO ON
+        LIQUID METAL Z = 0
+        WHAT IF THIS IS A DREAM OP == 1
+            Z = X + Y
+        WHAT IF THIS IS A DREAM OP == 2
+            Z = X * Y
+        WHAT IF THIS IS A DREAM OP == 7 && X < Y || OP == 8 && X == Y
+            Z = 1
+        MEM = POKE(MEM, ADDRESS(MEM, IP + 3, CODE / 10000, BASE), Z)
+        IP += 4
+
+LEARN IT WELL ORDERS(PHASES: [string]) [string]
+    LIQUID METAL OUT = [""]
+    REPEAT string.length(OUT[0]) < list.length(PHASES)
+        LIQUID METAL LONGER: [string] = []
+        REPEAT ORDER in OUT
+            REPEAT PHASE in PHASES
+                WHAT IF THIS IS A DREAM string.search(ORDER, PHASE) == NO CHANCE
+                    LONGER = list.append(LONGER, "{ORDER}{PHASE}")
+        OUT = LONGER
+    TAKE IT BACK OUT
+
+# Send a signal round the amplifiers until the last one halts. Without feedback
+# that is once.
+LEARN IT WELL THRUST(AMP: MACHINE, ORDER: string) int
+    LIQUID METAL AMPS: [MACHINE] = []
+    REPEAT PHASE in string.split(ORDER, "")
+        AMPS = list.append(AMPS, RUN(AMP, [NUMBER(PHASE)]))
+    LIQUID METAL SIGNAL = 0
+    REPEAT !AMPS[4].HALTED
+        LIQUID METAL NEXT: [MACHINE] = []
+        REPEAT A in AMPS
+            STAY HERE M = RUN(A, [SIGNAL])
+            SIGNAL = M.OUT[0]
+            NEXT = list.append(NEXT, M)
+        AMPS = NEXT
+    TAKE IT BACK SIGNAL
+
+LEARN IT WELL BEST(DATA: string, PHASES: [string]) int
+    STAY HERE AMP = BOOT(DATA)
+    LIQUID METAL MOST = -1000000000000000000
+    REPEAT ORDER in ORDERS(PHASES)
+        STAY HERE T = THRUST(AMP, ORDER)
+        WHAT IF THIS IS A DREAM T > MOST
+            MOST = T
+    TAKE IT BACK MOST
+
+# space: O(n)
+# time:  O(120 * n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BEST(DATA, ["0", "1", "2", "3", "4"])
+
+# space: O(n)
+# time:  O(120 * loops)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BEST(DATA, ["5", "6", "7", "8", "9"])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,90 @@
+# https://adventofcode.com/2019/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# A deck of SIZE cards after some shuffles: the card at position P moves to
+# A * P + B modulo SIZE.
+WHAT'S IN THIS SHUFFLE
+    SIZE: int
+    A: int
+    B: int
+
+LEARN IT WELL MOD(N: int, SIZE: int) int
+    TAKE IT BACK (N % SIZE + SIZE) % SIZE
+
+# A * B modulo SIZE for A and B below SIZE < 2^47. The whole product can overflow,
+# so take 15 bits of B at a time.
+LEARN IT WELL TIMES(A: int, B: int, SIZE: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK 0
+    TAKE IT BACK (TIMES(A, B / 32768, SIZE) * 32768 + A * (B % 32768)) % SIZE
+
+LEARN IT WELL POWER(BASE: int, N: int, SIZE: int) int
+    WHAT IF THIS IS A DREAM N == 0
+        TAKE IT BACK 1
+    STAY HERE HALF = POWER(TIMES(BASE, BASE, SIZE), N / 2, SIZE)
+    WHAT IF THIS IS A DREAM N % 2 == 0
+        TAKE IT BACK HALF
+    TAKE IT BACK TIMES(HALF, BASE, SIZE)
+
+LEARN IT WELL PARSE(DATA: string, SIZE: int) SHUFFLE
+    LIQUID METAL A = 1
+    LIQUID METAL B = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        WHAT IF THIS IS A DREAM W[0] == "cut"
+            B = MOD(B - NUMBER(W[1]), SIZE)
+            GO ON
+        LIQUID METAL FACTOR = SIZE - 1
+        WHAT IF THIS IS A DREAM W[1] == "with"
+            FACTOR = NUMBER(W[3])
+        A = TIMES(A, FACTOR, SIZE)
+        B = TIMES(B, FACTOR, SIZE)
+        WHAT IF THIS IS A DREAM W[1] == "into"
+            B = MOD(B - 1, SIZE)
+    TAKE IT BACK SHUFFLE(SIZE = SIZE, A = A, B = B)
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE S = PARSE(DATA, 10007)
+    TAKE IT BACK (S.A * 2019 + S.B) % S.SIZE
+
+# K rounds of S.
+LEARN IT WELL ROUNDS(S: SHUFFLE, K: int) SHUFFLE
+    WHAT IF THIS IS A DREAM K == 0
+        TAKE IT BACK SHUFFLE(SIZE = S.SIZE, A = 1, B = 0)
+    STAY HERE TWICE = SHUFFLE(SIZE = S.SIZE, A = TIMES(S.A, S.A, S.SIZE), B = (TIMES(S.A, S.B, S.SIZE) + S.B) % S.SIZE)
+    STAY HERE EVEN = ROUNDS(TWICE, K / 2)
+    WHAT IF THIS IS A DREAM K % 2 == 0
+        TAKE IT BACK EVEN
+    TAKE IT BACK SHUFFLE(SIZE = S.SIZE, A = TIMES(EVEN.A, S.A, S.SIZE), B = (TIMES(EVEN.A, S.B, S.SIZE) + EVEN.B) % S.SIZE)
+
+# space: O(1)
+# time:  O(n log)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE S = ROUNDS(PARSE(DATA, 119315717514047), 101741582076661)
+    # The deck size is prime, so this power is the inverse of A.
+    STAY HERE INVERSE = POWER(S.A, S.SIZE - 2, S.SIZE)
+    TAKE IT BACK TIMES(MOD(2020 - S.B, S.SIZE), INVERSE, S.SIZE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

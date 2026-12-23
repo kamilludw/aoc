@@ -1,0 +1,63 @@
+# https://adventofcode.com/2019/day/8
+
+# Pixels in a layer of 25 by 6.
+LEARN IT WELL SIZE() int
+    TAKE IT BACK 150
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PIXELS = bytes.encode(DATA)
+    LIQUID METAL FEWEST = SIZE() + 1
+    LIQUID METAL BEST = 0
+    LIQUID METAL LAYER = 0
+    REPEAT LAYER < bytes.length(PIXELS)
+        LIQUID METAL ZEROS = 0
+        LIQUID METAL ONES = 0
+        LIQUID METAL TWOS = 0
+        LIQUID METAL I = LAYER
+        REPEAT I < LAYER + SIZE()
+            STAY HERE P = bytes.at(PIXELS, I)
+            WHAT IF THIS IS A DREAM P == 48
+                ZEROS += 1
+            WHAT IF THIS IS A DREAM P == 49
+                ONES += 1
+            WHAT IF THIS IS A DREAM P == 50
+                TWOS += 1
+            I += 1
+        WHAT IF THIS IS A DREAM ZEROS < FEWEST
+            FEWEST = ZEROS
+            BEST = ONES * TWOS
+        LAYER += SIZE()
+    TAKE IT BACK BEST
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE PIXELS = bytes.encode(DATA)
+    LIQUID METAL OUT = "\n"
+    LIQUID METAL I = 0
+    REPEAT I < SIZE()
+        LIQUID METAL AT = I
+        REPEAT AT < bytes.length(PIXELS) - SIZE() && bytes.at(PIXELS, AT) == 50
+            AT += SIZE()
+        WHAT IF THIS IS A DREAM bytes.at(PIXELS, AT) == 49
+            OUT = "{OUT}#"
+        I GUESS NOT
+            OUT = "{OUT} "
+        I += 1
+        WHAT IF THIS IS A DREAM I % 25 == 0
+            OUT = "{OUT}\n"
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

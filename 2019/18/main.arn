@@ -1,0 +1,149 @@
+# https://adventofcode.com/2019/day/18
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Keys are numbered from a, and a set of them has bit 2 * KEY for each.
+WHAT'S IN THIS EDGE
+    KEY: int
+    STEPS: int
+    NEEDS: int
+
+WHAT'S IN THIS EDGES
+    OUT: [EDGE]
+
+# ROBOTS holds five bits for each robot: the key it is at, or 26 and up for
+# where it started.
+WHAT'S IN THIS STATE
+    STEPS: int
+    HELD: int
+    ROBOTS: int
+
+# A cell reached by a BFS, and the keys it takes to get there.
+WHAT'S IN THIS SPOT
+    AT: int
+    NEEDS: int
+
+LEARN IT WELL BIT(KEY: int) int
+    TAKE IT BACK int.rotateLeft(1, 2 * KEY)
+
+LEARN IT WELL HAS(KEYS: int, KEY: int) bool
+    TAKE IT BACK KEYS / BIT(KEY) % 2 == 1
+
+LEARN IT WELL WITH(KEYS: int, KEY: int) int
+    WHAT IF THIS IS A DREAM HAS(KEYS, KEY)
+        TAKE IT BACK KEYS
+    TAKE IT BACK KEYS + BIT(KEY)
+
+# Each bit has room for a sum of two, which is still one bit. So this counts the
+# keys in either set.
+LEARN IT WELL COVERS(HELD: int, NEEDS: int) bool
+    TAKE IT BACK int.onesCount(HELD + NEEDS) == int.onesCount(HELD)
+
+# There is only one way to each key. A key on the way counts as needed, as it
+# would be picked up first.
+LEARN IT WELL KEYS_FROM(CELLS: bytes, WIDTH: int, WALLS: {int}, START: int) EDGES
+    LIQUID METAL OUT: [EDGE] = []
+    LIQUID METAL SEEN = set.add(WALLS, START)
+    LIQUID METAL FRONTIER = [SPOT(AT = START, NEEDS = 0)]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [SPOT] = []
+        STEPS += 1
+        REPEAT S in FRONTIER
+            REPEAT MOVE in [1, -1, WIDTH, -WIDTH]
+                STAY HERE TO = S.AT + MOVE
+                STAY HERE TILE = bytes.at(CELLS, TO)
+                WHAT IF THIS IS A DREAM TILE == 35 || set.contains(SEEN, TO)
+                    GO ON
+                SEEN = set.add(SEEN, TO)
+                LIQUID METAL NEEDS = S.NEEDS
+                WHAT IF THIS IS A DREAM TILE >= 65 && TILE <= 90
+                    NEEDS = WITH(NEEDS, TILE - 65)
+                WHAT IF THIS IS A DREAM TILE >= 97
+                    OUT = list.append(OUT, EDGE(KEY = TILE - 97, STEPS = STEPS, NEEDS = NEEDS))
+                    NEEDS = WITH(NEEDS, TILE - 97)
+                NEXT = list.append(NEXT, SPOT(AT = TO, NEEDS = NEEDS))
+        FRONTIER = NEXT
+    TAKE IT BACK EDGES(OUT = OUT)
+
+# The quickest of each distinct state, quickest first.
+LEARN IT WELL QUICKEST(STATES: [STATE]) [STATE]
+    LIQUID METAL ORDER: [int] = []
+    REPEAT list.length(ORDER) < list.length(STATES)
+        ORDER = list.append(ORDER, list.length(ORDER))
+    LIQUID METAL SEEN: {string} = {}
+    LIQUID METAL OUT: [STATE] = []
+    REPEAT I in ORDER.sortby((I: int) int => STATES[I].STEPS)
+        STAY HERE S = STATES[I]
+        STAY HERE ID = "{S.HELD} {S.ROBOTS}"
+        WHAT IF THIS IS A DREAM !set.contains(SEEN, ID)
+            SEEN = set.add(SEEN, ID)
+            OUT = list.append(OUT, S)
+    TAKE IT BACK OUT
+
+# Pick up one key at a time, keeping every state worth having after each.
+LEARN IT WELL COLLECT(CELLS: bytes, WIDTH: int, WALLS: {int}, STARTS: [int]) int
+    LIQUID METAL FROM: [EDGES] = []
+    LIQUID METAL KEYS = 0
+    REPEAT list.length(FROM) < 26
+        STAY HERE AT = bytes.search(CELLS, bytes.fromInt(97 + list.length(FROM)))
+        WHAT IF THIS IS A DREAM AT == NO CHANCE
+            FROM = list.append(FROM, EDGES(OUT = []))
+        I GUESS NOT
+            FROM = list.append(FROM, KEYS_FROM(CELLS, WIDTH, WALLS, AT))
+            KEYS += 1
+    LIQUID METAL ROBOTS = 0
+    REPEAT I, AT in STARTS
+        ROBOTS += (26 + I) * int.rotateLeft(1, 5 * I)
+        FROM = list.append(FROM, KEYS_FROM(CELLS, WIDTH, WALLS, AT))
+    LIQUID METAL STATES = [STATE(STEPS = 0, HELD = 0, ROBOTS = ROBOTS)]
+    REPEAT KEYS > 0
+        LIQUID METAL NEXT: [STATE] = []
+        REPEAT S in STATES
+            LIQUID METAL PLACE = 1
+            REPEAT PLACE < int.rotateLeft(1, 5 * list.length(STARTS))
+                STAY HERE AT = S.ROBOTS / PLACE % 32
+                REPEAT E in FROM[AT].OUT
+                    WHAT IF THIS IS A DREAM !HAS(S.HELD, E.KEY) && COVERS(S.HELD, E.NEEDS)
+                        NEXT = list.append(NEXT, STATE(STEPS = S.STEPS + E.STEPS, HELD = S.HELD + BIT(E.KEY), ROBOTS = S.ROBOTS + (E.KEY - AT) * PLACE))
+                PLACE *= 32
+        STATES = QUICKEST(NEXT)
+        KEYS -= 1
+    TAKE IT BACK STATES[0].STEPS
+
+LEARN IT WELL FIND(CELLS: bytes, TILE: string) int
+    STAY HERE AT = bytes.search(CELLS, bytes.encode(TILE))
+    WHAT IF THIS IS A DREAM AT == NO CHANCE
+        TAKE IT BACK FAIL("not in the maze")
+    TAKE IT BACK AT
+
+# space: O(states)
+# time:  O(states * log)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE CELLS = bytes.encode(DATA)
+    TAKE IT BACK COLLECT(CELLS, FIND(CELLS, "\n") + 1, {}, [FIND(CELLS, "@")])
+
+# space: O(states)
+# time:  O(states * log)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE CELLS = bytes.encode(DATA)
+    STAY HERE WIDTH = FIND(CELLS, "\n") + 1
+    STAY HERE MID = FIND(CELLS, "@")
+    STAY HERE UP = MID - WIDTH
+    STAY HERE DOWN = MID + WIDTH
+    TAKE IT BACK COLLECT(CELLS, WIDTH, {UP, MID - 1, MID, MID + 1, DOWN}, [UP - 1, UP + 1, DOWN - 1, DOWN + 1])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

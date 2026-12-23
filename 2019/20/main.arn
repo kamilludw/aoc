@@ -1,0 +1,134 @@
+# https://adventofcode.com/2019/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# CELLS has a newline after each row, so WIDTH is one more than what is drawn.
+# LINKS holds the other end of the portal at each cell, or 0.
+WHAT'S IN THIS MAZE
+    CELLS: bytes
+    WIDTH: int
+    LINKS: [int]
+    START: int
+    END: int
+
+WHAT'S IN THIS PORTAL
+    AT: int
+    LABEL: int
+
+LEARN IT WELL TILE(CELLS: bytes, AT: int) int
+    WHAT IF THIS IS A DREAM AT < 0 || AT >= bytes.length(CELLS)
+        TAKE IT BACK 32
+    TAKE IT BACK bytes.at(CELLS, AT)
+
+LEARN IT WELL IS_LETTER(CODE: int) bool
+    TAKE IT BACK CODE >= 65 && CODE <= 90
+
+# A portal's two letters read right or down, before or after its open cell.
+LEARN IT WELL PORTALS(CELLS: bytes, WIDTH: int) [PORTAL]
+    LIQUID METAL OUT: [PORTAL] = []
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(CELLS)
+        REPEAT STEP in [1, WIDTH]
+            STAY HERE A = TILE(CELLS, AT)
+            STAY HERE B = TILE(CELLS, AT + STEP)
+            WHAT IF THIS IS A DREAM !IS_LETTER(A) || !IS_LETTER(B)
+                GO ON
+            LIQUID METAL OPEN = AT + 2 * STEP
+            WHAT IF THIS IS A DREAM TILE(CELLS, AT - STEP) == 46
+                OPEN = AT - STEP
+            OUT = list.append(OUT, PORTAL(AT = OPEN, LABEL = A * 100 + B))
+        AT += 1
+    TAKE IT BACK OUT
+
+# The portal labelled LABEL that isn't at BUT, or 0.
+LEARN IT WELL FIND(ENDS: [PORTAL], LABEL: int, BUT: int) int
+    REPEAT P in ENDS
+        WHAT IF THIS IS A DREAM P.LABEL == LABEL && P.AT != BUT
+            TAKE IT BACK P.AT
+    TAKE IT BACK 0
+
+LEARN IT WELL PAD(ROW: string, SIZE: int) string
+    WHAT IF THIS IS A DREAM string.length(ROW) >= SIZE
+        TAKE IT BACK ROW
+    TAKE IT BACK PAD("{ROW} ", SIZE)
+
+LEARN IT WELL PARSE(DATA: string) MAZE
+    STAY HERE ROWS = string.split(DATA, "\n")
+    LIQUID METAL WIDTH = 0
+    REPEAT ROW in ROWS
+        WHAT IF THIS IS A DREAM string.length(ROW) >= WIDTH
+            WIDTH = string.length(ROW) + 1
+    LIQUID METAL TEXT = ""
+    REPEAT ROW in ROWS
+        # Only the end of the file has an empty row.
+        WHAT IF THIS IS A DREAM ROW != ""
+            TEXT = "{TEXT}{PAD(ROW, WIDTH - 1)}\n"
+    STAY HERE CELLS = bytes.encode(TEXT)
+    STAY HERE DOORS = PORTALS(CELLS, WIDTH)
+    LIQUID METAL LINKS: [int] = []
+    REPEAT list.length(LINKS) < bytes.length(CELLS)
+        STAY HERE AT = list.length(LINKS)
+        LIQUID METAL TO = 0
+        REPEAT P in DOORS
+            WHAT IF THIS IS A DREAM P.AT == AT
+                TO = FIND(DOORS, P.LABEL, AT)
+        LINKS = list.append(LINKS, TO)
+    TAKE IT BACK MAZE(CELLS = CELLS, WIDTH = WIDTH, LINKS = LINKS, START = FIND(DOORS, 6565, 0), END = FIND(DOORS, 9090, 0))
+
+LEARN IT WELL IS_OUTER(M: MAZE, AT: int) bool
+    STAY HERE X = AT % M.WIDTH
+    TAKE IT BACK X <= 2 || X >= M.WIDTH - 4 || AT < 3 * M.WIDTH || AT >= bytes.length(M.CELLS) - 3 * M.WIDTH
+
+# DEPTH is how many levels in a portal leads.
+LEARN IT WELL SOLVE(M: MAZE, DEPTH: int) int
+    STAY HERE SIZE = bytes.length(M.CELLS)
+    # Cell AT of level N is N * SIZE + AT.
+    LIQUID METAL SEEN = {M.START}
+    LIQUID METAL FRONTIER = [M.START]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT FROM in FRONTIER
+            WHAT IF THIS IS A DREAM FROM == M.END
+                TAKE IT BACK STEPS
+            STAY HERE AT = FROM % SIZE
+            REPEAT STEP in [1, -1, M.WIDTH, -M.WIDTH]
+                WHAT IF THIS IS A DREAM bytes.at(M.CELLS, AT + STEP) == 46 && !set.contains(SEEN, FROM + STEP)
+                    SEEN = set.add(SEEN, FROM + STEP)
+                    NEXT = list.append(NEXT, FROM + STEP)
+            WHAT IF THIS IS A DREAM M.LINKS[AT] == 0
+                GO ON
+            LIQUID METAL TO = FROM - AT + M.LINKS[AT] + DEPTH * SIZE
+            WHAT IF THIS IS A DREAM IS_OUTER(M, AT)
+                TO -= 2 * DEPTH * SIZE
+            WHAT IF THIS IS A DREAM TO >= 0 && !set.contains(SEEN, TO)
+                SEEN = set.add(SEEN, TO)
+                NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+        STEPS += 1
+    TAKE IT BACK FAIL("no way out")
+
+# space: O(maze)
+# time:  O(maze)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SOLVE(PARSE(DATA), 0)
+
+# space: O(maze * levels)
+# time:  O(maze * levels)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SOLVE(PARSE(DATA), 1)
+
+# The spaces the first and last rows start with matter, so don't trim.
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

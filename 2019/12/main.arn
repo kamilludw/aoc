@@ -1,0 +1,104 @@
+# https://adventofcode.com/2019/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The axes never affect each other. This is one of them, for every moon.
+WHAT'S IN THIS AXIS
+    POS: [int]
+    VEL: [int]
+
+# <x=-1, y=0, z=2>
+LEARN IT WELL PARSE(DATA: string, INDEX: int) AXIS
+    LIQUID METAL POS: [int] = []
+    LIQUID METAL VEL: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE VALUE = string.cut(string.split(LINE, ",")[INDEX], "=")[1]
+        POS = list.append(POS, NUMBER(string.replace(VALUE, ">", "")))
+        VEL = list.append(VEL, 0)
+    TAKE IT BACK AXIS(POS = POS, VEL = VEL)
+
+LEARN IT WELL STEP(A: AXIS) AXIS
+    LIQUID METAL POS: [int] = []
+    LIQUID METAL VEL: [int] = []
+    REPEAT I, P in A.POS
+        LIQUID METAL V = A.VEL[I]
+        REPEAT Q in A.POS
+            WHAT IF THIS IS A DREAM Q > P
+                V += 1
+            WHAT IF THIS IS A DREAM Q < P
+                V -= 1
+        VEL = list.append(VEL, V)
+        POS = list.append(POS, P + V)
+    TAKE IT BACK AXIS(POS = POS, VEL = VEL)
+
+LEARN IT WELL AFTER(A: AXIS, STEPS: int) AXIS
+    WHAT IF THIS IS A DREAM STEPS == 0
+        TAKE IT BACK A
+    TAKE IT BACK AFTER(STEP(A), STEPS - 1)
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# space: O(n)
+# time:  O(steps * n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE X = AFTER(PARSE(DATA, 0), 1000)
+    STAY HERE Y = AFTER(PARSE(DATA, 1), 1000)
+    STAY HERE Z = AFTER(PARSE(DATA, 2), 1000)
+    LIQUID METAL TOTAL = 0
+    REPEAT I, P in X.POS
+        STAY HERE POTENTIAL = ABS(P) + ABS(Y.POS[I]) + ABS(Z.POS[I])
+        STAY HERE KINETIC = ABS(X.VEL[I]) + ABS(Y.VEL[I]) + ABS(Z.VEL[I])
+        TOTAL += POTENTIAL * KINETIC
+    TAKE IT BACK TOTAL
+
+LEARN IT WELL SAME(A: AXIS, B: AXIS) bool
+    REPEAT I, P in A.POS
+        WHAT IF THIS IS A DREAM P != B.POS[I] || A.VEL[I] != B.VEL[I]
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# Steps can be undone, so the first state to come back is the starting one.
+LEARN IT WELL CYCLE(START: AXIS) int
+    LIQUID METAL A = STEP(START)
+    LIQUID METAL STEPS = 1
+    REPEAT !SAME(A, START)
+        A = STEP(A)
+        STEPS += 1
+    TAKE IT BACK STEPS
+
+LEARN IT WELL GCD(A: int, B: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK A
+    TAKE IT BACK GCD(B, A % B)
+
+LEARN IT WELL LCM(A: int, B: int) int
+    TAKE IT BACK A / GCD(A, B) * B
+
+# space: O(n)
+# time:  O(cycle * n^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK LCM(LCM(CYCLE(PARSE(DATA, 0)), CYCLE(PARSE(DATA, 1))), CYCLE(PARSE(DATA, 2)))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
