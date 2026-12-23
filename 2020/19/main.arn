@@ -1,0 +1,87 @@
+# https://adventofcode.com/2020/day/19
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# A letter, or else rule numbers with "|" between alternatives.
+WHAT'S IN THIS RULE
+    LETTER: int?
+    PARTS: [string]
+
+# 0: 4 1 5
+# 1: 2 3 | 3 2
+# 4: "a"
+LEARN IT WELL PARSE(TEXT: string) {string: RULE}
+    LIQUID METAL OUT: {string: RULE} = {}
+    REPEAT LINE in string.split(TEXT, "\n")
+        STAY HERE SIDES = string.cut(LINE, ": ")
+        LIQUID METAL LETTER: int? = NO CHANCE
+        WHAT IF THIS IS A DREAM string.hasPrefix(SIDES[1], "\"")
+            LETTER = bytes.at(bytes.encode(SIDES[1]), 1)
+        OUT = map.put(OUT, SIDES[0], RULE(LETTER = LETTER, PARTS = string.fields(SIDES[1])))
+    TAKE IT BACK OUT
+
+# Everywhere that a match of rule ID from AT can end.
+LEARN IT WELL ENDS(RULES: {string: RULE}, ID: string, TEXT: bytes, AT: int) [int]
+    STAY HERE R = RULES[ID]
+    WHAT IF THIS IS A DREAM R == NO CHANCE
+        TAKE IT BACK [FAIL("missing rule")]
+    STAY HERE LETTER = R.LETTER
+    WHAT IF THIS IS A DREAM LETTER != NO CHANCE
+        WHAT IF THIS IS A DREAM AT < bytes.length(TEXT) && bytes.at(TEXT, AT) == LETTER
+            TAKE IT BACK [AT + 1]
+        TAKE IT BACK []
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL REACHED = [AT]
+    REPEAT PART in R.PARTS
+        WHAT IF THIS IS A DREAM PART == "|"
+            REPEAT END in REACHED
+                OUT = list.append(OUT, END)
+            REACHED = [AT]
+            GO ON
+        LIQUID METAL NEXT: [int] = []
+        REPEAT START in REACHED
+            REPEAT END in ENDS(RULES, PART, TEXT, START)
+                NEXT = list.append(NEXT, END)
+        REACHED = NEXT
+    REPEAT END in REACHED
+        OUT = list.append(OUT, END)
+    TAKE IT BACK OUT
+
+LEARN IT WELL MATCHES(RULES: {string: RULE}, MESSAGES: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT LINE in string.split(MESSAGES, "\n")
+        STAY HERE TEXT = bytes.encode(LINE)
+        STAY HERE WHOLE = ENDS(RULES, "0", TEXT, 0).filter((END: int) bool => END == bytes.length(TEXT))
+        WHAT IF THIS IS A DREAM list.length(WHOLE) > 0
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(rules)
+# time:  O(messages * rules)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE HALVES = string.cut(DATA, "\n\n")
+    TAKE IT BACK MATCHES(PARSE(HALVES[0]), HALVES[1])
+
+# space: O(rules)
+# time:  O(messages * rules)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE HALVES = string.cut(DATA, "\n\n")
+    LIQUID METAL RULES = PARSE(HALVES[0])
+    RULES = map.put(RULES, "8", RULE(LETTER = NO CHANCE, PARTS = ["42", "|", "42", "8"]))
+    RULES = map.put(RULES, "11", RULE(LETTER = NO CHANCE, PARTS = ["42", "31", "|", "42", "11", "31"]))
+    TAKE IT BACK MATCHES(RULES, HALVES[1])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

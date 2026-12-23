@@ -1,0 +1,92 @@
+# https://adventofcode.com/2020/day/14
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS WRITE
+    MASK: string
+    ADDRESS: int
+    VALUE: int
+
+LEARN IT WELL PARSE(DATA: string) [WRITE]
+    LIQUID METAL OUT: [WRITE] = []
+    LIQUID METAL MASK = ""
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        WHAT IF THIS IS A DREAM W[0] == "mask"
+            MASK = W[2]
+            GO ON
+        STAY HERE ADDRESS = NUMBER(string.replace(string.replace(W[0], "mem[", ""), "]", ""))
+        OUT = list.append(OUT, WRITE(MASK = MASK, ADDRESS = ADDRESS, VALUE = NUMBER(W[2])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL MASKED(W: WRITE) int
+    LIQUID METAL OUT = 0
+    REPEAT I, C in string.split(W.MASK, "")
+        STAY HERE BIT = int.rotateLeft(1, 35 - I)
+        WHAT IF THIS IS A DREAM C == "1" || C == "X" && W.VALUE / BIT % 2 == 1
+            OUT += BIT
+    TAKE IT BACK OUT
+
+LEARN IT WELL ADDRESSES(W: WRITE) [int]
+    LIQUID METAL OUT = [0]
+    REPEAT I, C in string.split(W.MASK, "")
+        STAY HERE BIT = int.rotateLeft(1, 35 - I)
+        WHAT IF THIS IS A DREAM C == "1" || C == "0" && W.ADDRESS / BIT % 2 == 1
+            OUT = OUT.map((A: int) int => A + BIT)
+        WHAT IF THIS IS A DREAM C == "X"
+            REPEAT A in OUT
+                OUT = list.append(OUT, A + BIT)
+    TAKE IT BACK OUT
+
+# The last write to an address counts, so go backwards and skip those seen.
+# space: O(addrs)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE WRITES = PARSE(DATA)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = list.length(WRITES) - 1
+    REPEAT I >= 0
+        STAY HERE W = WRITES[I]
+        WHAT IF THIS IS A DREAM !set.contains(SEEN, W.ADDRESS)
+            SEEN = set.add(SEEN, W.ADDRESS)
+            SUM += MASKED(W)
+        I -= 1
+    TAKE IT BACK SUM
+
+# space: O(addrs)
+# time:  O(n * 2^X)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE WRITES = PARSE(DATA)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = list.length(WRITES) - 1
+    REPEAT I >= 0
+        STAY HERE W = WRITES[I]
+        REPEAT A in ADDRESSES(W)
+            WHAT IF THIS IS A DREAM !set.contains(SEEN, A)
+                SEEN = set.add(SEEN, A)
+                SUM += W.VALUE
+        I -= 1
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

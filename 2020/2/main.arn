@@ -1,0 +1,63 @@
+# https://adventofcode.com/2020/day/2
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS ENTRY
+    A: int
+    B: int
+    LETTER: string
+    PASSWORD: [string]
+
+# 1-3 a: abcde
+LEARN IT WELL READ(LINE: string) ENTRY
+    STAY HERE W = string.fields(LINE)
+    STAY HERE ENDS = string.cut(W[0], "-")
+    TAKE IT BACK ENTRY(A = NUMBER(ENDS[0]), B = NUMBER(ENDS[1]), LETTER = string.replace(W[1], ":", ""), PASSWORD = string.split(W[2], ""))
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL VALID = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE E = READ(LINE)
+        LIQUID METAL N = 0
+        REPEAT C in E.PASSWORD
+            WHAT IF THIS IS A DREAM C == E.LETTER
+                N += 1
+        WHAT IF THIS IS A DREAM N >= E.A && N <= E.B
+            VALID += 1
+    TAKE IT BACK VALID
+
+LEARN IT WELL HAS(E: ENTRY, AT: int) bool
+    TAKE IT BACK AT <= list.length(E.PASSWORD) && E.PASSWORD[AT - 1] == E.LETTER
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL VALID = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE E = READ(LINE)
+        WHAT IF THIS IS A DREAM HAS(E, E.A) != HAS(E, E.B)
+            VALID += 1
+    TAKE IT BACK VALID
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

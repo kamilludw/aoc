@@ -1,0 +1,69 @@
+# https://adventofcode.com/2020/day/17
+
+# A cell is the sum of its coordinates times these, one for each dimension. Six
+# cycles spread the input by 6 each way, so coordinates are under 100 apart and
+# no two cells share a number.
+LEARN IT WELL UNITS(DIMS: int) [int]
+    TAKE IT BACK [1, 100, 10000, 1000000][0..DIMS]
+
+LEARN IT WELL PARSE(DATA: string) {int}
+    LIQUID METAL ACTIVE: {int} = {}
+    REPEAT Y, LINE in string.split(DATA, "\n")
+        REPEAT X, C in string.split(LINE, "")
+            WHAT IF THIS IS A DREAM C == "#"
+                ACTIVE = set.add(ACTIVE, Y * 100 + X)
+    TAKE IT BACK ACTIVE
+
+LEARN IT WELL OFFSETS(DIMS: int) [int]
+    LIQUID METAL OUT = [0]
+    REPEAT UNIT in UNITS(DIMS)
+        REPEAT D in OUT
+            OUT = list.append(list.append(OUT, D - UNIT), D + UNIT)
+    TAKE IT BACK OUT[1..list.length(OUT)]
+
+LEARN IT WELL STEP(ACTIVE: {int}, AROUND: [int]) {int}
+    LIQUID METAL TOUCHED: [int] = []
+    REPEAT CELL in ACTIVE
+        REPEAT D in AROUND
+            TOUCHED = list.append(TOUCHED, CELL + D)
+    TOUCHED = TOUCHED.sortby((CELL: int) int => CELL)
+    LIQUID METAL OUT: {int} = {}
+    LIQUID METAL COUNT = 0
+    REPEAT I, CELL in TOUCHED
+        COUNT += 1
+        WHAT IF THIS IS A DREAM I + 1 < list.length(TOUCHED) && TOUCHED[I + 1] == CELL
+            GO ON
+        WHAT IF THIS IS A DREAM COUNT == 3 || COUNT == 2 && set.contains(ACTIVE, CELL)
+            OUT = set.add(OUT, CELL)
+        COUNT = 0
+    TAKE IT BACK OUT
+
+LEARN IT WELL BOOT(DATA: string, DIMS: int) int
+    LIQUID METAL ACTIVE = PARSE(DATA)
+    LIQUID METAL CYCLE = 0
+    REPEAT CYCLE < 6
+        ACTIVE = STEP(ACTIVE, OFFSETS(DIMS))
+        CYCLE += 1
+    TAKE IT BACK set.length(ACTIVE)
+
+# space: O(active * 3^d)
+# time:  O(active * 3^d * log)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BOOT(DATA, 3)
+
+# space: O(active * 3^d)
+# time:  O(active * 3^d * log)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BOOT(DATA, 4)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

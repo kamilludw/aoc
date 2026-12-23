@@ -1,0 +1,88 @@
+# https://adventofcode.com/2020/day/11
+
+# Seats count from 0 in reading order. Those that seat I watches are
+# WATCHED[STARTS[I]..STARTS[I + 1]].
+WHAT'S IN THIS ROOM
+    WATCHED: [int]
+    STARTS: [int]
+
+# Seats watch the next cell in each direction or, with FAR, the next seat.
+LEARN IT WELL PARSE(DATA: string, FAR: bool) ROOM
+    STAY HERE ROWS = string.fields(DATA)
+    STAY HERE H = list.length(ROWS)
+    STAY HERE W = string.length(ROWS[0])
+    STAY HERE CELLS = bytes.encode(string.join(ROWS, ""))
+    LIQUID METAL SEATS: [int] = []
+    LIQUID METAL COUNT = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < W * H
+        SEATS = list.append(SEATS, COUNT)
+        WHAT IF THIS IS A DREAM bytes.at(CELLS, AT) != 46
+            COUNT += 1
+        AT += 1
+    LIQUID METAL WATCHED: [int] = []
+    LIQUID METAL STARTS = [0]
+    AT = 0
+    REPEAT AT < W * H
+        WHAT IF THIS IS A DREAM bytes.at(CELLS, AT) == 46
+            AT += 1
+            GO ON
+        REPEAT DIR in [0, 1, 2, 3, 5, 6, 7, 8]
+            STAY HERE DR = DIR / 3 - 1
+            STAY HERE DC = DIR % 3 - 1
+            LIQUID METAL R = AT / W + DR
+            LIQUID METAL C = AT % W + DC
+            REPEAT FAR && R >= 0 && R < H && C >= 0 && C < W && bytes.at(CELLS, R * W + C) == 46
+                R += DR
+                C += DC
+            WHAT IF THIS IS A DREAM R >= 0 && R < H && C >= 0 && C < W && bytes.at(CELLS, R * W + C) != 46
+                WATCHED = list.append(WATCHED, SEATS[R * W + C])
+        STARTS = list.append(STARTS, list.length(WATCHED))
+        AT += 1
+    TAKE IT BACK ROOM(WATCHED = WATCHED, STARTS = STARTS)
+
+# How many seats are taken once nobody moves. Real inputs start all empty.
+LEARN IT WELL SETTLE(SEATS: ROOM, CROWD: int) int
+    LIQUID METAL TAKEN: [int] = []
+    REPEAT list.length(TAKEN) < list.length(SEATS.STARTS) - 1
+        TAKEN = list.append(TAKEN, 0)
+    REPEAT
+        LIQUID METAL NEXT: [int] = []
+        LIQUID METAL MOVES = 0
+        LIQUID METAL J = 0
+        REPEAT I, OLD in TAKEN
+            LIQUID METAL SEEN = 0
+            STAY HERE END = SEATS.STARTS[I + 1]
+            REPEAT J < END
+                SEEN += TAKEN[SEATS.WATCHED[J]]
+                J += 1
+            WHAT IF THIS IS A DREAM OLD == 0 && SEEN == 0 || OLD == 1 && SEEN >= CROWD
+                NEXT = list.append(NEXT, 1 - OLD)
+                MOVES += 1
+            I GUESS NOT
+                NEXT = list.append(NEXT, OLD)
+        WHAT IF THIS IS A DREAM MOVES == 0
+            TAKE IT BACK TAKEN.fold(0, (SUM: int, N: int) int => SUM + N)
+        TAKEN = NEXT
+
+# space: O(grid)
+# time:  O(steps * grid)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SETTLE(PARSE(DATA, NEGATIVE), 4)
+
+# space: O(grid)
+# time:  O(steps * grid)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SETTLE(PARSE(DATA, AFFIRMATIVE), 5)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

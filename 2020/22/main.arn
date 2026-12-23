@@ -1,0 +1,91 @@
+# https://adventofcode.com/2020/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# A deck is one byte for each card, top first.
+LEARN IT WELL DECK(BLOCK: string) bytes
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT I, LINE in string.split(BLOCK, "\n")
+        WHAT IF THIS IS A DREAM I > 0
+            OUT = bytes.concat(OUT, bytes.fromInt(NUMBER(LINE)))
+    TAKE IT BACK OUT
+
+LEARN IT WELL SCORE(CARDS: bytes) int
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(CARDS)
+        SUM += bytes.at(CARDS, I) * (bytes.length(CARDS) - I)
+        I += 1
+    TAKE IT BACK SUM
+
+# CARDS without the top one, and then PRIZE.
+LEARN IT WELL TURN(CARDS: bytes, PRIZE: bytes) bytes
+    TAKE IT BACK bytes.concat(bytes.slice(CARDS, 1, bytes.length(CARDS)), PRIZE)
+
+LEARN IT WELL PAIR(TOP: int, BOTTOM: int) bytes
+    TAKE IT BACK bytes.concat(bytes.fromInt(TOP), bytes.fromInt(BOTTOM))
+
+# Whether the first player wins, and the winner's deck.
+LEARN IT WELL PLAY(DECK1: bytes, DECK2: bytes, RECURSIVE: bool) (bool, bytes)
+    STAY HERE NONE = bytes.encode("")
+    LIQUID METAL D1 = DECK1
+    LIQUID METAL D2 = DECK2
+    LIQUID METAL SEEN: {bytes} = {}
+    REPEAT bytes.length(D1) > 0 && bytes.length(D2) > 0
+        WHAT IF THIS IS A DREAM RECURSIVE
+            # No card is 0.
+            STAY HERE KEY = bytes.concat(bytes.concat(D1, bytes.fromInt(0)), D2)
+            WHAT IF THIS IS A DREAM set.contains(SEEN, KEY)
+                TAKE IT BACK AFFIRMATIVE, D1
+            SEEN = set.add(SEEN, KEY)
+        STAY HERE A = bytes.at(D1, 0)
+        STAY HERE B = bytes.at(D2, 0)
+        LIQUID METAL WON = A > B
+        WHAT IF THIS IS A DREAM RECURSIVE && bytes.length(D1) > A && bytes.length(D2) > B
+            STAY HERE SUB, _ = PLAY(bytes.slice(D1, 1, A + 1), bytes.slice(D2, 1, B + 1), AFFIRMATIVE)
+            WON = SUB
+        WHAT IF THIS IS A DREAM WON
+            D1 = TURN(D1, PAIR(A, B))
+            D2 = TURN(D2, NONE)
+        I GUESS NOT
+            D1 = TURN(D1, NONE)
+            D2 = TURN(D2, PAIR(B, A))
+    WHAT IF THIS IS A DREAM bytes.length(D1) == 0
+        TAKE IT BACK NEGATIVE, D2
+    TAKE IT BACK AFFIRMATIVE, D1
+
+LEARN IT WELL WIN(DATA: string, RECURSIVE: bool) int
+    STAY HERE BLOCKS = string.cut(DATA, "\n\n")
+    STAY HERE _, CARDS = PLAY(DECK(BLOCKS[0]), DECK(BLOCKS[1]), RECURSIVE)
+    TAKE IT BACK SCORE(CARDS)
+
+# space: O(n)
+# time:  O(rounds * n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK WIN(DATA, NEGATIVE)
+
+# space: O(rounds * n)
+# time:  O(rounds * n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK WIN(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

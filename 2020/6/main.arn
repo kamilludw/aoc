@@ -1,0 +1,40 @@
+# https://adventofcode.com/2020/day/6
+
+# How many questions at least one person in the group answered yes to, or with
+# EVERYONE, how many they all did.
+LEARN IT WELL TALLY(GROUP: string, EVERYONE: bool) int
+    STAY HERE PEOPLE = list.length(string.split(GROUP, "\n"))
+    LIQUID METAL COUNT = 0
+    REPEAT QUESTION in string.split("abcdefghijklmnopqrstuvwxyz", "")
+        STAY HERE YES = list.length(string.split(GROUP, QUESTION)) - 1
+        WHAT IF THIS IS A DREAM YES == PEOPLE || YES > 0 && !EVERYONE
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL TOTAL(DATA: string, EVERYONE: bool) int
+    LIQUID METAL SUM = 0
+    REPEAT GROUP in string.split(DATA, "\n\n")
+        SUM += TALLY(GROUP, EVERYONE)
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

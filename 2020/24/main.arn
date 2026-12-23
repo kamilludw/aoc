@@ -1,0 +1,73 @@
+# https://adventofcode.com/2020/day/24
+
+# A tile is X + Y * 1000, where x grows to the east and y to the south-east.
+LEARN IT WELL READ(LINE: string) int
+    LIQUID METAL TILE = 0
+    LIQUID METAL ROW = 0
+    REPEAT C in string.split(LINE, "")
+        WHAT IF THIS IS A DREAM C == "n"
+            ROW = -1
+        WHAT IF THIS IS A DREAM C == "s"
+            ROW = 1
+        # The two rows are half a step askew: ne is 1,-1 but se is 0,1.
+        WHAT IF THIS IS A DREAM C == "e"
+            TILE += ROW * 1000 + [1, 1, 0][ROW + 1]
+            ROW = 0
+        WHAT IF THIS IS A DREAM C == "w"
+            TILE += ROW * 1000 + [0, -1, -1][ROW + 1]
+            ROW = 0
+    TAKE IT BACK TILE
+
+LEARN IT WELL PARSE(DATA: string) {int}
+    LIQUID METAL BLACK: {int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE TILE = READ(LINE)
+        WHAT IF THIS IS A DREAM set.contains(BLACK, TILE)
+            BLACK = set.delete(BLACK, TILE)
+        I GUESS NOT
+            BLACK = set.add(BLACK, TILE)
+    TAKE IT BACK BLACK
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK set.length(PARSE(DATA))
+
+LEARN IT WELL STEP(BLACK: {int}) {int}
+    LIQUID METAL TOUCHED: [int] = []
+    REPEAT TILE in BLACK
+        REPEAT D in [1, -1, -999, -1000, 1000, 999]
+            TOUCHED = list.append(TOUCHED, TILE + D)
+    TOUCHED = TOUCHED.sortby((TILE: int) int => TILE)
+    LIQUID METAL OUT: {int} = {}
+    LIQUID METAL COUNT = 0
+    REPEAT I, TILE in TOUCHED
+        COUNT += 1
+        WHAT IF THIS IS A DREAM I + 1 < list.length(TOUCHED) && TOUCHED[I + 1] == TILE
+            GO ON
+        WHAT IF THIS IS A DREAM COUNT == 2 || COUNT == 1 && set.contains(BLACK, TILE)
+            OUT = set.add(OUT, TILE)
+        COUNT = 0
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(days * n log n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL BLACK = PARSE(DATA)
+    LIQUID METAL DAY = 0
+    REPEAT DAY < 100
+        BLACK = STEP(BLACK)
+        DAY += 1
+    TAKE IT BACK set.length(BLACK)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

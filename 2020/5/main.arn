@@ -1,0 +1,45 @@
+# https://adventofcode.com/2020/day/5
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# A pass is the seat ID in binary, with B and R as 1.
+LEARN IT WELL SEATS(DATA: string) [int]
+    STAY HERE ZEROS = string.replace(string.replace(DATA, "F", "0"), "L", "0")
+    STAY HERE BITS = string.replace(string.replace(ZEROS, "B", "1"), "R", "1")
+    LIQUID METAL OUT: [int] = []
+    REPEAT LINE in string.split(BITS, "\n")
+        STAY HERE ID = int.parseBase(LINE, 2)
+        WHAT IF THIS IS A DREAM ID == NO CHANCE
+            TAKE IT BACK [FAIL("bad boarding pass")]
+        OUT = list.append(OUT, ID)
+    TAKE IT BACK OUT.sortby((SEAT: int) int => SEAT)
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE IDS = SEATS(DATA)
+    TAKE IT BACK IDS[list.length(IDS) - 1]
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE IDS = SEATS(DATA)
+    REPEAT I, ID in IDS[1..list.length(IDS)]
+        WHAT IF THIS IS A DREAM ID - IDS[I] == 2
+            TAKE IT BACK ID - 1
+    TAKE IT BACK FAIL("no gap")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

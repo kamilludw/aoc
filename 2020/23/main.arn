@@ -1,0 +1,141 @@
+# https://adventofcode.com/2020/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Entry I of a table of 4-byte numbers.
+LEARN IT WELL GET(TABLE: bytes, I: int) int
+    STAY HERE V = bytes.readLE(TABLE, I * 4, 4)
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK FAIL("outside the table")
+    TAKE IT BACK V
+
+LEARN IT WELL PUT(TABLE: bytes, I: int, V: int) bytes
+    STAY HERE OUT = bytes.writeLE(TABLE, I * 4, 4, V)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("outside the table"))
+    TAKE IT BACK OUT
+
+LEARN IT WELL ZEROS(COUNT: int) bytes
+    LIQUID METAL OUT = bytes.fromInt(0)
+    REPEAT bytes.length(OUT) < COUNT * 4
+        OUT = bytes.concat(OUT, OUT)
+    TAKE IT BACK OUT
+
+# A link is a cup in the high bits and the one after it in the low 20.
+LEARN IT WELL LINK(CUP: int, NEXT: int) int
+    TAKE IT BACK CUP * 1048576 + NEXT
+
+# PAGES, each the cups after 512 others, with every link in LOG written to them.
+# The last link logged for a cup counts.
+LEARN IT WELL SETTLE(PAGES: [bytes], LOG: [int]) [bytes]
+    STAY HERE SORTED = LOG.sortby((ENTRY: int) int => ENTRY / LINK(1, 0))
+    LIQUID METAL OUT: [bytes] = []
+    LIQUID METAL I = 0
+    REPEAT N, OLD in PAGES
+        LIQUID METAL PAGE = OLD
+        STAY HERE END = LINK((N + 1) * 512, 0)
+        REPEAT I < list.length(SORTED) && SORTED[I] < END
+            PAGE = PUT(PAGE, SORTED[I] / LINK(1, 0) % 512, SORTED[I] % LINK(1, 0))
+            I += 1
+        OUT = list.append(OUT, PAGE)
+    TAKE IT BACK OUT
+
+# Arnie has no array to write to, and copying one of a million cups for each
+# move is hopeless. So new links go in a log, which is written to the pages all
+# at once when full. HEADS holds the newest log entry (from 1) for each remainder
+# of 512 and OLDER the one before each entry.
+LEARN IT WELL AFTER(PAGES: [bytes], LOG: [int], OLDER: [int], HEADS: bytes, CUP: int) int
+    LIQUID METAL AT = GET(HEADS, CUP % 512)
+    REPEAT AT > 0
+        STAY HERE ENTRY = LOG[AT - 1]
+        WHAT IF THIS IS A DREAM ENTRY / LINK(1, 0) == CUP
+            TAKE IT BACK ENTRY % LINK(1, 0)
+        AT = OLDER[AT - 1]
+    TAKE IT BACK GET(PAGES[CUP / 512], CUP % 512)
+
+# The pages after MOVES moves by COUNT cups, FIRST and then all higher numbers.
+LEARN IT WELL PLAY(FIRST: [int], COUNT: int, MOVES: int) [bytes]
+    LIQUID METAL LOG: [int] = []
+    LIQUID METAL LAST = COUNT
+    WHAT IF THIS IS A DREAM list.length(FIRST) == COUNT
+        LAST = FIRST[COUNT - 1]
+    REPEAT CUP in FIRST
+        LOG = list.append(LOG, LINK(LAST, CUP))
+        LAST = CUP
+    REPEAT list.length(LOG) < COUNT
+        LOG = list.append(LOG, LINK(LAST, list.length(LOG) + 1))
+        LAST = list.length(LOG)
+    LIQUID METAL PAGES: [bytes] = []
+    REPEAT list.length(PAGES) * 512 <= COUNT
+        PAGES = list.append(PAGES, ZEROS(512))
+    PAGES = SETTLE(PAGES, LOG)
+    LOG = []
+    LIQUID METAL OLDER: [int] = []
+    LIQUID METAL HEADS = ZEROS(512)
+    LIQUID METAL CURRENT = FIRST[0]
+    LIQUID METAL MOVE = 0
+    REPEAT MOVE < MOVES
+        STAY HERE A = AFTER(PAGES, LOG, OLDER, HEADS, CURRENT)
+        STAY HERE B = AFTER(PAGES, LOG, OLDER, HEADS, A)
+        STAY HERE C = AFTER(PAGES, LOG, OLDER, HEADS, B)
+        STAY HERE NEXT = AFTER(PAGES, LOG, OLDER, HEADS, C)
+        LIQUID METAL DEST = (CURRENT + COUNT - 2) % COUNT + 1
+        REPEAT DEST == A || DEST == B || DEST == C
+            DEST = (DEST + COUNT - 2) % COUNT + 1
+        STAY HERE REST = AFTER(PAGES, LOG, OLDER, HEADS, DEST)
+        REPEAT ENTRY in [LINK(CURRENT, NEXT), LINK(C, REST), LINK(DEST, A)]
+            STAY HERE SLOT = ENTRY / LINK(1, 0) % 512
+            LOG = list.append(LOG, ENTRY)
+            OLDER = list.append(OLDER, GET(HEADS, SLOT))
+            HEADS = PUT(HEADS, SLOT, list.length(LOG))
+        WHAT IF THIS IS A DREAM list.length(LOG) > 1024
+            PAGES = SETTLE(PAGES, LOG)
+            LOG = []
+            OLDER = []
+            HEADS = ZEROS(512)
+        CURRENT = NEXT
+        MOVE += 1
+    TAKE IT BACK SETTLE(PAGES, LOG)
+
+LEARN IT WELL PARSE(DATA: string) [int]
+    TAKE IT BACK string.split(DATA, "").map(NUMBER)
+
+# space: O(n)
+# time:  O(moves)
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE CUPS = PARSE(DATA)
+    STAY HERE PAGE = PLAY(CUPS, list.length(CUPS), 100)[0]
+    LIQUID METAL OUT = ""
+    LIQUID METAL CUP = GET(PAGE, 1)
+    REPEAT CUP != 1
+        OUT = "{OUT}{CUP}"
+        CUP = GET(PAGE, CUP)
+    TAKE IT BACK OUT
+
+# space: O(N)
+# time:  O(moves)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PAGES = PLAY(PARSE(DATA), 1000000, 10000000)
+    STAY HERE A = GET(PAGES[0], 1)
+    TAKE IT BACK A * GET(PAGES[A / 512], A % 512)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

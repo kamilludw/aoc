@@ -1,0 +1,35 @@
+# https://adventofcode.com/2020/day/3
+
+LEARN IT WELL TREES(DATA: string, DX: int, DY: int) int
+    LIQUID METAL COUNT = 0
+    LIQUID METAL X = 0
+    REPEAT Y, LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM Y % DY != 0
+            GO ON
+        STAY HERE ROW = bytes.encode(LINE)
+        WHAT IF THIS IS A DREAM bytes.at(ROW, X % bytes.length(ROW)) == 35
+            COUNT += 1
+        X += DX
+    TAKE IT BACK COUNT
+
+# space: O(grid)
+# time:  O(grid)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TREES(DATA, 3, 1)
+
+# space: O(grid)
+# time:  O(grid)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TREES(DATA, 1, 1) * TREES(DATA, 3, 1) * TREES(DATA, 5, 1) * TREES(DATA, 7, 1) * TREES(DATA, 1, 2)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

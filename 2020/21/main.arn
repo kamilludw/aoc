@@ -1,0 +1,93 @@
+# https://adventofcode.com/2020/day/21
+
+WHAT'S IN THIS FOOD
+    INGREDIENTS: {string}
+    ALLERGENS: [string]
+
+# mxmxvkd kfcds sqjhc nhms (contains dairy, fish)
+LEARN IT WELL PARSE(DATA: string) [FOOD]
+    LIQUID METAL OUT: [FOOD] = []
+    REPEAT LINE in string.split(string.replace(DATA, ")", ""), "\n")
+        STAY HERE SIDES = string.cut(LINE, " (contains ")
+        LIQUID METAL INGREDIENTS: {string} = {}
+        REPEAT NAME in string.fields(SIDES[0])
+            INGREDIENTS = set.add(INGREDIENTS, NAME)
+        OUT = list.append(OUT, FOOD(INGREDIENTS = INGREDIENTS, ALLERGENS = string.split(SIDES[1], ", ")))
+    TAKE IT BACK OUT
+
+# The ingredients of every food that lists ALLERGEN.
+LEARN IT WELL SUSPECTS(FOODS: [FOOD], ALLERGEN: string) {string}
+    LIQUID METAL OUT: {string} = {}
+    LIQUID METAL FIRST = AFFIRMATIVE
+    REPEAT F in FOODS
+        WHAT IF THIS IS A DREAM list.length(F.ALLERGENS.filter((A: string) bool => A == ALLERGEN)) == 0
+            GO ON
+        WHAT IF THIS IS A DREAM FIRST
+            OUT = F.INGREDIENTS
+            FIRST = NEGATIVE
+        I GUESS NOT
+            OUT = set.intersection(OUT, F.INGREDIENTS)
+    TAKE IT BACK OUT
+
+# All allergens in alphabetical order, which their first 8 bytes settle.
+LEARN IT WELL ALLERGENS_IN(FOODS: [FOOD]) [string]
+    LIQUID METAL SEEN: {string} = {}
+    LIQUID METAL OUT: [string] = []
+    REPEAT F in FOODS
+        REPEAT A in F.ALLERGENS
+            WHAT IF THIS IS A DREAM !set.contains(SEEN, A)
+                SEEN = set.add(SEEN, A)
+                OUT = list.append(OUT, A)
+    TAKE IT BACK OUT.sortby(ORDER)
+
+LEARN IT WELL ORDER(NAME: string) int
+    STAY HERE KEY = bytes.readBE(bytes.encode("{NAME}\0\0\0\0\0\0\0\0"), 0, 8)
+    WHAT IF THIS IS A DREAM KEY == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK KEY
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE FOODS = PARSE(DATA)
+    LIQUID METAL RISKY: {string} = {}
+    REPEAT A in ALLERGENS_IN(FOODS)
+        RISKY = set.union(RISKY, SUSPECTS(FOODS, A))
+    LIQUID METAL COUNT = 0
+    REPEAT F in FOODS
+        COUNT += set.length(set.difference(F.INGREDIENTS, RISKY))
+    TAKE IT BACK COUNT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE FOODS = PARSE(DATA)
+    STAY HERE ALLERGENS = ALLERGENS_IN(FOODS)
+    LIQUID METAL FOUND: {string: string} = {}
+    LIQUID METAL TAKEN: {string} = {}
+    REPEAT map.length(FOUND) < list.length(ALLERGENS)
+        REPEAT A in ALLERGENS
+            STAY HERE LEFT = set.difference(SUSPECTS(FOODS, A), TAKEN)
+            WHAT IF THIS IS A DREAM set.length(LEFT) != 1
+                GO ON
+            REPEAT NAME in LEFT
+                FOUND = map.put(FOUND, A, NAME)
+                TAKEN = set.add(TAKEN, NAME)
+    LIQUID METAL OUT: [string] = []
+    REPEAT A in ALLERGENS
+        STAY HERE NAME = FOUND[A]
+        WHAT IF THIS IS A DREAM NAME != NO CHANCE
+            OUT = list.append(OUT, NAME)
+    TAKE IT BACK string.join(OUT, ",")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

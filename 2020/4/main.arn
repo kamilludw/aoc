@@ -1,0 +1,81 @@
+# https://adventofcode.com/2020/day/4
+
+# Fields are separated by spaces or newlines, passports by blank lines.
+LEARN IT WELL READ(BLOCK: string) {string: string}
+    LIQUID METAL OUT: {string: string} = {}
+    REPEAT FIELD in string.fields(BLOCK)
+        STAY HERE KV = string.cut(FIELD, ":")
+        OUT = map.put(OUT, KV[0], KV[1])
+    TAKE IT BACK OUT
+
+LEARN IT WELL COMPLETE(PASSPORT: {string: string}) bool
+    REPEAT KEY in ["byr", "iyr", "eyr", "hgt", "hcl", "ecl", "pid"]
+        WHAT IF THIS IS A DREAM PASSPORT[KEY] == NO CHANCE
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL BETWEEN(TEXT: string, LOW: int, HIGH: int) bool
+    STAY HERE N = int.parse(TEXT)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK NEGATIVE
+    TAKE IT BACK N >= LOW && N <= HIGH
+
+# Whether TEXT is COUNT characters, all of them from ALPHABET.
+LEARN IT WELL SPELT(TEXT: string, COUNT: int, ALPHABET: string) bool
+    REPEAT C in string.split(TEXT, "")
+        WHAT IF THIS IS A DREAM string.search(ALPHABET, C) == NO CHANCE
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK string.length(TEXT) == COUNT
+
+LEARN IT WELL VALID(KEY: string, V: string) bool
+    WHAT IF THIS IS A DREAM KEY == "byr"
+        TAKE IT BACK BETWEEN(V, 1920, 2002)
+    WHAT IF THIS IS A DREAM KEY == "iyr"
+        TAKE IT BACK BETWEEN(V, 2010, 2020)
+    WHAT IF THIS IS A DREAM KEY == "eyr"
+        TAKE IT BACK BETWEEN(V, 2020, 2030)
+    WHAT IF THIS IS A DREAM KEY == "hgt" && string.hasSuffix(V, "cm")
+        TAKE IT BACK BETWEEN(string.cut(V, "cm")[0], 150, 193)
+    WHAT IF THIS IS A DREAM KEY == "hgt"
+        TAKE IT BACK string.hasSuffix(V, "in") && BETWEEN(string.cut(V, "in")[0], 59, 76)
+    WHAT IF THIS IS A DREAM KEY == "hcl"
+        TAKE IT BACK string.hasPrefix(V, "#") && SPELT(string.cut(V, "#")[1], 6, "0123456789abcdef")
+    WHAT IF THIS IS A DREAM KEY == "ecl"
+        TAKE IT BACK set.contains({"amb", "blu", "brn", "gry", "grn", "hzl", "oth"}, V)
+    WHAT IF THIS IS A DREAM KEY == "pid"
+        TAKE IT BACK SPELT(V, 9, "0123456789")
+    TAKE IT BACK AFFIRMATIVE
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT BLOCK in string.split(DATA, "\n\n")
+        WHAT IF THIS IS A DREAM COMPLETE(READ(BLOCK))
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT BLOCK in string.split(DATA, "\n\n")
+        STAY HERE PASSPORT = READ(BLOCK)
+        LIQUID METAL OK = COMPLETE(PASSPORT)
+        REPEAT KEY, V in PASSPORT
+            OK = OK && VALID(KEY, V)
+        WHAT IF THIS IS A DREAM OK
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

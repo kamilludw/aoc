@@ -1,0 +1,65 @@
+# https://adventofcode.com/2020/day/9
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL IS_SUM(WINDOW: [int], TARGET: int) bool
+    REPEAT A in WINDOW
+        REPEAT B in WINDOW
+            WHAT IF THIS IS A DREAM A + B == TARGET && A != B
+                TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL INVALID(NUMS: [int]) int
+    LIQUID METAL I = 25
+    REPEAT I < list.length(NUMS)
+        WHAT IF THIS IS A DREAM !IS_SUM(NUMS[I - 25..I], NUMS[I])
+            TAKE IT BACK NUMS[I]
+        I += 1
+    TAKE IT BACK FAIL("every number is a sum")
+
+# space: O(n)
+# time:  O(n * 25^2)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK INVALID(string.split(DATA, "\n").map(NUMBER))
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE NUMS = string.split(DATA, "\n").map(NUMBER)
+    STAY HERE TARGET = INVALID(NUMS)
+    REPEAT I, FIRST in NUMS
+        LIQUID METAL SUM = FIRST
+        LIQUID METAL LOW = FIRST
+        LIQUID METAL HIGH = FIRST
+        REPEAT N in NUMS[I + 1..list.length(NUMS)]
+            SUM += N
+            WHAT IF THIS IS A DREAM N < LOW
+                LOW = N
+            WHAT IF THIS IS A DREAM N > HIGH
+                HIGH = N
+            WHAT IF THIS IS A DREAM SUM == TARGET
+                TAKE IT BACK LOW + HIGH
+            WHAT IF THIS IS A DREAM SUM > TARGET
+                ABORT MISSION
+    TAKE IT BACK FAIL("no run adds up")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

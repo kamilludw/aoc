@@ -1,0 +1,184 @@
+# https://adventofcode.com/2020/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS TILE
+    ID: int
+    # The cells, row by row, for each of the 8 ways to lay the tile. Every other
+    # one is a mirror image.
+    WAYS: [bytes]
+
+WHAT'S IN THIS TILES
+    ALL: [TILE]
+    SIDE: int
+
+# Ways to lay a square of SIDE cells a side.
+LEARN IT WELL LAY(CELLS: bytes, SIDE: int) [bytes]
+    LIQUID METAL OUT: [bytes] = []
+    LIQUID METAL NOW = CELLS
+    REPEAT list.length(OUT) < 8
+        LIQUID METAL MIRRORED = bytes.encode("")
+        LIQUID METAL TURNED = bytes.encode("")
+        LIQUID METAL AT = 0
+        REPEAT AT < SIDE * SIDE
+            STAY HERE R = AT / SIDE
+            STAY HERE C = AT % SIDE
+            MIRRORED = bytes.concat(MIRRORED, bytes.fromInt(bytes.at(NOW, R * SIDE + SIDE - 1 - C)))
+            TURNED = bytes.concat(TURNED, bytes.fromInt(bytes.at(NOW, (SIDE - 1 - C) * SIDE + R)))
+            AT += 1
+        OUT = list.append(list.append(OUT, NOW), MIRRORED)
+        NOW = TURNED
+    TAKE IT BACK OUT
+
+# Tile 2311:
+# ..##.#..#.
+# (more rows)
+LEARN IT WELL PARSE(DATA: string) TILES
+    LIQUID METAL ALL: [TILE] = []
+    LIQUID METAL SIDE = 0
+    REPEAT BLOCK in string.split(DATA, "\n\n")
+        STAY HERE LINES = string.split(BLOCK, "\n")
+        STAY HERE ID = NUMBER(string.fields(string.replace(LINES[0], ":", ""))[1])
+        SIDE = string.length(LINES[1])
+        STAY HERE CELLS = bytes.encode(string.join(LINES[1..SIDE + 1], ""))
+        ALL = list.append(ALL, TILE(ID = ID, WAYS = LAY(CELLS, SIDE)))
+    TAKE IT BACK TILES(ALL = ALL, SIDE = SIDE)
+
+LEARN IT WELL ROW(CELLS: bytes, SIDE: int, R: int) bytes
+    TAKE IT BACK bytes.slice(CELLS, R * SIDE, (R + 1) * SIDE)
+
+LEARN IT WELL COLUMN(CELLS: bytes, SIDE: int, C: int) bytes
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT bytes.length(OUT) < SIDE
+        OUT = bytes.concat(OUT, bytes.fromInt(bytes.at(CELLS, bytes.length(OUT) * SIDE + C)))
+    TAKE IT BACK OUT
+
+# Whether any tile other than the one at I has EDGE, either way round.
+LEARN IT WELL SHARED(T: TILES, I: int, EDGE: bytes) bool
+    REPEAT J, OTHER in T.ALL
+        REPEAT WAY in OTHER.WAYS
+            WHAT IF THIS IS A DREAM I != J && ROW(WAY, T.SIDE, 0) == EDGE
+                TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# Positions of the corners, the tiles with two edges that match no other.
+LEARN IT WELL CORNERS(T: TILES) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, HERE in T.ALL
+        LIQUID METAL EDGES = 0
+        REPEAT K in [0, 2, 4, 6]
+            WHAT IF THIS IS A DREAM SHARED(T, I, ROW(HERE.WAYS[K], T.SIDE, 0))
+                EDGES += 1
+        WHAT IF THIS IS A DREAM EDGES == 2
+            OUT = list.append(OUT, I)
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE T = PARSE(DATA)
+    LIQUID METAL PRODUCT = 1
+    REPEAT I in CORNERS(T)
+        PRODUCT *= T.ALL[I].ID
+    TAKE IT BACK PRODUCT
+
+# Corner I laid as the top left of the image.
+LEARN IT WELL TOP_LEFT(T: TILES, I: int) bytes
+    REPEAT WAY in T.ALL[I].WAYS
+        WHAT IF THIS IS A DREAM !SHARED(T, I, ROW(WAY, T.SIDE, 0)) && !SHARED(T, I, COLUMN(WAY, T.SIDE, 0))
+            TAKE IT BACK WAY
+    TAKE IT BACK bytes.fromInt(FAIL("no corner"))
+
+# Every tile as laid in the image of WIDTH tiles a side, in reading order.
+LEARN IT WELL ARRANGE(T: TILES, WIDTH: int) [bytes]
+    STAY HERE FIRST = CORNERS(T)[0]
+    LIQUID METAL USED = {FIRST}
+    LIQUID METAL OUT = [TOP_LEFT(T, FIRST)]
+    REPEAT list.length(OUT) < list.length(T.ALL)
+        STAY HERE AT = list.length(OUT)
+        REPEAT I, NEXT in T.ALL
+            WHAT IF THIS IS A DREAM set.contains(USED, I) || list.length(OUT) > AT
+                GO ON
+            REPEAT WAY in NEXT.WAYS
+                WHAT IF THIS IS A DREAM AT >= WIDTH && ROW(WAY, T.SIDE, 0) != ROW(OUT[AT - WIDTH], T.SIDE, T.SIDE - 1)
+                    GO ON
+                WHAT IF THIS IS A DREAM AT % WIDTH > 0 && COLUMN(WAY, T.SIDE, 0) != COLUMN(OUT[AT - 1], T.SIDE, T.SIDE - 1)
+                    GO ON
+                USED = set.add(USED, I)
+                OUT = list.append(OUT, WAY)
+                ABORT MISSION
+        WHAT IF THIS IS A DREAM list.length(OUT) == AT
+            TAKE IT BACK [bytes.fromInt(FAIL("no tile fits"))]
+    TAKE IT BACK OUT
+
+# The tiles without their borders, joined up row by row.
+LEARN IT WELL IMAGE(LAID: [bytes], WIDTH: int, SIDE: int) bytes
+    LIQUID METAL OUT = bytes.encode("")
+    LIQUID METAL R = 0
+    REPEAT R < WIDTH * SIDE
+        WHAT IF THIS IS A DREAM R % SIDE > 0 && R % SIDE < SIDE - 1
+            REPEAT CELLS in LAID[R / SIDE * WIDTH..(R / SIDE + 1) * WIDTH]
+                OUT = bytes.concat(OUT, bytes.slice(CELLS, R % SIDE * SIDE + 1, (R % SIDE + 1) * SIDE - 1))
+        R += 1
+    TAKE IT BACK OUT
+
+# How far each part of a sea monster is from its top left in a square of SIDE
+# cells a side.
+LEARN IT WELL MONSTER(SIDE: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT R, LINE in ["                  # ", "#    ##    ##    ###", " #  #  #  #  #  #   "]
+        REPEAT C, MARK in string.split(LINE, "")
+            WHAT IF THIS IS A DREAM MARK == "#"
+                OUT = list.append(OUT, R * SIDE + C)
+    TAKE IT BACK OUT
+
+LEARN IT WELL COUNT_MONSTERS(SEA: bytes, SIDE: int) int
+    STAY HERE PARTS = MONSTER(SIDE)
+    LIQUID METAL COUNT = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < (SIDE - 2) * SIDE
+        LIQUID METAL FOUND = AT % SIDE + 20 <= SIDE
+        REPEAT D in PARTS
+            WHAT IF THIS IS A DREAM !FOUND || bytes.at(SEA, AT + D) != 35
+                FOUND = NEGATIVE
+                ABORT MISSION
+        WHAT IF THIS IS A DREAM FOUND
+            COUNT += 1
+        AT += 1
+    TAKE IT BACK COUNT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE T = PARSE(DATA)
+    LIQUID METAL WIDTH = 1
+    REPEAT WIDTH * WIDTH < list.length(T.ALL)
+        WIDTH += 1
+    STAY HERE SIDE = WIDTH * (T.SIDE - 2)
+    REPEAT SEA in LAY(IMAGE(ARRANGE(T, WIDTH), WIDTH, T.SIDE), SIDE)
+        STAY HERE COUNT = COUNT_MONSTERS(SEA, SIDE)
+        WHAT IF THIS IS A DREAM COUNT > 0
+            STAY HERE ROUGH = list.length(bytes.split(SEA, bytes.encode("#"))) - 1
+            TAKE IT BACK ROUGH - COUNT * list.length(MONSTER(SIDE))
+    TAKE IT BACK FAIL("no monsters")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

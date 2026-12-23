@@ -1,0 +1,49 @@
+# https://adventofcode.com/2020/day/1
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SEEN: {int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = NUMBER(LINE)
+        WHAT IF THIS IS A DREAM set.contains(SEEN, 2020 - N)
+            TAKE IT BACK N * (2020 - N)
+        SEEN = set.add(SEEN, N)
+    TAKE IT BACK FAIL("no pair")
+
+# SEEN holds only the entries before A, so that no entry is used twice.
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE NUMS = string.split(DATA, "\n").map(NUMBER)
+    LIQUID METAL SEEN: {int} = {}
+    REPEAT I, A in NUMS
+        REPEAT B in NUMS[I + 1..list.length(NUMS)]
+            STAY HERE C = 2020 - A - B
+            WHAT IF THIS IS A DREAM set.contains(SEEN, C)
+                TAKE IT BACK A * B * C
+        SEEN = set.add(SEEN, A)
+    TAKE IT BACK FAIL("no triple")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
