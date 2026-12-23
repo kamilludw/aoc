@@ -1,0 +1,80 @@
+# https://adventofcode.com/2026/day/3
+
+# Rows are STRIDE apart in CELLS: WIDTH tiles and a newline.
+WHAT'S IN THIS GRID
+    CELLS: bytes
+    WIDTH: int
+    HEIGHT: int
+
+LEARN IT WELL PARSE(DATA: string) GRID
+    STAY HERE ROWS = string.fields(DATA)
+    TAKE IT BACK GRID(CELLS = bytes.encode(string.join(ROWS, "\n")), WIDTH = string.length(ROWS[0]), HEIGHT = list.length(ROWS))
+
+LEARN IT WELL TREE(G: GRID, Y: int, X: int) bool
+    WHAT IF THIS IS A DREAM Y < 0 || Y >= G.HEIGHT || X < 0 || X >= G.WIDTH
+        TAKE IT BACK NEGATIVE
+    TAKE IT BACK bytes.at(G.CELLS, Y * (G.WIDTH + 1) + X) == 35
+
+# For every pair of trees on the same row, the gap between them fixes the
+# square's side length, so only one other row needs checking.
+# space: O(1) beyond the grid
+# time:  O(h * w^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE G = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < G.HEIGHT * G.WIDTH
+        STAY HERE Y = AT / G.WIDTH
+        STAY HERE LEFT = AT % G.WIDTH
+        AT += 1
+        WHAT IF THIS IS A DREAM !TREE(G, Y, LEFT)
+            GO ON
+        LIQUID METAL RIGHT = LEFT + 1
+        REPEAT RIGHT < G.WIDTH
+            STAY HERE BELOW = Y + RIGHT - LEFT
+            WHAT IF THIS IS A DREAM TREE(G, Y, RIGHT) && TREE(G, BELOW, LEFT) && TREE(G, BELOW, RIGHT)
+                COUNT += 1
+            RIGHT += 1
+    TAKE IT BACK COUNT
+
+WHAT'S IN THIS PT
+    Y: int
+    X: int
+
+LEARN IT WELL TREES(G: GRID) [PT]
+    LIQUID METAL OUT: [PT] = []
+    LIQUID METAL AT = 0
+    REPEAT AT < G.HEIGHT * G.WIDTH
+        STAY HERE P = PT(Y = AT / G.WIDTH, X = AT % G.WIDTH)
+        WHAT IF THIS IS A DREAM TREE(G, P.Y, P.X)
+            OUT = list.append(OUT, P)
+        AT += 1
+    TAKE IT BACK OUT
+
+# Each ordered pair of trees (A, B) is a candidate side. Rotating A->B by 90
+# degrees gives the other two corners. Every square is found once per side
+# going around it in the same direction, so it is counted 4 times.
+# space: O(t) for t trees
+# time:  O(t^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE G = PARSE(DATA)
+    STAY HERE ALL = TREES(G)
+    LIQUID METAL COUNT = 0
+    REPEAT I, A in ALL
+        REPEAT J, B in ALL
+            STAY HERE DY = B.Y - A.Y
+            STAY HERE DX = B.X - A.X
+            WHAT IF THIS IS A DREAM I != J && TREE(G, B.Y + DX, B.X - DY) && TREE(G, A.Y + DX, A.X - DY)
+                COUNT += 1
+    TAKE IT BACK COUNT / 4
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

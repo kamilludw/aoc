@@ -1,0 +1,53 @@
+# https://adventofcode.com/2015/day/2
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# A present's sides, shortest first.
+WHAT'S IN THIS PRESENT
+    A: int
+    B: int
+    C: int
+
+LEARN IT WELL PARSE(DATA: string) [PRESENT]
+    LIQUID METAL OUT: [PRESENT] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE S = string.split(LINE, "x").map(NUMBER).sortby((N: int) int => N)
+        OUT = list.append(OUT, PRESENT(A = S[0], B = S[1], C = S[2]))
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL TOTAL = 0
+    REPEAT P in PARSE(DATA)
+        TOTAL += 3 * P.A * P.B + 2 * P.B * P.C + 2 * P.A * P.C
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL TOTAL = 0
+    REPEAT P in PARSE(DATA)
+        TOTAL += 2 * P.A + 2 * P.B + P.A * P.B * P.C
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

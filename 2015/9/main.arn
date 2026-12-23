@@ -1,0 +1,86 @@
+# https://adventofcode.com/2015/day/9
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# DIST[A * SIZE + B] is the distance between two cities, 0 from a city to itself.
+WHAT'S IN THIS ATLAS
+    SIZE: int
+    DIST: [int]
+
+LEARN IT WELL PARSE(DATA: string) ATLAS
+    LIQUID METAL CITIES: {string} = {}
+    LIQUID METAL ROADS: {string: int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        CITIES = set.add(set.add(CITIES, W[0]), W[2])
+        ROADS = map.put(ROADS, "{W[0]} {W[2]}", NUMBER(W[4]))
+        ROADS = map.put(ROADS, "{W[2]} {W[0]}", NUMBER(W[4]))
+    LIQUID METAL DIST: [int] = []
+    REPEAT A in CITIES
+        REPEAT B in CITIES
+            STAY HERE D = ROADS["{A} {B}"]
+            WHAT IF THIS IS A DREAM D != NO CHANCE
+                DIST = list.append(DIST, D)
+            I GUESS NOT
+                WHAT IF THIS IS A DREAM A != B
+                    DIST = list.append(DIST, FAIL("no road"))
+                I GUESS NOT
+                    DIST = list.append(DIST, 0)
+    TAKE IT BACK ATLAS(SIZE = set.length(CITIES), DIST = DIST)
+
+# The largest SIGN * length of a route from city AT through every city not yet
+# in the VISITED bits.
+LEARN IT WELL BEST(M: ATLAS, AT: int, VISITED: int, SIGN: int) int
+    LIQUID METAL TOP: int? = NO CHANCE
+    LIQUID METAL NEXT = 0
+    REPEAT NEXT < M.SIZE
+        STAY HERE BIT = int.rotateLeft(1, NEXT)
+        WHAT IF THIS IS A DREAM VISITED / BIT % 2 == 0
+            STAY HERE LENGTH = SIGN * M.DIST[AT * M.SIZE + NEXT] + BEST(M, NEXT, VISITED + BIT, SIGN)
+            WHAT IF THIS IS A DREAM TOP == NO CHANCE || LENGTH > TOP
+                TOP = LENGTH
+        NEXT += 1
+    WHAT IF THIS IS A DREAM TOP == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK TOP
+
+LEARN IT WELL BEST_ROUTE(M: ATLAS, SIGN: int) int
+    LIQUID METAL TOP = BEST(M, 0, 1, SIGN)
+    LIQUID METAL START = 1
+    REPEAT START < M.SIZE
+        STAY HERE LENGTH = BEST(M, START, int.rotateLeft(1, START), SIGN)
+        WHAT IF THIS IS A DREAM LENGTH > TOP
+            TOP = LENGTH
+        START += 1
+    TAKE IT BACK TOP
+
+# space: O(n^2)
+# time:  O(n! * n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK -BEST_ROUTE(PARSE(DATA), -1)
+
+# space: O(n^2)
+# time:  O(n! * n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BEST_ROUTE(PARSE(DATA), 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

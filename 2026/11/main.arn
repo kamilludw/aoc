@@ -1,0 +1,134 @@
+# https://adventofcode.com/2026/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Far beyond any value here, yet safe to add to or subtract from.
+LEARN IT WELL FAR() int
+    TAKE IT BACK 1000000000000000000
+
+# acc = SIGN * acc + X, but only while LO <= acc <= HI.
+WHAT'S IN THIS INSTR
+    SIGN: int
+    X: int
+    LO: int
+    HI: int
+
+# acc = acc + X [if acc < T]
+# acc = X - acc [if acc > T]
+LEARN IT WELL READ(WORDS: [string]) INSTR
+    LIQUID METAL SIGN = -1
+    LIQUID METAL X = WORDS[2]
+    WHAT IF THIS IS A DREAM X == "acc"
+        SIGN = 1
+        X = WORDS[4]
+    WHAT IF THIS IS A DREAM list.length(WORDS) == 5
+        TAKE IT BACK INSTR(SIGN = SIGN, X = NUMBER(X), LO = -FAR(), HI = FAR())
+    WHAT IF THIS IS A DREAM WORDS[7] == "<"
+        TAKE IT BACK INSTR(SIGN = SIGN, X = NUMBER(X), LO = -FAR(), HI = NUMBER(WORDS[8]) - 1)
+    TAKE IT BACK INSTR(SIGN = SIGN, X = NUMBER(X), LO = NUMBER(WORDS[8]) + 1, HI = FAR())
+
+LEARN IT WELL PARSE(DATA: string) [INSTR]
+    LIQUID METAL PROG: [INSTR] = []
+    REPEAT LINE in string.split(string.trim(DATA), "\n")
+        PROG = list.append(PROG, READ(string.fields(LINE)))
+    TAKE IT BACK PROG
+
+# space: O(n)
+# time:  O(n) for n instructions
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL ACC = 2026
+    REPEAT IN in PARSE(DATA)
+        WHAT IF THIS IS A DREAM IN.LO <= ACC && ACC <= IN.HI
+            ACC = IN.SIGN * ACC + IN.X
+    TAKE IT BACK ACC
+
+# The integer interval LO..HI, both included. Empty if LO > HI.
+WHAT'S IN THIS SPAN
+    LO: int
+    HI: int
+
+LEARN IT WELL CLIP(S: SPAN, LO: int, HI: int) SPAN
+    LIQUID METAL FROM = S.LO
+    LIQUID METAL TO = S.HI
+    WHAT IF THIS IS A DREAM LO > FROM
+        FROM = LO
+    WHAT IF THIS IS A DREAM HI < TO
+        TO = HI
+    TAKE IT BACK SPAN(LO = FROM, HI = TO)
+
+LEARN IT WELL SORT(SPANS: [SPAN]) [SPAN]
+    LIQUID METAL IDS: [int] = []
+    REPEAT list.length(IDS) < list.length(SPANS)
+        IDS = list.append(IDS, list.length(IDS))
+    LIQUID METAL OUT: [SPAN] = []
+    REPEAT I in IDS.sortby((I: int) int => SPANS[I].LO)
+        OUT = list.append(OUT, SPANS[I])
+    TAKE IT BACK OUT
+
+# Drop empty spans, sort the rest and merge any that overlap or touch.
+LEARN IT WELL NORMALISE(SPANS: [SPAN]) [SPAN]
+    LIQUID METAL OUT: [SPAN] = []
+    LIQUID METAL OPEN = SPAN(LO = 0, HI = -1)
+    REPEAT S in SORT(SPANS)
+        WHAT IF THIS IS A DREAM S.LO > S.HI
+            GO ON
+        WHAT IF THIS IS A DREAM OPEN.LO <= OPEN.HI && S.LO <= OPEN.HI + 1
+            WHAT IF THIS IS A DREAM S.HI > OPEN.HI
+                OPEN = SPAN(LO = OPEN.LO, HI = S.HI)
+            GO ON
+        WHAT IF THIS IS A DREAM OPEN.LO <= OPEN.HI
+            OUT = list.append(OUT, OPEN)
+        OPEN = S
+    WHAT IF THIS IS A DREAM OPEN.LO <= OPEN.HI
+        OUT = list.append(OUT, OPEN)
+    TAKE IT BACK OUT
+
+# The acc values that IN turns into S.
+LEARN IT WELL INVERT(IN: INSTR, S: SPAN) SPAN
+    WHAT IF THIS IS A DREAM IN.SIGN == 1
+        TAKE IT BACK SPAN(LO = S.LO - IN.X, HI = S.HI - IN.X)
+    TAKE IT BACK SPAN(LO = IN.X - S.HI, HI = IN.X - S.LO)
+
+# Work backwards from TARGET. Before each instruction, acc leads into the set
+# if the instruction runs and lands in it, or is skipped with acc already in
+# it. Both operations are bijections, so intervals map to intervals.
+LEARN IT WELL PREIMAGES(PROG: [INSTR], TARGET: int) [SPAN]
+    LIQUID METAL SPANS = [SPAN(LO = TARGET, HI = TARGET)]
+    LIQUID METAL I = list.length(PROG)
+    REPEAT I > 0
+        I -= 1
+        STAY HERE IN = PROG[I]
+        LIQUID METAL PREV: [SPAN] = []
+        REPEAT S in SPANS
+            PREV = list.append(PREV, CLIP(INVERT(IN, S), IN.LO, IN.HI))
+            PREV = list.append(PREV, CLIP(S, -FAR(), IN.LO - 1))
+            PREV = list.append(PREV, CLIP(S, IN.HI + 1, FAR()))
+        SPANS = NORMALISE(PREV)
+    TAKE IT BACK SPANS
+
+# space/time: O(n * spans), spans merged after every step
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT S in PREIMAGES(PARSE(DATA), 2026)
+        COUNT += S.HI - S.LO + 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

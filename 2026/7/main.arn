@@ -1,0 +1,168 @@
+# https://adventofcode.com/2026/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Arithmetic is modulo the prime P, so halves are exact and nothing overflows.
+LEARN IT WELL MOD(N: int, P: int) int
+    TAKE IT BACK (N % P + P) % P
+
+LEARN IT WELL POWER(N: int, E: int, P: int) int
+    WHAT IF THIS IS A DREAM E == 0
+        TAKE IT BACK 1
+    STAY HERE HALF = POWER(N * N % P, E / 2, P)
+    WHAT IF THIS IS A DREAM E % 2 == 0
+        TAKE IT BACK HALF
+    TAKE IT BACK HALF * N % P
+
+LEARN IT WELL INVERSE(N: int, P: int) int
+    TAKE IT BACK POWER(N, P - 2, P)
+
+# One equation, sum(COEFS[i] * location VARS[i]) = X,Y. VARS ascend, COEFS are
+# nonzero.
+WHAT'S IN THIS ROW
+    VARS: [int]
+    COEFS: [int]
+    X: int
+    Y: int
+
+# A + K*B
+LEARN IT WELL ADD_SCALED(A: ROW, B: ROW, K: int, P: int) ROW
+    LIQUID METAL VARS: [int] = []
+    LIQUID METAL COEFS: [int] = []
+    LIQUID METAL I = 0
+    LIQUID METAL J = 0
+    REPEAT I < list.length(A.VARS) || J < list.length(B.VARS)
+        STAY HERE FROM_A = I < list.length(A.VARS) && (J == list.length(B.VARS) || A.VARS[I] <= B.VARS[J])
+        STAY HERE FROM_B = J < list.length(B.VARS) && (I == list.length(A.VARS) || B.VARS[J] <= A.VARS[I])
+        LIQUID METAL VAR = 0
+        LIQUID METAL COEF = 0
+        WHAT IF THIS IS A DREAM FROM_A
+            VAR = A.VARS[I]
+            COEF = A.COEFS[I]
+            I += 1
+        WHAT IF THIS IS A DREAM FROM_B
+            VAR = B.VARS[J]
+            COEF = (COEF + K * B.COEFS[J]) % P
+            J += 1
+        WHAT IF THIS IS A DREAM COEF != 0
+            VARS = list.append(VARS, VAR)
+            COEFS = list.append(COEFS, COEF)
+    TAKE IT BACK ROW(VARS = VARS, COEFS = COEFS, X = (A.X + K * B.X) % P, Y = (A.Y + K * B.Y) % P)
+
+# Eliminate leading locations until one has no pivot or none are left. PIVOTS
+# holds each row under the location it starts with, scaled to coefficient 1.
+LEARN IT WELL REDUCE(PIVOTS: {string: ROW}, R: ROW, P: int) ROW
+    WHAT IF THIS IS A DREAM list.length(R.VARS) == 0
+        TAKE IT BACK R
+    STAY HERE PIVOT = PIVOTS["{R.VARS[0]}"]
+    WHAT IF THIS IS A DREAM PIVOT == NO CHANCE
+        TAKE IT BACK R
+    TAKE IT BACK REDUCE(PIVOTS, ADD_SCALED(R, PIVOT, P - R.COEFS[0], P), P)
+
+# Number the locations in order of appearance. Names are the uppercase words.
+LEARN IT WELL INDEX(DATA: string) {string: int}
+    STAY HERE KEYWORDS = {"is", "at", "from", "between", "and"}
+    LIQUID METAL IDS: {string: int} = {}
+    REPEAT WORD in string.fields(DATA)
+        WHAT IF THIS IS A DREAM set.contains(KEYWORDS, WORD) || string.search(WORD, ",") != NO CHANCE
+            GO ON
+        WHAT IF THIS IS A DREAM IDS[WORD] == NO CHANCE
+            IDS = map.put(IDS, WORD, map.length(IDS))
+    TAKE IT BACK IDS
+
+# COEF * NAME as a row with a zero right-hand side.
+LEARN IT WELL TERM(IDS: {string: int}, NAME: string, COEF: int, P: int) ROW
+    STAY HERE ID = IDS[NAME]
+    WHAT IF THIS IS A DREAM ID == NO CHANCE
+        TAKE IT BACK ROW(VARS = [], COEFS = [], X = 0, Y = 0)
+    TAKE IT BACK ROW(VARS = [ID], COEFS = [MOD(COEF, P)], X = 0, Y = 0)
+
+# Read "x,y" as the right-hand side of R.
+LEARN IT WELL EQUALS(R: ROW, POINT: string, P: int) ROW
+    STAY HERE XY = string.split(string.replace(POINT, "+", ""), ",")
+    TAKE IT BACK ROW(VARS = R.VARS, COEFS = R.COEFS, X = MOD(NUMBER(XY[0]), P), Y = MOD(NUMBER(XY[1]), P))
+
+# A is at x,y           =>  A = x,y
+# A is x,y from B       =>  A - B = x,y
+# A is between B and C  =>  2A - B - C = 0
+LEARN IT WELL EQUATION(IDS: {string: int}, WORDS: [string], P: int) ROW
+    WHAT IF THIS IS A DREAM WORDS[2] == "at"
+        TAKE IT BACK EQUALS(TERM(IDS, WORDS[0], 1, P), WORDS[3], P)
+    WHAT IF THIS IS A DREAM WORDS[2] == "between"
+        STAY HERE ENDS = ADD_SCALED(TERM(IDS, WORDS[3], 1, P), TERM(IDS, WORDS[5], 1, P), 1, P)
+        TAKE IT BACK ADD_SCALED(TERM(IDS, WORDS[0], 2, P), ENDS, P - 1, P)
+    STAY HERE GAP = ADD_SCALED(TERM(IDS, WORDS[0], 1, P), TERM(IDS, WORDS[4], 1, P), P - 1, P)
+    TAKE IT BACK EQUALS(GAP, WORDS[2], P)
+
+# Treat every instruction as a simultaneous linear equation. X and Y share
+# their coefficients, so one elimination solves both axes. An instruction that
+# reduces to 0 = nonzero contradicts the others and is kept under "conflict".
+LEARN IT WELL SOLVE(DATA: string, IDS: {string: int}, P: int) {string: ROW}
+    STAY HERE ZERO = ROW(VARS = [], COEFS = [], X = 0, Y = 0)
+    LIQUID METAL PIVOTS: {string: ROW} = {}
+    REPEAT LINE in string.split(string.trim(DATA), "\n")
+        STAY HERE R = REDUCE(PIVOTS, EQUATION(IDS, string.fields(LINE), P), P)
+        WHAT IF THIS IS A DREAM list.length(R.VARS) > 0
+            PIVOTS = map.put(PIVOTS, "{R.VARS[0]}", ADD_SCALED(ZERO, R, INVERSE(R.COEFS[0], P), P))
+        I GUESS NOT
+            WHAT IF THIS IS A DREAM R.X != 0 || R.Y != 0
+                PIVOTS = map.put(PIVOTS, "conflict", R)
+    TAKE IT BACK PIVOTS
+
+# Map 0..P-1 back to a signed number.
+LEARN IT WELL SIGNED(N: int, P: int) int
+    WHAT IF THIS IS A DREAM N > P / 2
+        TAKE IT BACK N - P
+    TAKE IT BACK N
+
+LEARN IT WELL LOCATE_MOD(DATA: string, NAME: string, P: int) string
+    STAY HERE IDS = INDEX(DATA)
+    STAY HERE PIVOTS = SOLVE(DATA, IDS, P)
+    WHAT IF THIS IS A DREAM PIVOTS["conflict"] != NO CHANCE
+        TAKE IT BACK "{FAIL("instructions are inconsistent")}"
+    # NAME = 0 reduces to 0 = -value, if the system gives NAME just one value.
+    STAY HERE R = REDUCE(PIVOTS, TERM(IDS, NAME, 1, P), P)
+    WHAT IF THIS IS A DREAM IDS[NAME] == NO CHANCE || list.length(R.VARS) > 0
+        TAKE IT BACK "{FAIL("not uniquely determined")}"
+    TAKE IT BACK "{SIGNED(MOD(-R.X, P), P)},{SIGNED(MOD(-R.Y, P), P)}"
+
+# Two primes agree on a small integer. They disagree on a fraction or a value
+# too large for either.
+LEARN IT WELL LOCATE(DATA: string, NAME: string) string
+    STAY HERE A = LOCATE_MOD(DATA, NAME, 2147483647)
+    STAY HERE B = LOCATE_MOD(DATA, NAME, 1000000007)
+    WHAT IF THIS IS A DREAM A != B
+        TAKE IT BACK "{FAIL("not an integer location")}"
+    TAKE IT BACK A
+
+# space: O(n^2) worst case for the elimination rows
+# time:  O(n^3) worst case for n instructions, far less as rows stay sparse
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK LOCATE(DATA, "SHOVEL")
+
+# The only instruction for X hangs off a name that is never defined, so it can't
+# be followed forward. The same linear system still pins it down.
+# space: O(n^2) worst case
+# time:  O(n^3) worst case
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK LOCATE(DATA, "X")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

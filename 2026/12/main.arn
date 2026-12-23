@@ -1,0 +1,171 @@
+# https://adventofcode.com/2026/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# No route. Compared but never added to, so it can't overflow.
+LEARN IT WELL FAR() int
+    TAKE IT BACK 1152921504606846976
+
+# TILES holds each room's template as SIZE * SIZE room numbers in row order.
+# PLANS holds each room's walls and floor.
+WHAT'S IN THIS HOUSE
+    NAMES: {string: int}
+    PLANS: [string]
+    TILES: [int]
+    SIZE: int
+
+LEARN IT WELL ROOM_ID(NAMES: {string: int}, NAME: string) int
+    STAY HERE ID = NAMES[NAME]
+    WHAT IF THIS IS A DREAM ID == NO CHANCE
+        TAKE IT BACK FAIL("unknown room")
+    TAKE IT BACK ID
+
+LEARN IT WELL PARSE(DATA: string) HOUSE
+    LIQUID METAL NAMES: {string: int} = {}
+    LIQUID METAL PLANS: [string] = []
+    LIQUID METAL TEMPLATES = ""
+    LIQUID METAL SIZE = 0
+    REPEAT ROOM in string.split(DATA, "Room \"")
+        STAY HERE SIDES = string.cut(ROOM, "\":")
+        WHAT IF THIS IS A DREAM list.length(SIDES) == 0
+            GO ON
+        STAY HERE ROWS = string.fields(SIDES[1])
+        SIZE = list.length(ROWS) / 2
+        NAMES = map.put(NAMES, SIDES[0], map.length(NAMES))
+        TEMPLATES = string.concat(TEMPLATES, string.join(ROWS[0..SIZE], ""))
+        PLANS = list.append(PLANS, string.join(ROWS[SIZE..SIZE * 2], "\n"))
+    STAY HERE IDS = NAMES
+    STAY HERE TILES = string.split(TEMPLATES, "").map((NAME: string) int => ROOM_ID(IDS, NAME))
+    TAKE IT BACK HOUSE(NAMES = NAMES, PLANS = PLANS, TILES = TILES, SIZE = SIZE)
+
+# Every block, at every scale, has a door in the middle of each side: 0 up,
+# 1 right, 2 down, 3 left. This is the tile holding one, in a grid with rows
+# STRIDE apart. SIZE must be odd to have a middle.
+LEARN IT WELL DOOR_AT(SIZE: int, STRIDE: int, DOOR: int) int
+    WHAT IF THIS IS A DREAM SIZE % 2 == 0
+        TAKE IT BACK FAIL("grid size must be odd")
+    STAY HERE MID = SIZE / 2
+    TAKE IT BACK [MID, MID * STRIDE + SIZE - 1, (SIZE - 1) * STRIDE + MID, MID * STRIDE][DOOR]
+
+LEARN IT WELL DISTANCE(DIST: {string: int}, AT: int) int
+    STAY HERE D = DIST["{AT}"]
+    WHAT IF THIS IS A DREAM D == NO CHANCE
+        TAKE IT BACK FAR()
+    TAKE IT BACK D
+
+# Steps from START to every floor tile of a mundane room, breadth first.
+LEARN IT WELL FLOOD(PLAN: bytes, STRIDE: int, START: int) {string: int}
+    LIQUID METAL DIST = {"{START}": 0}
+    LIQUID METAL FRONTIER = [START]
+    LIQUID METAL D = 0
+    REPEAT list.length(FRONTIER) > 0
+        D += 1
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            REPEAT STEP in [-STRIDE, 1, STRIDE, -1]
+                STAY HERE TO = AT + STEP
+                WHAT IF THIS IS A DREAM TO < 0 || TO >= bytes.length(PLAN)
+                    GO ON
+                WHAT IF THIS IS A DREAM bytes.at(PLAN, TO) == 46 && DIST["{TO}"] == NO CHANCE
+                    DIST = map.put(DIST, "{TO}", D)
+                    NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+    TAKE IT BACK DIST
+
+# A table of doors has the fewest steps from door A to door B of each room at
+# ROOM * 16 + A * 4 + B.
+LEARN IT WELL MUNDANE_DOORS(H: HOUSE) [int]
+    STAY HERE STRIDE = H.SIZE + 1
+    LIQUID METAL DOORS: [int] = []
+    REPEAT PLAN in H.PLANS
+        REPEAT A in [0, 1, 2, 3]
+            STAY HERE DIST = FLOOD(bytes.encode(PLAN), STRIDE, DOOR_AT(H.SIZE, STRIDE, A))
+            REPEAT B in [0, 1, 2, 3]
+                DOORS = list.append(DOORS, DISTANCE(DIST, DOOR_AT(H.SIZE, STRIDE, B)))
+    TAKE IT BACK DOORS
+
+# The tile through a door of tile AT, or -1 at the edge of the grid.
+LEARN IT WELL THROUGH(SIZE: int, AT: int, DOOR: int) int
+    WHAT IF THIS IS A DREAM DOOR == 0 && AT >= SIZE
+        TAKE IT BACK AT - SIZE
+    WHAT IF THIS IS A DREAM DOOR == 1 && AT % SIZE < SIZE - 1
+        TAKE IT BACK AT + 1
+    WHAT IF THIS IS A DREAM DOOR == 2 && AT < SIZE * (SIZE - 1)
+        TAKE IT BACK AT + SIZE
+    WHAT IF THIS IS A DREAM DOOR == 3 && AT % SIZE > 0
+        TAKE IT BACK AT - 1
+    TAKE IT BACK -1
+
+# Dijkstra from one node of a room built from its template, where CHILD is the
+# table of doors one scale down. A node is a tile * 4 + one of its doors.
+# Facing doors of neighbouring tiles are 1 step apart.
+LEARN IT WELL ROUTES(H: HOUSE, CHILD: [int], ROOM: int, START: int) {string: int}
+    LIQUID METAL DIST: {string: int} = {}
+    # The queue hands back only an ID, so each entry's node and cost live here.
+    LIQUID METAL NODES = [START]
+    LIQUID METAL COSTS = [0]
+    LIQUID METAL Q = priority.push(priority.new(65536), 0, 0)
+    REPEAT
+        STAY HERE ID = priority.peek(Q)
+        WHAT IF THIS IS A DREAM ID == NO CHANCE
+            TAKE IT BACK DIST
+        Q = priority.pop(Q)
+        STAY HERE NODE = NODES[ID]
+        STAY HERE COST = COSTS[ID]
+        WHAT IF THIS IS A DREAM DIST["{NODE}"] != NO CHANCE
+            GO ON
+        DIST = map.put(DIST, "{NODE}", COST)
+        STAY HERE TILE = NODE / 4
+        STAY HERE DOOR = NODE % 4
+        STAY HERE INSIDE = (H.TILES[ROOM * H.SIZE * H.SIZE + TILE] * 4 + DOOR) * 4
+        REPEAT TO in [0, 1, 2, 3]
+            WHAT IF THIS IS A DREAM TO != DOOR && CHILD[INSIDE + TO] < FAR()
+                Q = priority.push(Q, list.length(NODES), COST + CHILD[INSIDE + TO])
+                NODES = list.append(NODES, TILE * 4 + TO)
+                COSTS = list.append(COSTS, COST + CHILD[INSIDE + TO])
+        STAY HERE NEXT = THROUGH(H.SIZE, TILE, DOOR)
+        WHAT IF THIS IS A DREAM NEXT >= 0
+            Q = priority.push(Q, list.length(NODES), COST + 1)
+            NODES = list.append(NODES, NEXT * 4 + (DOOR + 2) % 4)
+            COSTS = list.append(COSTS, COST + 1)
+
+# The table of doors one scale up. The grid's own middle doors are middle doors
+# of its edge tiles, so the reduction applies again at every scale.
+LEARN IT WELL EXPAND(H: HOUSE, CHILD: [int]) [int]
+    LIQUID METAL DOORS: [int] = []
+    REPEAT list.length(DOORS) < list.length(H.PLANS) * 16
+        STAY HERE ROOM = list.length(DOORS) / 16
+        REPEAT A in [0, 1, 2, 3]
+            STAY HERE DIST = ROUTES(H, CHILD, ROOM, DOOR_AT(H.SIZE, H.SIZE, A) * 4 + A)
+            REPEAT B in [0, 1, 2, 3]
+                DOORS = list.append(DOORS, DISTANCE(DIST, DOOR_AT(H.SIZE, H.SIZE, B) * 4 + B))
+    TAKE IT BACK DOORS
+
+# The fewest steps from the left edge to the right edge of a recursive
+# deployment of room T, working up from the mundane rooms. This keeps only the
+# middle doors, so it assumes the shortest path crosses between blocks there.
+# The Go solution explains how that was checked.
+# space: O(types * n^2)
+# time:  O(levels * types * n^2 log n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE H = PARSE(DATA)
+    LIQUID METAL DOORS = MUNDANE_DOORS(H)
+    # The first expansion turns mundane rooms into depth 0. Then 8 more.
+    LIQUID METAL DEPTH = -1
+    REPEAT DEPTH < 8
+        DOORS = EXPAND(H, DOORS)
+        DEPTH += 1
+    TAKE IT BACK DOORS[ROOM_ID(H.NAMES, "T") * 16 + 3 * 4 + 1]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"

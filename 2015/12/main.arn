@@ -1,0 +1,97 @@
+# https://adventofcode.com/2015/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The number at AT and where it ends.
+LEARN IT WELL READ_INT(B: bytes, AT: int) (int, int)
+    LIQUID METAL I = AT
+    LIQUID METAL SIGN = 1
+    WHAT IF THIS IS A DREAM bytes.at(B, AT) == 45
+        SIGN = -1
+        I += 1
+    LIQUID METAL N = 0
+    REPEAT I < bytes.length(B) && IS_DIGIT(B, I)
+        N = N * 10 + bytes.at(B, I) - 48
+        I += 1
+    TAKE IT BACK SIGN * N, I
+
+LEARN IT WELL IS_DIGIT(B: bytes, AT: int) bool
+    TAKE IT BACK AT < bytes.length(B) && bytes.at(B, AT) >= 48 && bytes.at(B, AT) <= 57
+
+LEARN IT WELL STARTS_INT(B: bytes, AT: int) bool
+    TAKE IT BACK IS_DIGIT(B, AT) || bytes.at(B, AT) == 45 && IS_DIGIT(B, AT + 1)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE B = bytes.encode(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(B)
+        WHAT IF THIS IS A DREAM !STARTS_INT(B, I)
+            I += 1
+            GO ON
+        STAY HERE N, END = READ_INT(B, I)
+        SUM += N
+        I = END
+    TAKE IT BACK SUM
+
+# The offset just past the string whose opening quote is at AT.
+LEARN IT WELL SKIP_STRING(B: bytes, AT: int) int
+    LIQUID METAL I = AT + 1
+    REPEAT bytes.at(B, I) != 34
+        WHAT IF THIS IS A DREAM bytes.at(B, I) == 92
+            I += 1
+        I += 1
+    TAKE IT BACK I + 1
+
+# Sum the JSON value at AT, counting any object with a "red" value as 0. Also
+# returns where the value ends.
+LEARN IT WELL TOTAL(B: bytes, AT: int) (int, int)
+    STAY HERE C = bytes.at(B, AT)
+    WHAT IF THIS IS A DREAM C == 34
+        TAKE IT BACK 0, SKIP_STRING(B, AT)
+    WHAT IF THIS IS A DREAM STARTS_INT(B, AT)
+        STAY HERE N, END = READ_INT(B, AT)
+        TAKE IT BACK N, END
+    WHAT IF THIS IS A DREAM C != 91 && C != 123
+        TAKE IT BACK FAIL("unexpected JSON"), 0
+    LIQUID METAL SUM = 0
+    LIQUID METAL RED = NEGATIVE
+    LIQUID METAL I = AT + 1
+    # Step over commas, colons and spaces. A string counts as a value unless a
+    # colon follows it.
+    REPEAT bytes.at(B, I) != 93 && bytes.at(B, I) != 125
+        STAY HERE D = bytes.at(B, I)
+        WHAT IF THIS IS A DREAM D == 44 || D == 58 || D <= 32
+            I += 1
+            GO ON
+        STAY HERE V, END = TOTAL(B, I)
+        SUM += V
+        WHAT IF THIS IS A DREAM C == 123 && bytes.slice(B, I, END) == bytes.encode("\"red\"") && bytes.at(B, END) != 58
+            RED = AFFIRMATIVE
+        I = END
+    WHAT IF THIS IS A DREAM RED
+        TAKE IT BACK 0, I + 1
+    TAKE IT BACK SUM, I + 1
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE SUM, _ = TOTAL(bytes.encode(DATA), 0)
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

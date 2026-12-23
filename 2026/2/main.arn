@@ -1,0 +1,72 @@
+# https://adventofcode.com/2026/day/2
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Position on the wheel.
+LEARN IT WELL COLOUR(C: string) int
+    STAY HERE I = string.search("roygbv", C)
+    WHAT IF THIS IS A DREAM I == NO CHANCE
+        TAKE IT BACK FAIL("unknown colour")
+    TAKE IT BACK I
+
+LEARN IT WELL PARSE(DATA: string) [int]
+    TAKE IT BACK string.split(string.trim(DATA), "").map(COLOUR)
+
+# How far the robot travels between waypoint colours. It always moves forward
+# at least one step, so landing on the same colour means a full lap of 6.
+LEARN IT WELL DIST(FROM: int, TO: int) int
+    TAKE IT BACK (TO - FROM + 5) % 6 + 1
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL POS = 0
+    LIQUID METAL TOTAL = 0
+    REPEAT TARGET in PARSE(DATA)
+        TOTAL += DIST(POS, TARGET)
+        POS = TARGET
+    TAKE IT BACK TOTAL
+
+LEARN IT WELL TAKE_ONE(COUNTS: [int], COLOUR_ID: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, N in COUNTS
+        WHAT IF THIS IS A DREAM I == COLOUR_ID
+            OUT = list.append(OUT, N - 1)
+        I GUESS NOT
+            OUT = list.append(OUT, N)
+    TAKE IT BACK OUT
+
+# Greedily pick whichever remaining colour moves the robot furthest: POS itself
+# (6 steps), then POS-1 (5), POS-2 (4), ... POS+1 (1).
+LEARN IT WELL TOUR(COUNTS: [int], POS: int, TOTAL: int) int
+    LIQUID METAL BACK = 0
+    REPEAT BACK < 6
+        STAY HERE NEXT = (POS - BACK + 6) % 6
+        WHAT IF THIS IS A DREAM COUNTS[NEXT] > 0
+            TAKE IT BACK TOUR(TAKE_ONE(COUNTS, NEXT), NEXT, TOTAL + DIST(POS, NEXT))
+        BACK += 1
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE WAYPOINTS = PARSE(DATA)
+    LIQUID METAL COUNTS: [int] = []
+    REPEAT list.length(COUNTS) < 6
+        STAY HERE C = list.length(COUNTS)
+        COUNTS = list.append(COUNTS, list.length(WAYPOINTS.filter((W: int) bool => W == C)))
+    TAKE IT BACK TOUR(COUNTS, 0, 0)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

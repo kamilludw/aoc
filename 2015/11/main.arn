@@ -1,0 +1,83 @@
+# https://adventofcode.com/2015/day/11
+
+# A password is a base-26 number with SIZE digits, so the next one is N + 1.
+LEARN IT WELL ENCODE(PW: string) int
+    TAKE IT BACK string.codePoints(PW).fold(0, (N: int, C: int) int => N * 26 + C - 97)
+
+LEARN IT WELL DECODE(N: int, SIZE: int) string
+    WHAT IF THIS IS A DREAM SIZE == 0
+        TAKE IT BACK ""
+    TAKE IT BACK "{DECODE(N / 26, SIZE - 1)}{string.split("abcdefghijklmnopqrstuvwxyz", "")[N % 26]}"
+
+LEARN IT WELL POWER(E: int) int
+    WHAT IF THIS IS A DREAM E == 0
+        TAKE IT BACK 1
+    TAKE IT BACK 26 * POWER(E - 1)
+
+# The first number from N up without i, l or o. Bumping the leftmost one resets
+# everything after it to a.
+LEARN IT WELL SKIP(N: int, SIZE: int) int
+    LIQUID METAL PLACE = POWER(SIZE)
+    REPEAT PLACE > 1
+        PLACE = PLACE / 26
+        STAY HERE D = N / PLACE % 26
+        WHAT IF THIS IS A DREAM D == 8 || D == 11 || D == 14
+            TAKE IT BACK N - N % PLACE + PLACE
+    TAKE IT BACK N
+
+# Whether N has a straight such as abc and two separate pairs, reading from the
+# last letter back.
+LEARN IT WELL VALID(N: int, SIZE: int) bool
+    LIQUID METAL REST = N
+    LIQUID METAL LAST = -9
+    LIQUID METAL FALLING = 0
+    LIQUID METAL STRAIGHT = NEGATIVE
+    LIQUID METAL OPEN = NEGATIVE
+    LIQUID METAL PAIRS = 0
+    LIQUID METAL I = 0
+    REPEAT I < SIZE
+        STAY HERE D = REST % 26
+        WHAT IF THIS IS A DREAM D == LAST - 1
+            FALLING += 1
+        I GUESS NOT
+            FALLING = 0
+        STRAIGHT = STRAIGHT || FALLING >= 2
+        # OPEN means the previous letter is not already part of a pair.
+        WHAT IF THIS IS A DREAM D == LAST && OPEN
+            PAIRS += 1
+            OPEN = NEGATIVE
+        I GUESS NOT
+            OPEN = AFFIRMATIVE
+        LAST = D
+        REST = REST / 26
+        I += 1
+    TAKE IT BACK STRAIGHT && PAIRS >= 2
+
+LEARN IT WELL NEXT(N: int, SIZE: int) int
+    STAY HERE M = SKIP((N + 1) % POWER(SIZE), SIZE)
+    WHAT IF THIS IS A DREAM VALID(M, SIZE)
+        TAKE IT BACK M
+    TAKE IT BACK NEXT(M, SIZE)
+
+# space: O(1)
+# time:  O(k) k = increments needed
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE SIZE = string.length(DATA)
+    TAKE IT BACK DECODE(NEXT(ENCODE(DATA), SIZE), SIZE)
+
+# space: O(1)
+# time:  O(k)
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK P1(P1(DATA))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,80 @@
+# https://adventofcode.com/2015/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS ITEM
+    COST: int
+    DAMAGE: int
+    ARMOUR: int
+
+LEARN IT WELL GEAR(COST: int, DAMAGE: int, ARMOUR: int) ITEM
+    TAKE IT BACK ITEM(COST = COST, DAMAGE = DAMAGE, ARMOUR = ARMOUR)
+
+LEARN IT WELL ADD(A: ITEM, B: ITEM) ITEM
+    TAKE IT BACK GEAR(A.COST + B.COST, A.DAMAGE + B.DAMAGE, A.ARMOUR + B.ARMOUR)
+
+# Every purchase allowed: one weapon, armour or none, and two of the rings,
+# where two blank ones stand for an empty hand.
+LEARN IT WELL LOADOUTS() [ITEM]
+    STAY HERE WEAPONS = [GEAR(8, 4, 0), GEAR(10, 5, 0), GEAR(25, 6, 0), GEAR(40, 7, 0), GEAR(74, 8, 0)]
+    STAY HERE ARMOURS = [GEAR(0, 0, 0), GEAR(13, 0, 1), GEAR(31, 0, 2), GEAR(53, 0, 3), GEAR(75, 0, 4), GEAR(102, 0, 5)]
+    STAY HERE RINGS = [GEAR(0, 0, 0), GEAR(0, 0, 0), GEAR(25, 1, 0), GEAR(50, 2, 0), GEAR(100, 3, 0), GEAR(20, 0, 1), GEAR(40, 0, 2), GEAR(80, 0, 3)]
+    LIQUID METAL OUT: [ITEM] = []
+    REPEAT WEAPON in WEAPONS
+        REPEAT ARMOUR in ARMOURS
+            REPEAT I, LEFT in RINGS
+                REPEAT RIGHT in RINGS[I + 1..list.length(RINGS)]
+                    OUT = list.append(OUT, ADD(ADD(WEAPON, ARMOUR), ADD(LEFT, RIGHT)))
+    TAKE IT BACK OUT
+
+# Turns to wear down HP. Every hit does at least 1.
+LEARN IT WELL TURNS(HP: int, DAMAGE: int, ARMOUR: int) int
+    WHAT IF THIS IS A DREAM DAMAGE <= ARMOUR
+        TAKE IT BACK HP
+    STAY HERE HIT = DAMAGE - ARMOUR
+    TAKE IT BACK (HP + HIT - 1) / HIT
+
+# Costs of the loadouts that beat the boss, or of those that lose to it. The
+# player has 100 hit points and strikes first.
+LEARN IT WELL COSTS(DATA: string, WINNING: bool) [int]
+    LIQUID METAL BOSS: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        BOSS = list.append(BOSS, NUMBER(string.cut(LINE, ": ")[1]))
+    LIQUID METAL OUT: [int] = []
+    REPEAT L in LOADOUTS()
+        STAY HERE WINS = TURNS(BOSS[0], L.DAMAGE, BOSS[2]) <= TURNS(100, BOSS[1], L.ARMOUR)
+        WHAT IF THIS IS A DREAM WINS == WINNING
+            OUT = list.append(OUT, L.COST)
+    TAKE IT BACK OUT.sortby((COST: int) int => COST)
+
+# space: O(loadouts) = 5*6*28 = 840
+# time:  O(loadouts)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK COSTS(DATA, AFFIRMATIVE)[0]
+
+# space: O(loadouts)
+# time:  O(loadouts)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE LOSING = COSTS(DATA, NEGATIVE)
+    TAKE IT BACK LOSING[list.length(LOSING) - 1]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,80 @@
+# https://adventofcode.com/2026/day/8
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The value after "KEY: ".
+LEARN IT WELL VALUE(DATA: string, KEY: string) string
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE SIDES = string.cut(LINE, ":")
+        WHAT IF THIS IS A DREAM list.length(SIDES) == 2 && string.trim(SIDES[0]) == KEY
+            TAKE IT BACK string.trim(SIDES[1])
+    TAKE IT BACK "{FAIL("missing key")}"
+
+# Letters added by the first N steps: step K appends K letters.
+LEARN IT WELL ADDED(N: int) int
+    TAKE IT BACK N * (N + 1) / 2
+
+# Smallest step in LO..HI whose output reaches COUNT added letters.
+LEARN IT WELL STEP_FOR(COUNT: int, LO: int, HI: int) int
+    WHAT IF THIS IS A DREAM LO == HI
+        TAKE IT BACK LO
+    STAY HERE MID = (LO + HI) / 2
+    WHAT IF THIS IS A DREAM ADDED(MID) >= COUNT
+        TAKE IT BACK STEP_FOR(COUNT, LO, MID)
+    TAKE IT BACK STEP_FOR(COUNT, MID + 1, HI)
+
+# The letter at 1-based position POS, without building the string. Step N
+# appends positions N..2N-1 in reverse, so the I-th letter it adds (I from 0)
+# is a copy of position 2N-1-I. Follow copies back to the seed.
+LEARN IT WELL LETTER_AT(SEED: bytes, POS: int) bytes
+    STAY HERE SIZE = bytes.length(SEED)
+    WHAT IF THIS IS A DREAM POS <= SIZE
+        TAKE IT BACK bytes.slice(SEED, POS - 1, POS)
+    # 2^31 steps add about 2^61 letters, far past any position asked for.
+    STAY HERE N = STEP_FOR(POS - SIZE, 1, 2147483648)
+    STAY HERE I = POS - SIZE - ADDED(N - 1) - 1
+    TAKE IT BACK LETTER_AT(SEED, 2 * N - 1 - I)
+
+LEARN IT WELL PASSWORD(DATA: string, SHIFT: int) string
+    STAY HERE SEED = bytes.encode(VALUE(DATA, "Seed"))
+    STAY HERE START = NUMBER(VALUE(DATA, "Password start")) + SHIFT
+    STAY HERE SIZE = NUMBER(VALUE(DATA, "Password length"))
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT bytes.length(OUT) < SIZE
+        OUT = bytes.concat(OUT, LETTER_AT(SEED, START + bytes.length(OUT)))
+    STAY HERE TEXT = string.decode(OUT)
+    WHAT IF THIS IS A DREAM TEXT == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK TEXT
+
+# space: O(k) for a k-letter password
+# time:  O(k * log(start)), as each trace-back shrinks POS to about its square root
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK PASSWORD(DATA, 0)
+
+# Same password with the start shifted by 10^14. The trace-back never builds
+# the string, so this is no harder.
+# space: O(k)
+# time:  O(k * log(start))
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK PASSWORD(DATA, 100000000000000)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,59 @@
+# https://adventofcode.com/2015/day/5
+
+LEARN IT WELL HAS_ANY(S: string, PARTS: [string]) bool
+    REPEAT PART in PARTS
+        WHAT IF THIS IS A DREAM string.search(S, PART) != NO CHANCE
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# Whether some letter appears again GAP places later.
+LEARN IT WELL REPEATS(S: string, GAP: int) bool
+    STAY HERE B = bytes.encode(S)
+    LIQUID METAL I = GAP
+    REPEAT I < bytes.length(B)
+        WHAT IF THIS IS A DREAM bytes.at(B, I) == bytes.at(B, I - GAP)
+            TAKE IT BACK AFFIRMATIVE
+        I += 1
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL VOWELS(S: string) int
+    TAKE IT BACK list.length(string.split(S, "").filter((C: string) bool => string.search("aeiou", C) != NO CHANCE))
+
+LEARN IT WELL NICE1(S: string) bool
+    TAKE IT BACK !HAS_ANY(S, ["ab", "cd", "pq", "xy"]) && VOWELS(S) >= 3 && REPEATS(S, 1)
+
+# Whether some pair of letters appears twice without overlapping.
+LEARN IT WELL PAIR_TWICE(S: string) bool
+    STAY HERE B = bytes.encode(S)
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(B) - 1
+        STAY HERE PAIR = bytes.slice(B, I, I + 2)
+        WHAT IF THIS IS A DREAM bytes.search(bytes.slice(B, I + 2, bytes.length(B)), PAIR) != NO CHANCE
+            TAKE IT BACK AFFIRMATIVE
+        I += 1
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL NICE2(S: string) bool
+    TAKE IT BACK PAIR_TWICE(S) && REPEATS(S, 2)
+
+# space: O(n*m)
+# time:  O(n*m) n=lines, m=line length
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK list.length(string.split(DATA, "\n").filter(NICE1))
+
+# space: O(n*m)
+# time:  O(n*m^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK list.length(string.split(DATA, "\n").filter(NICE2))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

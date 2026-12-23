@@ -1,0 +1,85 @@
+# https://adventofcode.com/2015/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The expression driving each wire.
+LEARN IT WELL PARSE(DATA: string) {string: string}
+    LIQUID METAL RULES: {string: string} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE SIDES = string.cut(LINE, " -> ")
+        RULES = map.put(RULES, SIDES[1], SIDES[0])
+    TAKE IT BACK RULES
+
+# Arnie has no bitwise AND, so go bit by bit.
+LEARN IT WELL AND(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A == 0 || B == 0
+        TAKE IT BACK 0
+    TAKE IT BACK AND(A / 2, B / 2) * 2 + A % 2 * (B % 2)
+
+LEARN IT WELL GATE(OP: string, A: int, B: int) int
+    WHAT IF THIS IS A DREAM OP == "AND"
+        TAKE IT BACK AND(A, B)
+    WHAT IF THIS IS A DREAM OP == "OR"
+        TAKE IT BACK A + B - AND(A, B)
+    WHAT IF THIS IS A DREAM OP == "LSHIFT"
+        TAKE IT BACK A * int.rotateLeft(1, B) % 65536
+    WHAT IF THIS IS A DREAM OP == "RSHIFT"
+        TAKE IT BACK A / int.rotateLeft(1, B)
+    TAKE IT BACK FAIL("unknown gate")
+
+# A number stands for itself. A wire must already be in KNOWN.
+LEARN IT WELL SIGNAL(KNOWN: {string: int}, NAME: string) int
+    STAY HERE N = int.parse(NAME)
+    WHAT IF THIS IS A DREAM N != NO CHANCE
+        TAKE IT BACK N
+    STAY HERE V = KNOWN[NAME]
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK FAIL("unknown wire")
+    TAKE IT BACK V
+
+# KNOWN plus the signal on WIRE and every wire it depends on.
+LEARN IT WELL EVALUATE(RULES: {string: string}, KNOWN: {string: int}, WIRE: string) {string: int}
+    STAY HERE RULE = RULES[WIRE]
+    WHAT IF THIS IS A DREAM RULE == NO CHANCE
+        TAKE IT BACK KNOWN
+    WHAT IF THIS IS A DREAM KNOWN[WIRE] != NO CHANCE
+        TAKE IT BACK KNOWN
+    STAY HERE WORDS = string.fields(RULE)
+    LIQUID METAL CACHE = KNOWN
+    REPEAT WORD in WORDS
+        CACHE = EVALUATE(RULES, CACHE, WORD)
+    STAY HERE LAST = SIGNAL(CACHE, WORDS[list.length(WORDS) - 1])
+    WHAT IF THIS IS A DREAM list.length(WORDS) == 1
+        TAKE IT BACK map.put(CACHE, WIRE, LAST)
+    WHAT IF THIS IS A DREAM list.length(WORDS) == 2
+        TAKE IT BACK map.put(CACHE, WIRE, 65535 - LAST)
+    TAKE IT BACK map.put(CACHE, WIRE, GATE(WORDS[1], SIGNAL(CACHE, WORDS[0]), LAST))
+
+LEARN IT WELL WIRE_A(RULES: {string: string}) int
+    TAKE IT BACK SIGNAL(EVALUATE(RULES, {}, "a"), "a")
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK WIRE_A(PARSE(DATA))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE RULES = PARSE(DATA)
+    TAKE IT BACK WIRE_A(map.put(RULES, "b", "{WIRE_A(RULES)}"))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

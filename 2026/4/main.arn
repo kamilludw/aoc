@@ -1,0 +1,54 @@
+# https://adventofcode.com/2026/day/4
+
+# Whether every known colour at START, START+P, START+2P... agrees.
+# The unknown colour '?' (63) matches anything.
+LEARN IT WELL SLOT_FITS(CODE: bytes, P: int, START: int) bool
+    LIQUID METAL FORCED = 63
+    LIQUID METAL I = START
+    REPEAT I < bytes.length(CODE)
+        STAY HERE C = bytes.at(CODE, I)
+        WHAT IF THIS IS A DREAM C != 63
+            WHAT IF THIS IS A DREAM FORCED != 63 && FORCED != C
+                TAKE IT BACK NEGATIVE
+            FORCED = C
+        I += P
+    TAKE IT BACK AFFIRMATIVE
+
+# Whether instructions of length P can produce CODE.
+LEARN IT WELL FITS(CODE: bytes, P: int) bool
+    LIQUID METAL START = 0
+    REPEAT START < P
+        WHAT IF THIS IS A DREAM !SLOT_FITS(CODE, P, START)
+            TAKE IT BACK NEGATIVE
+        START += 1
+    TAKE IT BACK AFFIRMATIVE
+
+# The shortest instruction list that reproduces the barcode.
+LEARN IT WELL MIN_PERIOD(CODE: string) int
+    STAY HERE RAW = bytes.encode(CODE)
+    LIQUID METAL P = 1
+    REPEAT P < bytes.length(RAW) && !FITS(RAW, P)
+        P += 1
+    TAKE IT BACK P
+
+# space: O(L)
+# time:  O(n * L^2) for n barcodes of length L
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK string.fields(DATA).fold(0, (SUM: int, CODE: string) int => SUM + MIN_PERIOD(CODE))
+
+# The whole document is one barcode with stray newlines.
+# space: O(n)
+# time:  O(n^2) worst case
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK MIN_PERIOD(string.join(string.fields(DATA), ""))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,40 @@
+# https://adventofcode.com/2015/day/25
+
+LEARN IT WELL POWER(N: int, E: int, M: int) int
+    WHAT IF THIS IS A DREAM E == 0
+        TAKE IT BACK 1
+    STAY HERE HALF = POWER(N * N % M, E / 2, M)
+    WHAT IF THIS IS A DREAM E % 2 == 0
+        TAKE IT BACK HALF
+    TAKE IT BACK HALF * N % M
+
+LEARN IT WELL NUMBERS(DATA: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT WORD in string.fields(string.replace(string.replace(DATA, ",", " "), ".", " "))
+        STAY HERE N = int.parse(WORD)
+        WHAT IF THIS IS A DREAM N != NO CHANCE
+            OUT = list.append(OUT, N)
+    TAKE IT BACK OUT
+
+# Codes fill diagonals, so the one at ROW, COL is number
+# (ROW+COL-1) * (ROW+COL-2) / 2 + COL, and code K is
+# 20151125 * 252533^(K-1) mod 33554393.
+# space: O(1)
+# time:  O(log k)
+# Day 25 has no part 2.
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE N = NUMBERS(DATA)
+    STAY HERE DIAG = N[0] + N[1] - 1
+    STAY HERE K = DIAG * (DIAG - 1) / 2 + N[1]
+    TAKE IT BACK 20151125 * POWER(252533, K - 1, 33554393) % 33554393
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

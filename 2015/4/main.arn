@@ -1,0 +1,166 @@
+# https://adventofcode.com/2015/day/4
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# MD5 needs bitwise operations and Arnie has none, so each mixing function is
+# a table over three 6-bit digits: B * 4096 + C * 64 + D. BITS holds the tables
+# for rounds 1 (round 2 reorders it), 3 and 4, one after another.
+WHAT'S IN THIS TABLES
+    BITS: [int]
+    SINES: [int]
+    SPINS: [int]
+    ZEROS: bytes
+
+# One bit of each mixing function, for bits B, C and D.
+LEARN IT WELL MIX_BIT(TABLE: int, B: int, C: int, D: int) int
+    WHAT IF THIS IS A DREAM TABLE == 0
+        TAKE IT BACK B * C + (1 - B) * D
+    WHAT IF THIS IS A DREAM TABLE == 1
+        TAKE IT BACK (B + C + D) % 2
+    # C xor (B or not D)
+    TAKE IT BACK (C + 1 - (1 - B) * D) % 2
+
+LEARN IT WELL MIX_DIGIT(TABLE: int, DIGITS: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT < 64
+        OUT += BIT * MIX_BIT(TABLE, DIGITS / 4096 / BIT % 2, DIGITS / 64 / BIT % 2, DIGITS / BIT % 2)
+        BIT *= 2
+    TAKE IT BACK OUT
+
+# The Ith constant is the integer part of 2^32 * |sin(I + 1)|.
+LEARN IT WELL SINE(I: int) int
+    STAY HERE S = float.sin(float.fromInt(I + 1))
+    WHAT IF THIS IS A DREAM S == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    STAY HERE N = int.fromFloat(float.abs(S) * 4294967296.0)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad sine")
+    TAKE IT BACK N
+
+LEARN IT WELL TABULATE() TABLES
+    LIQUID METAL BITS: [int] = []
+    REPEAT list.length(BITS) < 3 * 262144
+        STAY HERE I = list.length(BITS)
+        BITS = list.append(BITS, MIX_DIGIT(I / 262144, I % 262144))
+    LIQUID METAL SINES: [int] = []
+    REPEAT list.length(SINES) < 64
+        SINES = list.append(SINES, SINE(list.length(SINES)))
+    # Rotating left by N is multiplying by 2^N and carrying the top back round.
+    STAY HERE SPINS = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21].map((N: int) int => int.rotateLeft(1, N))
+    LIQUID METAL ZEROS = bytes.fromInt(0)
+    REPEAT bytes.length(ZEROS) < 64
+        ZEROS = bytes.concat(ZEROS, ZEROS)
+    TAKE IT BACK TABLES(BITS = BITS, SINES = SINES, SPINS = SPINS, ZEROS = ZEROS)
+
+# Look up six bits of each word at a time and put the result back in place. One
+# call per digit would read better, but passing the table on takes longer than
+# using it.
+LEARN IT WELL MIX(BITS: [int], BASE: int, B: int, C: int, D: int) int
+    STAY HERE LOW = BITS[BASE + B % 64 * 4096 + C % 64 * 64 + D % 64] + BITS[BASE + B / 64 % 64 * 4096 + C / 64 % 64 * 64 + D / 64 % 64] * 64
+    STAY HERE MIDDLE = BITS[BASE + B / 4096 % 64 * 4096 + C / 4096 % 64 * 64 + D / 4096 % 64] * 4096 + BITS[BASE + B / 262144 % 64 * 4096 + C / 262144 % 64 * 64 + D / 262144 % 64] * 262144
+    STAY HERE HIGH = BITS[BASE + B / 16777216 % 64 * 4096 + C / 16777216 % 64 * 64 + D / 16777216 % 64] * 16777216 + BITS[BASE + B / 1073741824 % 64 * 4096 + C / 1073741824 % 64 * 64 + D / 1073741824 % 64] * 1073741824
+    TAKE IT BACK LOW + MIDDLE + HIGH
+
+# The first word of the MD5 of one padded 64-byte block.
+LEARN IT WELL FIRST_WORD(T: TABLES, BLOCK: bytes) int
+    LIQUID METAL A = 1732584193
+    LIQUID METAL B = 4023233417
+    LIQUID METAL C = 2562383102
+    LIQUID METAL D = 271733878
+    LIQUID METAL I = 0
+    REPEAT I < 64
+        LIQUID METAL MIXED = 0
+        LIQUID METAL WORD = I
+        STAY HERE ROUND = I / 16
+        WHAT IF THIS IS A DREAM ROUND == 0
+            MIXED = MIX(T.BITS, 0, B, C, D)
+        WHAT IF THIS IS A DREAM ROUND == 1
+            MIXED = MIX(T.BITS, 0, D, B, C)
+            WORD = (5 * I + 1) % 16
+        WHAT IF THIS IS A DREAM ROUND == 2
+            MIXED = MIX(T.BITS, 262144, B, C, D)
+            WORD = (3 * I + 5) % 16
+        WHAT IF THIS IS A DREAM ROUND == 3
+            MIXED = MIX(T.BITS, 524288, B, C, D)
+            WORD = 7 * I % 16
+        STAY HERE INPUT = bytes.readLE(BLOCK, WORD * 4, 4)
+        WHAT IF THIS IS A DREAM INPUT == NO CHANCE
+            TAKE IT BACK FAIL("block too short")
+        STAY HERE SUM = (A + MIXED + T.SINES[I] + INPUT) % 4294967296
+        STAY HERE SPUN = SUM * T.SPINS[ROUND * 4 + I % 4]
+        A = D
+        D = C
+        C = B
+        B = (B + SPUN % 4294967296 + SPUN / 4294967296) % 4294967296
+        I += 1
+    TAKE IT BACK (A + 1732584193) % 4294967296
+
+# TEXT followed by a 1 bit, zeros and its length in bits. TEXT must fit in one
+# block.
+LEARN IT WELL PAD(TEXT: string, ZEROS: bytes) bytes
+    STAY HERE B = bytes.encode(TEXT)
+    STAY HERE N = bytes.length(B)
+    STAY HERE BODY = bytes.concat(bytes.concat(B, bytes.fromInt(128)), bytes.slice(ZEROS, 0, 55 - N))
+    STAY HERE SIZE = bytes.concat(bytes.fromInt(N * 8 % 256), bytes.fromInt(N / 32))
+    TAKE IT BACK bytes.concat(BODY, bytes.concat(SIZE, bytes.slice(ZEROS, 0, 6)))
+
+# Whether the hex digest starts with NIBBLES zeros, 5 or 6. Its first digit is
+# the high half of the lowest byte.
+LEARN IT WELL MINED(WORD: int, NIBBLES: int) bool
+    WHAT IF THIS IS A DREAM NIBBLES == 6
+        TAKE IT BACK WORD % 16777216 == 0
+    TAKE IT BACK WORD % 65536 == 0 && WORD / 65536 % 256 < 16
+
+# The first answer in FROM..FROM+COUNT-1, or 0. Each call builds its own tables:
+# tasks sharing one spend their time contending for its reference count.
+LEARN IT WELL MINE(KEY: string, NIBBLES: int, FROM: int, COUNT: int) int
+    STAY HERE T = TABULATE()
+    LIQUID METAL N = FROM
+    REPEAT N < FROM + COUNT
+        WHAT IF THIS IS A DREAM MINED(FIRST_WORD(T, PAD("{KEY}{N}", T.ZEROS)), NIBBLES)
+            TAKE IT BACK N
+        N += 1
+    TAKE IT BACK 0
+
+# Search eight stretches at a time and take the earliest answer.
+LEARN IT WELL SEARCH(KEY: string, NIBBLES: int, FROM: int) int
+    STAY HERE SIZE = 100000
+    HE HAD TO SPLIT
+        STAY HERE N0 = MINE(KEY, NIBBLES, FROM + 0 * SIZE, SIZE)
+        STAY HERE N1 = MINE(KEY, NIBBLES, FROM + 1 * SIZE, SIZE)
+        STAY HERE N2 = MINE(KEY, NIBBLES, FROM + 2 * SIZE, SIZE)
+        STAY HERE N3 = MINE(KEY, NIBBLES, FROM + 3 * SIZE, SIZE)
+        STAY HERE N4 = MINE(KEY, NIBBLES, FROM + 4 * SIZE, SIZE)
+        STAY HERE N5 = MINE(KEY, NIBBLES, FROM + 5 * SIZE, SIZE)
+        STAY HERE N6 = MINE(KEY, NIBBLES, FROM + 6 * SIZE, SIZE)
+        STAY HERE N7 = MINE(KEY, NIBBLES, FROM + 7 * SIZE, SIZE)
+    REPEAT N in [N0, N1, N2, N3, N4, N5, N6, N7]
+        WHAT IF THIS IS A DREAM N > 0
+            TAKE IT BACK N
+    TAKE IT BACK SEARCH(KEY, NIBBLES, FROM + 8 * SIZE)
+
+# space: O(1), though each task's tables take 6 MB
+# time:  O(k) where k is the answer
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SEARCH(DATA, 5, 1)
+
+# space: O(1)
+# time:  O(k) where k is the answer
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SEARCH(DATA, 6, 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

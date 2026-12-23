@@ -1,0 +1,74 @@
+# https://adventofcode.com/2015/day/18
+
+# LIGHTS holds 1 for on, with a border of 0 around the square grid. WIDTH
+# includes the border.
+WHAT'S IN THIS GRID
+    LIGHTS: [int]
+    WIDTH: int
+    STUCK: bool
+
+LEARN IT WELL IS_CORNER(AT: int, WIDTH: int) bool
+    STAY HERE LAST = WIDTH - 2
+    STAY HERE ROW = AT / WIDTH
+    STAY HERE COL = AT % WIDTH
+    TAKE IT BACK (ROW == 1 || ROW == LAST) && (COL == 1 || COL == LAST)
+
+LEARN IT WELL PARSE(DATA: string, STUCK: bool) GRID
+    STAY HERE ROWS = string.fields(DATA)
+    STAY HERE WIDTH = list.length(ROWS) + 2
+    STAY HERE CELLS = bytes.encode(string.join(ROWS, ""))
+    LIQUID METAL LIGHTS: [int] = []
+    REPEAT list.length(LIGHTS) < WIDTH * WIDTH
+        STAY HERE AT = list.length(LIGHTS)
+        STAY HERE ROW = AT / WIDTH - 1
+        STAY HERE COL = AT % WIDTH - 1
+        STAY HERE INSIDE = ROW >= 0 && ROW < WIDTH - 2 && COL >= 0 && COL < WIDTH - 2
+        WHAT IF THIS IS A DREAM INSIDE && (bytes.at(CELLS, ROW * (WIDTH - 2) + COL) == 35 || STUCK && IS_CORNER(AT, WIDTH))
+            LIGHTS = list.append(LIGHTS, 1)
+        I GUESS NOT
+            LIGHTS = list.append(LIGHTS, 0)
+    TAKE IT BACK GRID(LIGHTS = LIGHTS, WIDTH = WIDTH, STUCK = STUCK)
+
+# The light at AT and the ones directly left and right of it.
+LEARN IT WELL TRIO(G: GRID, AT: int) int
+    TAKE IT BACK G.LIGHTS[AT - 1] + G.LIGHTS[AT] + G.LIGHTS[AT + 1]
+
+LEARN IT WELL NEXT_LIGHT(G: GRID, AT: int, LIGHT: int) int
+    STAY HERE COL = AT % G.WIDTH
+    WHAT IF THIS IS A DREAM AT < G.WIDTH || AT >= G.WIDTH * (G.WIDTH - 1) || COL == 0 || COL == G.WIDTH - 1
+        TAKE IT BACK 0
+    # ON counts the light itself, so 3 is alive either way and 4 needs it on.
+    STAY HERE ON = TRIO(G, AT - G.WIDTH) + TRIO(G, AT) + TRIO(G, AT + G.WIDTH)
+    WHAT IF THIS IS A DREAM ON == 3 || ON == 4 && LIGHT == 1 || G.STUCK && IS_CORNER(AT, G.WIDTH)
+        TAKE IT BACK 1
+    TAKE IT BACK 0
+
+LEARN IT WELL RUN(G: GRID, STEPS: int) int
+    WHAT IF THIS IS A DREAM STEPS == 0
+        TAKE IT BACK G.LIGHTS.fold(0, (SUM: int, LIGHT: int) int => SUM + LIGHT)
+    LIQUID METAL LIGHTS: [int] = []
+    REPEAT AT, LIGHT in G.LIGHTS
+        LIGHTS = list.append(LIGHTS, NEXT_LIGHT(G, AT, LIGHT))
+    TAKE IT BACK RUN(GRID(LIGHTS = LIGHTS, WIDTH = G.WIDTH, STUCK = G.STUCK), STEPS - 1)
+
+# space: O(n^2)
+# time:  O(steps * n^2)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(PARSE(DATA, NEGATIVE), 100)
+
+# space: O(n^2)
+# time:  O(steps * n^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(PARSE(DATA, AFFIRMATIVE), 100)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

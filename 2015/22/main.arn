@@ -1,0 +1,149 @@
+# https://adventofcode.com/2015/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The fight as the player's turn starts. SHIELD, POISON and RECHARGE count the
+# turns each effect has left. DRAG is what hard mode takes off HP every turn.
+WHAT'S IN THIS FIGHT
+    HP: int
+    MANA: int
+    BOSS: int
+    SHIELD: int
+    POISON: int
+    RECHARGE: int
+    SPENT: int
+    HIT: int
+    DRAG: int
+
+WHAT THE HELL ARE YOU SPELL
+    MISSILE
+    DRAIN
+    SHIELD
+    POISON
+    RECHARGE
+
+LEARN IT WELL TICK(TIMER: int) int
+    WHAT IF THIS IS A DREAM TIMER > 0
+        TAKE IT BACK TIMER - 1
+    TAKE IT BACK 0
+
+# AMOUNT while an effect lasts.
+LEARN IT WELL ACTIVE(TIMER: int, AMOUNT: int) int
+    WHAT IF THIS IS A DREAM TIMER > 0
+        TAKE IT BACK AMOUNT
+    TAKE IT BACK 0
+
+# One turn's effects on mana, the boss and the timers.
+LEARN IT WELL EFFECTS(F: FIGHT) FIGHT
+    STAY HERE MANA = F.MANA + ACTIVE(F.RECHARGE, 101)
+    STAY HERE BOSS = F.BOSS - ACTIVE(F.POISON, 3)
+    TAKE IT BACK FIGHT(HP = F.HP, MANA = MANA, BOSS = BOSS, SHIELD = TICK(F.SHIELD), POISON = TICK(F.POISON), RECHARGE = TICK(F.RECHARGE), SPENT = F.SPENT, HIT = F.HIT, DRAG = F.DRAG)
+
+LEARN IT WELL HURT(F: FIGHT, DAMAGE: int) FIGHT
+    TAKE IT BACK FIGHT(HP = F.HP - DAMAGE, MANA = F.MANA, BOSS = F.BOSS, SHIELD = F.SHIELD, POISON = F.POISON, RECHARGE = F.RECHARGE, SPENT = F.SPENT, HIT = F.HIT, DRAG = F.DRAG)
+
+LEARN IT WELL SPELL_COST(S: SPELL) int
+    HOW DO I LOOK S
+        MISSILE
+            TAKE IT BACK 53
+        DRAIN
+            TAKE IT BACK 73
+        SHIELD
+            TAKE IT BACK 113
+        POISON
+            TAKE IT BACK 173
+        RECHARGE
+            TAKE IT BACK 229
+
+# The fight after casting S, or NO CHANCE if its effect is still running.
+LEARN IT WELL CAST(F: FIGHT, S: SPELL) FIGHT?
+    STAY HERE MANA = F.MANA - SPELL_COST(S)
+    STAY HERE SPENT = F.SPENT + SPELL_COST(S)
+    HOW DO I LOOK S
+        MISSILE
+            TAKE IT BACK FIGHT(HP = F.HP, MANA = MANA, BOSS = F.BOSS - 4, SHIELD = F.SHIELD, POISON = F.POISON, RECHARGE = F.RECHARGE, SPENT = SPENT, HIT = F.HIT, DRAG = F.DRAG)
+        DRAIN
+            TAKE IT BACK FIGHT(HP = F.HP + 2, MANA = MANA, BOSS = F.BOSS - 2, SHIELD = F.SHIELD, POISON = F.POISON, RECHARGE = F.RECHARGE, SPENT = SPENT, HIT = F.HIT, DRAG = F.DRAG)
+        SHIELD
+            WHAT IF THIS IS A DREAM F.SHIELD > 0
+                TAKE IT BACK NO CHANCE
+            TAKE IT BACK FIGHT(HP = F.HP, MANA = MANA, BOSS = F.BOSS, SHIELD = 6, POISON = F.POISON, RECHARGE = F.RECHARGE, SPENT = SPENT, HIT = F.HIT, DRAG = F.DRAG)
+        POISON
+            WHAT IF THIS IS A DREAM F.POISON > 0
+                TAKE IT BACK NO CHANCE
+            TAKE IT BACK FIGHT(HP = F.HP, MANA = MANA, BOSS = F.BOSS, SHIELD = F.SHIELD, POISON = 6, RECHARGE = F.RECHARGE, SPENT = SPENT, HIT = F.HIT, DRAG = F.DRAG)
+        RECHARGE
+            WHAT IF THIS IS A DREAM F.RECHARGE > 0
+                TAKE IT BACK NO CHANCE
+            TAKE IT BACK FIGHT(HP = F.HP, MANA = MANA, BOSS = F.BOSS, SHIELD = F.SHIELD, POISON = F.POISON, RECHARGE = 5, SPENT = SPENT, HIT = F.HIT, DRAG = F.DRAG)
+
+LEARN IT WELL BOSS_HIT(F: FIGHT) int
+    STAY HERE DAMAGE = F.HIT - ACTIVE(F.SHIELD, 7)
+    WHAT IF THIS IS A DREAM DAMAGE < 1
+        TAKE IT BACK 1
+    TAKE IT BACK DAMAGE
+
+# The least mana that wins from here, or LIMIT if nothing beats it.
+LEARN IT WELL CHEAPEST(START: FIGHT, LIMIT: int) int
+    WHAT IF THIS IS A DREAM START.SPENT >= LIMIT || START.HP <= START.DRAG
+        TAKE IT BACK LIMIT
+    STAY HERE F = EFFECTS(HURT(START, START.DRAG))
+    WHAT IF THIS IS A DREAM F.BOSS <= 0
+        TAKE IT BACK F.SPENT
+    LIQUID METAL TOP = LIMIT
+    REPEAT S in [SPELL.MISSILE, SPELL.DRAIN, SPELL.SHIELD, SPELL.POISON, SPELL.RECHARGE]
+        STAY HERE NEXT = CAST(F, S)
+        WHAT IF THIS IS A DREAM NEXT == NO CHANCE
+            GO ON
+        WHAT IF THIS IS A DREAM NEXT.MANA < 0 || NEXT.SPENT >= TOP
+            GO ON
+        STAY HERE REPLY = EFFECTS(NEXT)
+        WHAT IF THIS IS A DREAM NEXT.BOSS <= 0 || REPLY.BOSS <= 0
+            TOP = NEXT.SPENT
+            GO ON
+        # The shield still counts on the turn its timer runs out.
+        STAY HERE HIT = BOSS_HIT(NEXT)
+        WHAT IF THIS IS A DREAM REPLY.HP > HIT
+            TOP = CHEAPEST(HURT(REPLY, HIT), TOP)
+    TAKE IT BACK TOP
+
+LEARN IT WELL WIN(DATA: string, DRAG: int) int
+    LIQUID METAL BOSS: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        BOSS = list.append(BOSS, NUMBER(string.cut(LINE, ": ")[1]))
+    STAY HERE LIMIT = 1000000000
+    STAY HERE LEAST = CHEAPEST(FIGHT(HP = 50, MANA = 500, BOSS = BOSS[0], SHIELD = 0, POISON = 0, RECHARGE = 0, SPENT = 0, HIT = BOSS[1], DRAG = DRAG), LIMIT)
+    WHAT IF THIS IS A DREAM LEAST == LIMIT
+        TAKE IT BACK FAIL("the boss always wins")
+    TAKE IT BACK LEAST
+
+# space: O(d) d = recursion depth
+# time:  O(5^d) pruned by best-so-far
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK WIN(DATA, 0)
+
+# space: O(d)
+# time:  O(5^d)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK WIN(DATA, 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

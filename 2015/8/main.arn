@@ -1,0 +1,43 @@
+# https://adventofcode.com/2015/day/8
+
+# Characters lost by decoding one literal: its two quotes, then 1 for \\ and
+# \" or 3 for \x and two hex digits.
+LEARN IT WELL DECODED_LOSS(LINE: string) int
+    STAY HERE B = bytes.encode(LINE)
+    LIQUID METAL LOSS = 2
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(B)
+        WHAT IF THIS IS A DREAM bytes.at(B, I) != 92
+            I += 1
+            GO ON
+        WHAT IF THIS IS A DREAM bytes.at(B, I + 1) == 120
+            LOSS += 2
+        LOSS += 1
+        I += 2
+    TAKE IT BACK LOSS
+
+LEARN IT WELL COUNT(S: string, PART: string) int
+    TAKE IT BACK list.length(string.split(S, PART)) - 1
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK string.split(DATA, "\n").fold(0, (SUM: int, LINE: string) int => SUM + DECODED_LOSS(LINE))
+
+# Encoding adds two quotes per line and a backslash before each special.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK 2 * (COUNT(DATA, "\n") + 1) + COUNT(DATA, "\\") + COUNT(DATA, "\"")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

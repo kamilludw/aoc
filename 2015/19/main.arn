@@ -1,0 +1,42 @@
+# https://adventofcode.com/2015/day/19
+
+LEARN IT WELL COUNT(S: string, PART: string) int
+    TAKE IT BACK list.length(string.split(S, PART)) - 1
+
+# Every distinct molecule one replacement away.
+# space: O(n*m)
+# time:  O(n*m)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE HALVES = string.cut(DATA, "\n\n")
+    LIQUID METAL SEEN: {string} = {}
+    REPEAT RULE in string.split(HALVES[0], "\n")
+        STAY HERE SIDES = string.cut(RULE, " => ")
+        STAY HERE PARTS = string.split(HALVES[1], SIDES[0])
+        LIQUID METAL I = 1
+        REPEAT I < list.length(PARTS)
+            STAY HERE LEFT = string.join(PARTS[0..I], SIDES[0])
+            STAY HERE RIGHT = string.join(PARTS[I..list.length(PARTS)], SIDES[0])
+            SEEN = set.add(SEEN, "{LEFT}{SIDES[1]}{RIGHT}")
+            I += 1
+    TAKE IT BACK set.length(SEEN)
+
+# Grammar trick: steps = atoms - Rn/Ar count - 2*Y count - 1. Each atom has one
+# capital letter.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE MOLECULE = string.cut(DATA, "\n\n")[1]
+    STAY HERE ATOMS = list.length(string.codePoints(MOLECULE).filter((C: int) bool => C >= 65 && C <= 90))
+    TAKE IT BACK ATOMS - COUNT(MOLECULE, "Rn") - COUNT(MOLECULE, "Ar") - 2 * COUNT(MOLECULE, "Y") - 1
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

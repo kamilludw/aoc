@@ -1,0 +1,44 @@
+# https://adventofcode.com/2015/day/3
+
+# The houses visited by whoever follows moves START, START+STRIDE, ...
+LEARN IT WELL VISITED(DATA: string, START: int, STRIDE: int) {string}
+    STAY HERE MOVES = bytes.encode(DATA)
+    LIQUID METAL X = 0
+    LIQUID METAL Y = 0
+    LIQUID METAL HOUSES = {"0,0"}
+    LIQUID METAL I = START
+    REPEAT I < bytes.length(MOVES)
+        STAY HERE C = bytes.at(MOVES, I)
+        WHAT IF THIS IS A DREAM C == 94
+            Y += 1
+        WHAT IF THIS IS A DREAM C == 118
+            Y -= 1
+        WHAT IF THIS IS A DREAM C == 62
+            X += 1
+        WHAT IF THIS IS A DREAM C == 60
+            X -= 1
+        HOUSES = set.add(HOUSES, "{X},{Y}")
+        I += STRIDE
+    TAKE IT BACK HOUSES
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK set.length(VISITED(DATA, 0, 1))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK set.length(set.union(VISITED(DATA, 0, 2), VISITED(DATA, 1, 2)))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

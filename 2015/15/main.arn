@@ -1,0 +1,72 @@
+# https://adventofcode.com/2015/day/15
+
+# Properties of an ingredient, or of a whole cookie.
+WHAT'S IN THIS MIX
+    CAPACITY: int
+    DURABILITY: int
+    FLAVOUR: int
+    TEXTURE: int
+    CALORIES: int
+
+# Sugar: capacity 3, durability 0, flavor 0, texture -3, calories 2
+LEARN IT WELL PARSE(DATA: string) [MIX]
+    LIQUID METAL OUT: [MIX] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        LIQUID METAL N: [int] = []
+        REPEAT WORD in string.fields(string.replace(LINE, ",", " "))
+            STAY HERE V = int.parse(WORD)
+            WHAT IF THIS IS A DREAM V != NO CHANCE
+                N = list.append(N, V)
+        OUT = list.append(OUT, MIX(CAPACITY = N[0], DURABILITY = N[1], FLAVOUR = N[2], TEXTURE = N[3], CALORIES = N[4]))
+    TAKE IT BACK OUT
+
+# M plus SPOONS of ingredient I.
+LEARN IT WELL ADD(M: MIX, I: MIX, SPOONS: int) MIX
+    TAKE IT BACK MIX(CAPACITY = M.CAPACITY + SPOONS * I.CAPACITY, DURABILITY = M.DURABILITY + SPOONS * I.DURABILITY, FLAVOUR = M.FLAVOUR + SPOONS * I.FLAVOUR, TEXTURE = M.TEXTURE + SPOONS * I.TEXTURE, CALORIES = M.CALORIES + SPOONS * I.CALORIES)
+
+LEARN IT WELL SCORE(M: MIX) int
+    WHAT IF THIS IS A DREAM M.CAPACITY < 0 || M.DURABILITY < 0 || M.FLAVOUR < 0 || M.TEXTURE < 0
+        TAKE IT BACK 0
+    TAKE IT BACK M.CAPACITY * M.DURABILITY * M.FLAVOUR * M.TEXTURE
+
+# The best score from adding exactly LEFT spoons of ingredients AT onwards.
+LEARN IT WELL BEST(ALL: [MIX], AT: int, LEFT: int, SOFAR: MIX, DIET: bool) int
+    WHAT IF THIS IS A DREAM AT == list.length(ALL) - 1
+        STAY HERE COOKIE = ADD(SOFAR, ALL[AT], LEFT)
+        WHAT IF THIS IS A DREAM DIET && COOKIE.CALORIES != 500
+            TAKE IT BACK 0
+        TAKE IT BACK SCORE(COOKIE)
+    LIQUID METAL TOP = 0
+    LIQUID METAL SPOONS = 0
+    REPEAT SPOONS <= LEFT
+        STAY HERE S = BEST(ALL, AT + 1, LEFT - SPOONS, ADD(SOFAR, ALL[AT], SPOONS), DIET)
+        WHAT IF THIS IS A DREAM S > TOP
+            TOP = S
+        SPOONS += 1
+    TAKE IT BACK TOP
+
+LEARN IT WELL BAKE(DATA: string, DIET: bool) int
+    STAY HERE EMPTY = MIX(CAPACITY = 0, DURABILITY = 0, FLAVOUR = 0, TEXTURE = 0, CALORIES = 0)
+    TAKE IT BACK BEST(PARSE(DATA), 0, 100, EMPTY, DIET)
+
+# space: O(n)
+# time:  O(C(n+99,99))
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BAKE(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(C(n+99,99))
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BAKE(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

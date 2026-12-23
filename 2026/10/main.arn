@@ -1,0 +1,255 @@
+# https://adventofcode.com/2026/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Rows are STRIDE apart in TILES: the region's width and a newline.
+WHAT'S IN THIS REGION
+    TILES: bytes
+    STRIDE: int
+
+LEARN IT WELL PARSE(DATA: string) [REGION]
+    LIQUID METAL REGIONS: [REGION] = []
+    REPEAT BLOCK in string.split(string.trim(DATA), "\n\n")
+        STAY HERE ROWS = string.fields(BLOCK)
+        REGIONS = list.append(REGIONS, REGION(TILES = bytes.encode(string.join(ROWS, "\n")), STRIDE = string.length(ROWS[0]) + 1))
+    TAKE IT BACK REGIONS
+
+LEARN IT WELL IS(R: REGION, AT: int, TILE: string) bool
+    TAKE IT BACK bytes.slice(R.TILES, AT, AT + 1) == bytes.encode(TILE)
+
+# Where one step up, down, left or right leads, staying put if blocked.
+LEARN IT WELL STEP(R: REGION, AT: int, DIR: int) int
+    STAY HERE TO = AT + [-R.STRIDE, R.STRIDE, -1, 1][DIR]
+    WHAT IF THIS IS A DREAM TO < 0 || TO >= bytes.length(R.TILES)
+        TAKE IT BACK AT
+    STAY HERE TILE = bytes.at(R.TILES, TO)
+    WHAT IF THIS IS A DREAM TILE == 35 || TILE == 10
+        TAKE IT BACK AT
+    TAKE IT BACK TO
+
+# A walled-off area in breadth-first order from its first cell. IDS maps a
+# cell to its place in CELLS and DISTS counts steps from the first cell.
+WHAT'S IN THIS AREA
+    CELLS: [int]
+    DISTS: [int]
+    IDS: {string: int}
+
+LEARN IT WELL FLOOD(R: REGION, START: int) AREA
+    LIQUID METAL CELLS = [START]
+    LIQUID METAL DISTS = [0]
+    LIQUID METAL IDS = {"{START}": 0}
+    LIQUID METAL I = 0
+    REPEAT I < list.length(CELLS) * 4
+        STAY HERE TO = STEP(R, CELLS[I / 4], I % 4)
+        WHAT IF THIS IS A DREAM IDS["{TO}"] == NO CHANCE
+            IDS = map.put(IDS, "{TO}", list.length(CELLS))
+            CELLS = list.append(CELLS, TO)
+            DISTS = list.append(DISTS, DISTS[I / 4] + 1)
+        I += 1
+    TAKE IT BACK AREA(CELLS = CELLS, DISTS = DISTS, IDS = IDS)
+
+LEARN IT WELL ID_OF(A: AREA, CELL: int) int
+    STAY HERE ID = A.IDS["{CELL}"]
+    WHAT IF THIS IS A DREAM ID == NO CHANCE
+        TAKE IT BACK FAIL("cell outside the area")
+    TAKE IT BACK ID
+
+# Cells of an area holding TILE, in ascending order.
+LEARN IT WELL FIND(R: REGION, A: AREA, TILE: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT CELL in A.CELLS
+        WHAT IF THIS IS A DREAM IS(R, CELL, TILE)
+            OUT = list.append(OUT, CELL)
+    TAKE IT BACK OUT.sortby((CELL: int) int => CELL)
+
+# One area per robot, or per group of robots that can reach each other.
+LEARN IT WELL AREAS(R: REGION) [AREA]
+    LIQUID METAL OUT: [AREA] = []
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(R.TILES)
+        WHAT IF THIS IS A DREAM IS(R, AT, "@") && !set.contains(SEEN, AT)
+            STAY HERE A = FLOOD(R, AT)
+            OUT = list.append(OUT, A)
+            REPEAT CELL in A.CELLS
+                SEEN = set.add(SEEN, CELL)
+        AT += 1
+    TAKE IT BACK OUT
+
+# Robots are interchangeable, so ROBOTS ascends.
+WHAT'S IN THIS STATE
+    ROBOTS: [int]
+
+LEARN IT WELL KEY(S: STATE) string
+    TAKE IT BACK string.join(S.ROBOTS.map((CELL: int) string => "{CELL}"), ",")
+
+LEARN IT WELL MOVE(S: STATE, FROM: int, TO: int) STATE
+    LIQUID METAL ROBOTS = [TO]
+    REPEAT CELL in S.ROBOTS
+        WHAT IF THIS IS A DREAM CELL != FROM
+            ROBOTS = list.append(ROBOTS, CELL)
+    TAKE IT BACK STATE(ROBOTS = ROBOTS.sortby((CELL: int) int => CELL))
+
+LEARN IT WELL SHELTERED(R: REGION, S: STATE) bool
+    REPEAT CELL in S.ROBOTS
+        WHAT IF THIS IS A DREAM !IS(R, CELL, "S")
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# Fewest single-robot moves that shelter every robot in one area, breadth
+# first over joint positions.
+LEARN IT WELL SHELTER_ONE_BY_ONE(R: REGION, A: AREA) int
+    LIQUID METAL FRONTIER = [STATE(ROBOTS = FIND(R, A, "@"))]
+    LIQUID METAL SEEN = {KEY(FRONTIER[0])}
+    LIQUID METAL MOVES = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [STATE] = []
+        REPEAT S in FRONTIER
+            WHAT IF THIS IS A DREAM SHELTERED(R, S)
+                TAKE IT BACK MOVES
+            LIQUID METAL I = 0
+            REPEAT I < list.length(S.ROBOTS) * 4
+                STAY HERE FROM = S.ROBOTS[I / 4]
+                STAY HERE TO = STEP(R, FROM, I % 4)
+                I += 1
+                WHAT IF THIS IS A DREAM list.length(S.ROBOTS.filter((CELL: int) bool => CELL == TO)) > 0
+                    GO ON
+                STAY HERE T = MOVE(S, FROM, TO)
+                WHAT IF THIS IS A DREAM !set.contains(SEEN, KEY(T))
+                    SEEN = set.add(SEEN, KEY(T))
+                    NEXT = list.append(NEXT, T)
+        FRONTIER = NEXT
+        MOVES += 1
+    TAKE IT BACK FAIL("robots cannot all reach shelters")
+
+# Robots in separate areas never interact, so their moves simply add up.
+# space/time: the joint positions of the robots sharing an area, which is just
+# the area's size when each robot has its own.
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL PRODUCT = 1
+    REPEAT R in PARSE(DATA)
+        LIQUID METAL MOVES = 0
+        REPEAT A in AREAS(R)
+            MOVES += SHELTER_ONE_BY_ONE(R, A)
+        PRODUCT *= MOVES
+    TAKE IT BACK PRODUCT
+
+# Every robot's area, one after another. A joint state packs each robot's
+# place in its own area into one int with mixed radix. Robot I has SIZES[I]
+# cells, worth RADIX[I] each, stored from BASES[I] in DISTS (steps to the
+# shelter) and from BASES[I] * 4 in MOVES.
+WHAT'S IN THIS FLEET
+    SIZES: [int]
+    RADIX: [int]
+    BASES: [int]
+    DISTS: [int]
+    MOVES: [int]
+    START: int
+
+# The only cell of an area holding TILE. Collisions between broadcast robots are
+# not modelled, so each needs an area and a shelter of its own.
+LEARN IT WELL SOLE(R: REGION, A: AREA, TILE: string) int
+    STAY HERE CELLS = FIND(R, A, TILE)
+    WHAT IF THIS IS A DREAM list.length(CELLS) != 1
+        TAKE IT BACK FAIL("area is not one robot and one shelter")
+    TAKE IT BACK CELLS[0]
+
+LEARN IT WELL ASSEMBLE(R: REGION) FLEET
+    LIQUID METAL SIZES: [int] = []
+    LIQUID METAL RADIX: [int] = []
+    LIQUID METAL BASES: [int] = []
+    LIQUID METAL DISTS: [int] = []
+    LIQUID METAL MOVES: [int] = []
+    LIQUID METAL START = 0
+    LIQUID METAL STATES = 1
+    REPEAT REACH in AREAS(R)
+        # Moves are reversible, so flooding from the shelter gives distances.
+        STAY HERE A = FLOOD(R, SOLE(R, REACH, "S"))
+        SIZES = list.append(SIZES, list.length(A.CELLS))
+        RADIX = list.append(RADIX, STATES)
+        BASES = list.append(BASES, list.length(DISTS))
+        START += ID_OF(A, SOLE(R, REACH, "@")) * STATES
+        STATES *= list.length(A.CELLS)
+        REPEAT I, CELL in A.CELLS
+            DISTS = list.append(DISTS, A.DISTS[I])
+            LIQUID METAL DIR = 0
+            REPEAT DIR < 4
+                MOVES = list.append(MOVES, ID_OF(A, STEP(R, CELL, DIR)))
+                DIR += 1
+    TAKE IT BACK FLEET(SIZES = SIZES, RADIX = RADIX, BASES = BASES, DISTS = DISTS, MOVES = MOVES, START = START)
+
+# The farthest robot's distance. One broadcast brings each robot at most one
+# step closer, so this never overestimates and changes by at most 1.
+LEARN IT WELL FARTHEST(F: FLEET, S: int) int
+    LIQUID METAL MOST = 0
+    REPEAT I, SIZE in F.SIZES
+        STAY HERE D = F.DISTS[F.BASES[I] + S / F.RADIX[I] % SIZE]
+        WHAT IF THIS IS A DREAM D > MOST
+            MOST = D
+    TAKE IT BACK MOST
+
+LEARN IT WELL BROADCAST(F: FLEET, S: int, DIR: int) int
+    LIQUID METAL OUT = 0
+    REPEAT I, SIZE in F.SIZES
+        STAY HERE WORTH = F.RADIX[I]
+        OUT += F.MOVES[(F.BASES[I] + S / WORTH % SIZE) * 4 + DIR] * WORTH
+    TAKE IT BACK OUT
+
+# A* over joint states. COST is broadcasts so far plus FARTHEST. A broadcast
+# raises it by 0, 1 or 2, so three lists stand in for a priority queue.
+LEARN IT WELL SHELTER_TOGETHER(F: FLEET) int
+    LIQUID METAL CLOSED: {int} = {}
+    LIQUID METAL NOW = [F.START]
+    LIQUID METAL SOON: [int] = []
+    LIQUID METAL LATER: [int] = []
+    LIQUID METAL COST = FARTHEST(F, F.START)
+    REPEAT list.length(NOW) + list.length(SOON) + list.length(LATER) > 0
+        LIQUID METAL I = 0
+        REPEAT I < list.length(NOW)
+            STAY HERE S = NOW[I]
+            I += 1
+            WHAT IF THIS IS A DREAM set.contains(CLOSED, S)
+                GO ON
+            CLOSED = set.add(CLOSED, S)
+            STAY HERE LEFT = FARTHEST(F, S)
+            WHAT IF THIS IS A DREAM LEFT == 0
+                TAKE IT BACK COST
+            LIQUID METAL DIR = 0
+            REPEAT DIR < 4
+                STAY HERE T = BROADCAST(F, S, DIR)
+                DIR += 1
+                WHAT IF THIS IS A DREAM set.contains(CLOSED, T)
+                    GO ON
+                STAY HERE RISE = FARTHEST(F, T) + 1 - LEFT
+                WHAT IF THIS IS A DREAM RISE == 0
+                    NOW = list.append(NOW, T)
+                WHAT IF THIS IS A DREAM RISE == 1
+                    SOON = list.append(SOON, T)
+                WHAT IF THIS IS A DREAM RISE == 2
+                    LATER = list.append(LATER, T)
+        NOW = SOON
+        SOON = LATER
+        LATER = []
+        COST += 1
+    TAKE IT BACK FAIL("robots can never all be sheltered at once")
+
+# space/time: A* over the reachable joint states of all robots' areas.
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL PRODUCT = 1
+    REPEAT R in PARSE(DATA)
+        PRODUCT *= SHELTER_TOGETHER(ASSEMBLE(R))
+    TAKE IT BACK PRODUCT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

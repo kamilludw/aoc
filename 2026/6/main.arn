@@ -1,0 +1,156 @@
+# https://adventofcode.com/2026/day/6
+
+WHAT'S IN THIS LIGHT
+    ID: string
+    LINKS: {string}
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL LINKS(GRID: {string: LIGHT}, ID: string) {string}
+    STAY HERE L = GRID[ID]
+    WHAT IF THIS IS A DREAM L == NO CHANCE
+        TAKE IT BACK {}
+    TAKE IT BACK L.LINKS
+
+LEARN IT WELL LINK(GRID: {string: LIGHT}, A: string, B: string) {string: LIGHT}
+    TAKE IT BACK map.put(GRID, A, LIGHT(ID = A, LINKS = set.add(LINKS(GRID, A), B)))
+
+# O(V * E), since updating a map entry copies the map.
+LEARN IT WELL PARSE(DATA: string) {string: LIGHT}
+    LIQUID METAL GRID: {string: LIGHT} = {}
+    REPEAT LINE in string.fields(DATA)
+        STAY HERE SIDES = string.cut(LINE, "-")
+        REPEAT OTHER in string.split(SIDES[1], ",")
+            GRID = LINK(LINK(GRID, SIDES[0], OTHER), OTHER, SIDES[0])
+    TAKE IT BACK GRID
+
+# Peel the grid one ring at a time: in a square grid the outer ring is exactly
+# the set of lights with fewer than 4 connections, and removing it leaves a
+# smaller square grid. The last light standing is the middle.
+LEARN IT WELL MIDDLE(GRID: {string: LIGHT}, LIT: {string}) string
+    LIQUID METAL INNER: {string} = {}
+    REPEAT ID in LIT
+        WHAT IF THIS IS A DREAM set.length(LIT) == 1
+            TAKE IT BACK ID
+        WHAT IF THIS IS A DREAM set.length(set.intersection(LINKS(GRID, ID), LIT)) == 4
+            INNER = set.add(INNER, ID)
+    WHAT IF THIS IS A DREAM set.length(INNER) == 0
+        TAKE IT BACK "{FAIL("no single middle light")}"
+    TAKE IT BACK MIDDLE(GRID, INNER)
+
+# space: O(V + E)
+# time:  O(V * side) after parsing
+LEARN IT WELL P1(DATA: string) string
+    STAY HERE GRID = PARSE(DATA)
+    LIQUID METAL LIT: {string} = {}
+    REPEAT L in GRID
+        LIT = set.add(LIT, L.ID)
+    TAKE IT BACK MIDDLE(GRID, LIT)
+
+# Breadth-first distance from START to every light.
+LEARN IT WELL DISTANCES(GRID: {string: LIGHT}, START: string) {string: int}
+    LIQUID METAL DIST = {START: 0}
+    LIQUID METAL FRONTIER = [START]
+    LIQUID METAL D = 0
+    REPEAT list.length(FRONTIER) > 0
+        D += 1
+        LIQUID METAL NEXT: [string] = []
+        REPEAT ID in FRONTIER
+            REPEAT OTHER in LINKS(GRID, ID)
+                WHAT IF THIS IS A DREAM DIST[OTHER] == NO CHANCE
+                    DIST = map.put(DIST, OTHER, D)
+                    NEXT = list.append(NEXT, OTHER)
+        FRONTIER = NEXT
+    TAKE IT BACK DIST
+
+LEARN IT WELL DISTANCE(DIST: {string: int}, ID: string) int
+    STAY HERE D = DIST[ID]
+    WHAT IF THIS IS A DREAM D == NO CHANCE
+        TAKE IT BACK FAIL("unreachable light")
+    TAKE IT BACK D
+
+WHAT'S IN THIS PT
+    X: int
+    Y: int
+
+# With corners A at 0,0 and B at SPAN,0 the distances to a light are X+Y and
+# SPAN-X+Y, which pins down both coordinates.
+WHAT'S IN THIS LAYOUT
+    FROM_A: {string: int}
+    FROM_B: {string: int}
+    SPAN: int
+
+LEARN IT WELL LAY_OUT(GRID: {string: LIGHT}) LAYOUT
+    LIQUID METAL CORNERS: [string] = []
+    REPEAT L in GRID
+        WHAT IF THIS IS A DREAM set.length(L.LINKS) == 2
+            CORNERS = list.append(CORNERS, L.ID)
+    STAY HERE FROM_A = DISTANCES(GRID, CORNERS[0])
+    # Two corners share an edge with A. The third, opposite, is twice as far.
+    STAY HERE B = CORNERS[1..4].sortby((ID: string) int => DISTANCE(FROM_A, ID))[0]
+    TAKE IT BACK LAYOUT(FROM_A = FROM_A, FROM_B = DISTANCES(GRID, B), SPAN = DISTANCE(FROM_A, B))
+
+LEARN IT WELL PLACE(L: LAYOUT, ID: string) PT
+    STAY HERE A = DISTANCE(L.FROM_A, ID)
+    STAY HERE Y = (A + DISTANCE(L.FROM_B, ID) - L.SPAN) / 2
+    TAKE IT BACK PT(X = A - Y, Y = Y)
+
+LEARN IT WELL SUB(A: PT, B: PT) PT
+    TAKE IT BACK PT(X = A.X - B.X, Y = A.Y - B.Y)
+
+# The 8 rotations and reflections: optionally swap the axes, then flip each.
+LEARN IT WELL ORIENT(P: PT, TURN: int) PT
+    STAY HERE SX = 1 - TURN % 2 * 2
+    STAY HERE SY = 1 - TURN / 2 % 2 * 2
+    WHAT IF THIS IS A DREAM TURN < 4
+        TAKE IT BACK PT(X = P.X * SX, Y = P.Y * SY)
+    TAKE IT BACK PT(X = P.Y * SX, Y = P.X * SY)
+
+LEARN IT WELL DOT(A: PT, B: PT) int
+    TAKE IT BACK A.X * B.X + A.Y * B.Y
+
+# Whether FROM scaled by NUM/DEN lands on TO.
+LEARN IT WELL SCALES(FROM: PT, TO: PT, NUM: int, DEN: int) bool
+    TAKE IT BACK FROM.X * NUM == TO.X * DEN && FROM.Y * NUM == TO.Y * DEN
+
+# Orient and scale the grid so that lights 1, 2 and 3 land on T1, T2 and T3,
+# then return where light ID ends up.
+LEARN IT WELL LOCATE(GRID: {string: LIGHT}, T1: PT, T2: PT, T3: PT, ID: string) string
+    STAY HERE L = LAY_OUT(GRID)
+    STAY HERE ORIGIN = PLACE(L, "1")
+    LIQUID METAL ANSWERS: {string} = {}
+    LIQUID METAL TURN = 0
+    REPEAT TURN < 8
+        STAY HERE U = ORIENT(SUB(PLACE(L, "2"), ORIGIN), TURN)
+        STAY HERE V = ORIENT(SUB(PLACE(L, "3"), ORIGIN), TURN)
+        STAY HERE W = ORIENT(SUB(PLACE(L, ID), ORIGIN), TURN)
+        TURN += 1
+        STAY HERE NUM = DOT(U, SUB(T2, T1))
+        STAY HERE DEN = DOT(U, U)
+        WHAT IF THIS IS A DREAM NUM <= 0 || !SCALES(U, SUB(T2, T1), NUM, DEN) || !SCALES(V, SUB(T3, T1), NUM, DEN)
+            GO ON
+        WHAT IF THIS IS A DREAM W.X * NUM % DEN == 0 && W.Y * NUM % DEN == 0
+            ANSWERS = set.add(ANSWERS, "{T1.X + W.X * NUM / DEN},{T1.Y + W.Y * NUM / DEN}")
+    REPEAT ANSWER in ANSWERS
+        WHAT IF THIS IS A DREAM set.length(ANSWERS) == 1
+            TAKE IT BACK ANSWER
+    TAKE IT BACK "{FAIL("no single orientation fits lights 1, 2 and 3")}"
+
+# space: O(V + E)
+# time:  O(V + E) after parsing
+LEARN IT WELL P2(DATA: string) string
+    TAKE IT BACK LOCATE(PARSE(DATA), PT(X = 47, Y = 30), PT(X = 29, Y = 59), PT(X = 56, Y = 35), "2026")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

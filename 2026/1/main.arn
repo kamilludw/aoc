@@ -1,0 +1,56 @@
+# https://adventofcode.com/2026/day/1
+
+LEARN IT WELL COUNT(COUNTS: {string: int}, ID: string) int
+    STAY HERE N = COUNTS[ID]
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK N
+
+# Distinct IDs sorted from most to least common.
+LEARN IT WELL BY_FREQUENCY(DATA: string) [string]
+    LIQUID METAL TALLY: {string: int} = {}
+    LIQUID METAL IDS: [string] = []
+    REPEAT ID in string.fields(DATA)
+        STAY HERE SEEN = COUNT(TALLY, ID)
+        WHAT IF THIS IS A DREAM SEEN == 0
+            IDS = list.append(IDS, ID)
+        TALLY = map.put(TALLY, ID, SEEN + 1)
+    STAY HERE COUNTS = TALLY
+    TAKE IT BACK IDS.sortby((ID: string) int => -COUNT(COUNTS, ID))
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL PRODUCT(IDS: [string]) int
+    TAKE IT BACK IDS.fold(1, (P: int, ID: string) int => P * NUMBER(ID))
+
+# space: O(k) for k distinct IDs
+# time:  O(n * k), since updating a map entry copies the map
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PRODUCT(BY_FREQUENCY(DATA)[0..3])
+
+# space: O(k) for k distinct IDs
+# time:  O(n * k)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE IDS = BY_FREQUENCY(DATA)
+    STAY HERE N = list.length(IDS)
+    TAKE IT BACK PRODUCT(IDS[N - 3..N])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

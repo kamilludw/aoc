@@ -1,0 +1,82 @@
+# https://adventofcode.com/2015/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# OP on register A if ON_A, otherwise on B. Jumps move by JUMP.
+WHAT'S IN THIS INSTR
+    OP: string
+    ON_A: bool
+    JUMP: int
+
+# hlf r / tpl r / inc r / jmp offset / jie r, offset / jio r, offset
+LEARN IT WELL PARSE(DATA: string) [INSTR]
+    LIQUID METAL OUT: [INSTR] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(LINE, ",", ""), "+", ""))
+        LIQUID METAL JUMP = 1
+        WHAT IF THIS IS A DREAM string.hasPrefix(W[0], "j")
+            JUMP = NUMBER(W[list.length(W) - 1])
+        OUT = list.append(OUT, INSTR(OP = W[0], ON_A = W[1] == "a", JUMP = JUMP))
+    TAKE IT BACK OUT
+
+LEARN IT WELL APPLY(OP: string, R: int) int
+    WHAT IF THIS IS A DREAM OP == "hlf"
+        TAKE IT BACK R / 2
+    WHAT IF THIS IS A DREAM OP == "tpl"
+        TAKE IT BACK R * 3
+    WHAT IF THIS IS A DREAM OP == "inc"
+        TAKE IT BACK R + 1
+    TAKE IT BACK R
+
+LEARN IT WELL JUMPS(OP: string, R: int) bool
+    TAKE IT BACK OP == "jmp" || OP == "jie" && R % 2 == 0 || OP == "jio" && R == 1
+
+# Run with register A at START and return register B.
+LEARN IT WELL RUN(PROG: [INSTR], START: int) int
+    LIQUID METAL A = START
+    LIQUID METAL B = 0
+    LIQUID METAL PC = 0
+    REPEAT PC >= 0 && PC < list.length(PROG)
+        STAY HERE IN = PROG[PC]
+        LIQUID METAL R = B
+        WHAT IF THIS IS A DREAM IN.ON_A
+            R = A
+            A = APPLY(IN.OP, A)
+        I GUESS NOT
+            B = APPLY(IN.OP, B)
+        WHAT IF THIS IS A DREAM JUMPS(IN.OP, R)
+            PC += IN.JUMP
+        I GUESS NOT
+            PC += 1
+    TAKE IT BACK B
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(PARSE(DATA), 0)
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(PARSE(DATA), 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

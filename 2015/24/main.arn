@@ -1,0 +1,62 @@
+# https://adventofcode.com/2015/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The smallest product of exactly PICKS weights from AT onwards that sum to
+# LEFT.
+LEARN IT WELL SMALLEST(WEIGHTS: [int], AT: int, LEFT: int, PICKS: int) int?
+    WHAT IF THIS IS A DREAM PICKS == 0 && LEFT == 0
+        TAKE IT BACK 1
+    WHAT IF THIS IS A DREAM PICKS == 0 || LEFT <= 0 || list.length(WEIGHTS) - AT < PICKS
+        TAKE IT BACK NO CHANCE
+    STAY HERE WITHOUT = SMALLEST(WEIGHTS, AT + 1, LEFT, PICKS)
+    STAY HERE REST = SMALLEST(WEIGHTS, AT + 1, LEFT - WEIGHTS[AT], PICKS - 1)
+    WHAT IF THIS IS A DREAM REST == NO CHANCE
+        TAKE IT BACK WITHOUT
+    STAY HERE WITH = REST * WEIGHTS[AT]
+    WHAT IF THIS IS A DREAM WITHOUT != NO CHANCE && WITHOUT < WITH
+        TAKE IT BACK WITHOUT
+    TAKE IT BACK WITH
+
+# Use as few packages as possible, then the smallest product.
+LEARN IT WELL BEST_QE(DATA: string, GROUPS: int) int
+    STAY HERE WEIGHTS = string.split(DATA, "\n").map(NUMBER)
+    STAY HERE TARGET = WEIGHTS.fold(0, (SUM: int, W: int) int => SUM + W) / GROUPS
+    LIQUID METAL PICKS = 1
+    REPEAT PICKS < list.length(WEIGHTS)
+        STAY HERE QE = SMALLEST(WEIGHTS, 0, TARGET, PICKS)
+        WHAT IF THIS IS A DREAM QE != NO CHANCE
+            TAKE IT BACK QE
+        PICKS += 1
+    TAKE IT BACK FAIL("no group has the right weight")
+
+# space: O(n)
+# time:  O(C(n,k))
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BEST_QE(DATA, 3)
+
+# space: O(n)
+# time:  O(C(n,k))
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BEST_QE(DATA, 4)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

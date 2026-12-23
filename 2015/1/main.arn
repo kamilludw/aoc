@@ -1,0 +1,38 @@
+# https://adventofcode.com/2015/day/1
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE UP = list.length(string.split(DATA, "(")) - 1
+    STAY HERE DOWN = list.length(string.split(DATA, ")")) - 1
+    TAKE IT BACK UP - DOWN
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL FLOOR = 0
+    REPEAT I, C in string.codePoints(DATA)
+        WHAT IF THIS IS A DREAM C == 40
+            FLOOR += 1
+        I GUESS NOT
+            FLOOR -= 1
+        WHAT IF THIS IS A DREAM FLOOR < 0
+            TAKE IT BACK I + 1
+    TAKE IT BACK FAIL("never reaches the basement")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

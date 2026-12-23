@@ -1,0 +1,77 @@
+# https://adventofcode.com/2015/day/14
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL RACE() int
+    TAKE IT BACK 2503
+
+WHAT'S IN THIS DEER
+    SPEED: int
+    FLY: int
+    REST: int
+
+# Vixen can fly 8 km/s for 8 seconds, but then must rest for 53 seconds.
+LEARN IT WELL PARSE(DATA: string) [DEER]
+    LIQUID METAL OUT: [DEER] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        OUT = list.append(OUT, DEER(SPEED = NUMBER(W[3]), FLY = NUMBER(W[6]), REST = NUMBER(W[list.length(W) - 2])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL DISTANCE(D: DEER, T: int) int
+    STAY HERE CYCLE = D.FLY + D.REST
+    LIQUID METAL FLOWN = T % CYCLE
+    WHAT IF THIS IS A DREAM FLOWN > D.FLY
+        FLOWN = D.FLY
+    TAKE IT BACK (T / CYCLE * D.FLY + FLOWN) * D.SPEED
+
+# How far the leader is after T seconds.
+LEARN IT WELL LEAD(HERD: [DEER], T: int) int
+    LIQUID METAL TOP = 0
+    REPEAT D in HERD
+        WHAT IF THIS IS A DREAM DISTANCE(D, T) > TOP
+            TOP = DISTANCE(D, T)
+    TAKE IT BACK TOP
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK LEAD(PARSE(DATA), RACE())
+
+# space: O(n + t)
+# time:  O(n * t)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE HERD = PARSE(DATA)
+    LIQUID METAL LEADS: [int] = []
+    REPEAT list.length(LEADS) < RACE()
+        LEADS = list.append(LEADS, LEAD(HERD, list.length(LEADS) + 1))
+    LIQUID METAL TOP = 0
+    REPEAT D in HERD
+        LIQUID METAL POINTS = 0
+        REPEAT I, AHEAD in LEADS
+            WHAT IF THIS IS A DREAM DISTANCE(D, I + 1) == AHEAD
+                POINTS += 1
+        WHAT IF THIS IS A DREAM POINTS > TOP
+            TOP = POINTS
+    TAKE IT BACK TOP
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

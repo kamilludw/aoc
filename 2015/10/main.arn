@@ -1,0 +1,48 @@
+# https://adventofcode.com/2015/day/10
+
+# Say each run of equal digits as its length and the digit. Digits are ints.
+LEARN IT WELL SAY(DIGITS: [int]) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL RUN = 0
+    REPEAT I, D in DIGITS
+        RUN += 1
+        WHAT IF THIS IS A DREAM I + 1 < list.length(DIGITS) && DIGITS[I + 1] == D
+            GO ON
+        WHAT IF THIS IS A DREAM RUN > 9
+            REPEAT C in string.codePoints("{RUN}")
+                OUT = list.append(OUT, C - 48)
+        I GUESS NOT
+            OUT = list.append(OUT, RUN)
+        OUT = list.append(OUT, D)
+        RUN = 0
+    TAKE IT BACK OUT
+
+LEARN IT WELL LENGTH_AFTER(DATA: string, ROUNDS: int) int
+    LIQUID METAL DIGITS = string.codePoints(DATA).map((C: int) int => C - 48)
+    LIQUID METAL I = 0
+    REPEAT I < ROUNDS
+        DIGITS = SAY(DIGITS)
+        I += 1
+    TAKE IT BACK list.length(DIGITS)
+
+# space: O(L) L = result length (~1.3^n)
+# time:  O(L)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK LENGTH_AFTER(DATA, 40)
+
+# space: O(L)
+# time:  O(L)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK LENGTH_AFTER(DATA, 50)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
