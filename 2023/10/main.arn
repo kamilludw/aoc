@@ -1,0 +1,70 @@
+# https://adventofcode.com/2023/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# STEPS is the length of the loop and AREA the area inside its centre line.
+WHAT'S IN THIS LOOP
+    STEPS: int
+    AREA: int
+
+# The way out of PIPE when entered facing FACING, or -1 if it doesn't connect.
+# Facing 0 north, 1 east, 2 south, 3 west.
+LEARN IT WELL TURN(PIPE: int, FACING: int) int
+    STAY HERE KIND = bytes.search(bytes.encode("|-LJ7F"), bytes.fromInt(PIPE))
+    WHAT IF THIS IS A DREAM KIND == NO CHANCE
+        TAKE IT BACK -1
+    TAKE IT BACK [0, -1, 2, -1, -1, 1, -1, 3, -1, -1, 1, 0, -1, 0, 3, -1, 3, 2, -1, -1, 1, -1, -1, 2][KIND * 4 + FACING]
+
+# S hides its shape, so try each way out of it until one leads back.
+LEARN IT WELL FIND_LOOP(DATA: string) LOOP
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    # The line breaks and an extra row at each end stop a path leaving the map.
+    LIQUID METAL EDGE = ""
+    REPEAT string.length(EDGE) < WIDTH
+        EDGE = "{EDGE}."
+    STAY HERE MAP = bytes.encode("{EDGE}{DATA}{EDGE}.")
+    STAY HERE START = bytes.search(MAP, bytes.encode("S"))
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK LOOP(STEPS = FAIL("no start"), AREA = 0)
+    REPEAT WAY in [0, 1, 2, 3]
+        LIQUID METAL FACING = WAY
+        LIQUID METAL AT: int = START
+        LIQUID METAL STEPS = 0
+        LIQUID METAL AREA = 0
+        REPEAT FACING >= 0
+            AT += [-WIDTH, 1, WIDTH, -1][FACING]
+            AREA += [0, 1, 0, -1][FACING] * (AT / WIDTH)
+            STEPS += 1
+            WHAT IF THIS IS A DREAM AT == START && AREA < 0
+                TAKE IT BACK LOOP(STEPS = STEPS, AREA = -AREA)
+            WHAT IF THIS IS A DREAM AT == START
+                TAKE IT BACK LOOP(STEPS = STEPS, AREA = AREA)
+            FACING = TURN(bytes.at(MAP, AT), FACING)
+    TAKE IT BACK LOOP(STEPS = FAIL("no loop"), AREA = 0)
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK FIND_LOOP(DATA).STEPS / 2
+
+# Pick's theorem: area = inside + boundary / 2 - 1.
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE L = FIND_LOOP(DATA)
+    TAKE IT BACK L.AREA - L.STEPS / 2 + 1
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,56 @@
+# https://adventofcode.com/2023/day/9
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL NEXT(VALUES: [int]) int
+    LIQUID METAL ZEROS = AFFIRMATIVE
+    LIQUID METAL GAPS: [int] = []
+    REPEAT I, V in VALUES
+        ZEROS = ZEROS && V == 0
+        WHAT IF THIS IS A DREAM I > 0
+            GAPS = list.append(GAPS, V - VALUES[I - 1])
+    WHAT IF THIS IS A DREAM ZEROS
+        TAKE IT BACK 0
+    TAKE IT BACK VALUES[list.length(VALUES) - 1] + NEXT(GAPS)
+
+# space: O(n)
+# time:  O(n^2) n = length of a history
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        SUM += NEXT(string.fields(LINE).map(NUMBER))
+    TAKE IT BACK SUM
+
+# The value before the first is the next one of the history backwards.
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        LIQUID METAL BACKWARDS: [int] = []
+        REPEAT list.length(BACKWARDS) < list.length(W)
+            BACKWARDS = list.append(BACKWARDS, NUMBER(W[list.length(W) - 1 - list.length(BACKWARDS)]))
+        SUM += NEXT(BACKWARDS)
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,94 @@
+# https://adventofcode.com/2023/day/16
+
+# WAY is what to add to AT to move on by one tile.
+WHAT'S IN THIS BEAM
+    AT: int
+    WAY: int
+
+# CELLS has line breaks all round, WIDTH cells to a row.
+WHAT'S IN THIS CAVE
+    CELLS: bytes
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) CAVE
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    LIQUID METAL EDGE = ""
+    REPEAT string.length(EDGE) < WIDTH
+        EDGE = "{EDGE}\n"
+    TAKE IT BACK CAVE(CELLS = bytes.encode("{EDGE}{DATA}{EDGE}"), WIDTH = WIDTH)
+
+# Off a \ mirror: right to down, left to up and back.
+LEARN IT WELL TURN(WAY: int, WIDTH: int) int
+    WHAT IF THIS IS A DREAM WAY == 1 || WAY == -1
+        TAKE IT BACK WAY * WIDTH
+    TAKE IT BACK WAY / WIDTH
+
+# Only a splitter can lead a beam into a loop. Once one has split a beam, any
+# other beam that reaches it, from whichever side, goes on where those two went.
+LEARN IT WELL ENERGISED(C: CAVE, START: BEAM) int
+    STAY HERE W = C.WIDTH
+    LIQUID METAL LIT: {int} = {}
+    LIQUID METAL SPLIT: {int} = {}
+    LIQUID METAL BEAMS = [START]
+    LIQUID METAL I = 0
+    REPEAT I < list.length(BEAMS)
+        LIQUID METAL AT = BEAMS[I].AT
+        LIQUID METAL WAY = BEAMS[I].WAY
+        I += 1
+        REPEAT bytes.at(C.CELLS, AT) != 10
+            STAY HERE TILE = bytes.at(C.CELLS, AT)
+            STAY HERE ACROSS = WAY == 1 || WAY == -1
+            LIT = set.add(LIT, AT)
+            WHAT IF THIS IS A DREAM set.contains(SPLIT, AT)
+                ABORT MISSION
+            WHAT IF THIS IS A DREAM TILE == 124 && ACROSS || TILE == 45 && !ACROSS
+                SPLIT = set.add(SPLIT, AT)
+                WAY = TURN(WAY, W)
+                BEAMS = list.append(BEAMS, BEAM(AT = AT - WAY, WAY = -WAY))
+            WHAT IF THIS IS A DREAM TILE == 92
+                WAY = TURN(WAY, W)
+            WHAT IF THIS IS A DREAM TILE == 47
+                WAY = -TURN(WAY, W)
+            AT += WAY
+    TAKE IT BACK set.length(LIT)
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE C = PARSE(DATA)
+    TAKE IT BACK ENERGISED(C, BEAM(AT = C.WIDTH, WAY = 1))
+
+# space: O(R*C)
+# time:  O((R+C)*R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE C = PARSE(DATA)
+    STAY HERE W = C.WIDTH
+    LIQUID METAL STARTS: [BEAM] = []
+    LIQUID METAL ROW = W
+    REPEAT ROW < bytes.length(C.CELLS) - W
+        STARTS = list.append(STARTS, BEAM(AT = ROW, WAY = 1))
+        STARTS = list.append(STARTS, BEAM(AT = ROW + W - 2, WAY = -1))
+        ROW += W
+    LIQUID METAL COL = 0
+    REPEAT COL < W - 1
+        STARTS = list.append(STARTS, BEAM(AT = W + COL, WAY = W))
+        STARTS = list.append(STARTS, BEAM(AT = bytes.length(C.CELLS) + 1 - 2 * W + COL, WAY = -W))
+        COL += 1
+    LIQUID METAL BEST = 0
+    REPEAT START in STARTS
+        STAY HERE COUNT = ENERGISED(C, START)
+        WHAT IF THIS IS A DREAM COUNT > BEST
+            BEST = COUNT
+    TAKE IT BACK BEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

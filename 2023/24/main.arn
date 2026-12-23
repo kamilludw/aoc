@@ -1,0 +1,137 @@
+# https://adventofcode.com/2023/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS HAIL
+    PX: int
+    PY: int
+    PZ: int
+    VX: int
+    VY: int
+    VZ: int
+
+# 19, 13, 30 @ -2,  1, -2
+LEARN IT WELL PARSE(DATA: string) [HAIL]
+    LIQUID METAL OUT: [HAIL] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.fields(string.replace(string.replace(LINE, ",", " "), "@", " ")).map(NUMBER)
+        OUT = list.append(OUT, HAIL(PX = N[0], PY = N[1], PZ = N[2], VX = N[3], VY = N[4], VZ = N[5]))
+    TAKE IT BACK OUT
+
+# Whether X is in the test area.
+LEARN IT WELL TESTED(X: float) bool
+    TAKE IT BACK X >= 200000000000000.0 && X <= 400000000000000.0
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE HAILS = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT I, A in HAILS
+        REPEAT J, B in HAILS
+            STAY HERE CROSS = A.VY * B.VX - A.VX * B.VY
+            WHAT IF THIS IS A DREAM J <= I || CROSS == 0
+                GO ON
+            STAY HERE DX = B.PX - A.PX
+            STAY HERE DY = B.PY - A.PY
+            STAY HERE TA = float.fromInt(DY * B.VX - DX * B.VY) / float.fromInt(CROSS)
+            STAY HERE TB = float.fromInt(DY * A.VX - DX * A.VY) / float.fromInt(CROSS)
+            WHAT IF THIS IS A DREAM TA < 0.0 || TB < 0.0
+                GO ON
+            WHAT IF THIS IS A DREAM TESTED(float.fromInt(A.PX) + float.fromInt(A.VX) * TA) && TESTED(float.fromInt(A.PY) + float.fromInt(A.VY) * TA)
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+# From 0 up to PRIME, also for negative X.
+LEARN IT WELL MOD(X: int, PRIME: int) int
+    TAKE IT BACK (X % PRIME + PRIME) % PRIME
+
+# X^N modulo PRIME. With N = PRIME - 2 that is the inverse of X.
+LEARN IT WELL POWER(X: int, N: int, PRIME: int) int
+    WHAT IF THIS IS A DREAM N == 0
+        TAKE IT BACK 1
+    STAY HERE HALF = POWER(X * X % PRIME, N / 2, PRIME)
+    WHAT IF THIS IS A DREAM N % 2 == 1
+        TAKE IT BACK HALF * X % PRIME
+    TAKE IT BACK HALF
+
+# Six coefficients, then what they add up to.
+WHAT'S IN THIS ROW
+    N: [int]
+
+# FROM with COL cleared by taking off a multiple of BY, whose COL is 1.
+LEARN IT WELL CLEARED(FROM: ROW, BY: ROW, COL: int, PRIME: int) ROW
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, X in FROM.N
+        OUT = list.append(OUT, MOD(X - FROM.N[COL] * BY.N[I] % PRIME, PRIME))
+    TAKE IT BACK ROW(N = OUT)
+
+LEARN IT WELL SCALED(R: ROW, COL: int, PRIME: int) ROW
+    STAY HERE INVERSE = POWER(R.N[COL], PRIME - 2, PRIME)
+    TAKE IT BACK ROW(N = R.N.map((X: int) int => X * INVERSE % PRIME))
+
+# If a stone from R with velocity U hits hail at P with velocity V, their paths
+# are (P - R) x (V - U) = 0. The part with both unknowns, R x U, is the same for
+# all hail, so taking one from another leaves three linear equations:
+#   R x (V - V') + (P - P') x U = P x V - P' x V'
+# A few pairs give enough of them for the six unknowns. The numbers outgrow 64
+# bits, so solve them modulo PRIME. The result is the sum of R.
+LEARN IT WELL ROCK(HAILS: [HAIL], PRIME: int) int
+    LIQUID METAL ROWS: [ROW] = []
+    REPEAT I, B in HAILS
+        WHAT IF THIS IS A DREAM I == 0 || I > 4
+            GO ON
+        STAY HERE A = HAILS[0]
+        STAY HERE X = ROW(N = [0, A.VZ - B.VZ, B.VY - A.VY, 0, B.PZ - A.PZ, A.PY - B.PY, A.PY * A.VZ - A.PZ * A.VY - B.PY * B.VZ + B.PZ * B.VY])
+        STAY HERE Y = ROW(N = [B.VZ - A.VZ, 0, A.VX - B.VX, A.PZ - B.PZ, 0, B.PX - A.PX, A.PZ * A.VX - A.PX * A.VZ - B.PZ * B.VX + B.PX * B.VZ])
+        STAY HERE Z = ROW(N = [A.VY - B.VY, B.VX - A.VX, 0, B.PY - A.PY, A.PX - B.PX, 0, A.PX * A.VY - A.PY * A.VX - B.PX * B.VY + B.PY * B.VX])
+        REPEAT R in [X, Y, Z]
+            ROWS = list.append(ROWS, ROW(N = R.N.map((N: int) int => MOD(N, PRIME))))
+    STAY HERE SIZE = list.length(ROWS)
+    LIQUID METAL COL = 0
+    REPEAT COL < 6
+        # The rows picked so far are last, in the order of their columns.
+        LIQUID METAL PICK = 0
+        REPEAT PICK < SIZE - COL && ROWS[PICK].N[COL] == 0
+            PICK += 1
+        WHAT IF THIS IS A DREAM PICK == SIZE - COL
+            TAKE IT BACK FAIL("the hail allows many stones")
+        STAY HERE PIVOT = SCALED(ROWS[PICK], COL, PRIME)
+        LIQUID METAL NEXT: [ROW] = []
+        REPEAT I, R in ROWS
+            WHAT IF THIS IS A DREAM I != PICK
+                NEXT = list.append(NEXT, CLEARED(R, PIVOT, COL, PRIME))
+        ROWS = list.append(NEXT, PIVOT)
+        COL += 1
+    TAKE IT BACK (ROWS[SIZE - 6].N[6] + ROWS[SIZE - 5].N[6] + ROWS[SIZE - 4].N[6]) % PRIME
+
+# Two primes just under 2^31 fix the sum up to about 2^62.
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE HAILS = PARSE(DATA)
+    STAY HERE P = 2147483647
+    STAY HERE Q = 2147483629
+    STAY HERE SUM = ROCK(HAILS, P)
+    TAKE IT BACK SUM + P * (MOD(ROCK(HAILS, Q) - SUM, Q) * POWER(P % Q, Q - 2, Q) % Q)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

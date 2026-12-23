@@ -1,0 +1,128 @@
+# https://adventofcode.com/2023/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS BRICK
+    X1: int
+    Y1: int
+    Z1: int
+    X2: int
+    Y2: int
+    Z2: int
+
+LEARN IT WELL MIN(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL MAX(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# 1,0,1~1,2,1
+LEARN IT WELL PARSE(DATA: string) [BRICK]
+    LIQUID METAL OUT: [BRICK] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.split(string.replace(LINE, "~", ","), ",").map(NUMBER)
+        OUT = list.append(OUT, BRICK(X1 = MIN(N[0], N[3]), Y1 = MIN(N[1], N[4]), Z1 = MIN(N[2], N[5]), X2 = MAX(N[0], N[3]), Y2 = MAX(N[1], N[4]), Z2 = MAX(N[2], N[5])))
+    TAKE IT BACK OUT
+
+# The highest cube over a square of the ground, and the brick it belongs to.
+WHAT'S IN THIS TOP
+    HEIGHT: int
+    BRICK: int
+
+# The nearest brick that A and B both fall with. Each entry of PROPS is lower
+# than its position, so step back from whichever is higher until they meet.
+LEARN IT WELL SHARED(PROPS: [int], A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK SHARED(PROPS, PROPS[A], B)
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK SHARED(PROPS, A, PROPS[B])
+    TAKE IT BACK A
+
+# Whether B covers square AT of the ground, which is 10 by 10.
+LEARN IT WELL COVERS(B: BRICK, AT: int) bool
+    TAKE IT BACK AT / 10 >= B.X1 && AT / 10 <= B.X2 && AT % 10 >= B.Y1 && AT % 10 <= B.Y2
+
+# Let the bricks fall, lowest first, and number them from 1 in that order. The
+# result has the nearest brick whose removal would bring each one down, or 0 for
+# the ground: its support, or what all its supports share.
+LEARN IT WELL SETTLE(DATA: string) [int]
+    STAY HERE BRICKS = PARSE(DATA)
+    LIQUID METAL ORDER: [int] = []
+    REPEAT list.length(ORDER) < list.length(BRICKS)
+        ORDER = list.append(ORDER, list.length(ORDER))
+    LIQUID METAL PROPS = [0]
+    LIQUID METAL TOPS: [TOP] = []
+    REPEAT list.length(TOPS) < 100
+        TOPS = list.append(TOPS, TOP(HEIGHT = 0, BRICK = 0))
+    REPEAT I in ORDER.sortby((I: int) int => BRICKS[I].Z1)
+        STAY HERE B = BRICKS[I]
+        LIQUID METAL HEIGHT = 0
+        LIQUID METAL PROP = 0
+        REPEAT AT, T in TOPS
+            WHAT IF THIS IS A DREAM !COVERS(B, AT) || T.HEIGHT < HEIGHT
+                GO ON
+            WHAT IF THIS IS A DREAM T.HEIGHT > HEIGHT
+                HEIGHT = T.HEIGHT
+                PROP = T.BRICK
+            I GUESS NOT
+                PROP = SHARED(PROPS, PROP, T.BRICK)
+        STAY HERE TOP_NOW = TOP(HEIGHT = HEIGHT + B.Z2 - B.Z1 + 1, BRICK = list.length(PROPS))
+        PROPS = list.append(PROPS, PROP)
+        LIQUID METAL NEXT: [TOP] = []
+        REPEAT AT, T in TOPS
+            WHAT IF THIS IS A DREAM COVERS(B, AT)
+                NEXT = list.append(NEXT, TOP_NOW)
+            I GUESS NOT
+                NEXT = list.append(NEXT, T)
+        TOPS = NEXT
+    TAKE IT BACK PROPS
+
+# A brick is safe to remove if it is no other's nearest cause to fall.
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PROPS = SETTLE(DATA)
+    LIQUID METAL UNSAFE = {0}
+    REPEAT PROP in PROPS
+        UNSAFE = set.add(UNSAFE, PROP)
+    TAKE IT BACK list.length(PROPS) - set.length(UNSAFE)
+
+# Count the falls by who falls instead of who is removed: each brick falls with
+# its prop, and with everything its prop falls with.
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL FALLS: [int] = []
+    LIQUID METAL TOTAL = 0
+    REPEAT PROP in SETTLE(DATA)
+        LIQUID METAL COUNT = 0
+        WHAT IF THIS IS A DREAM PROP > 0
+            COUNT = FALLS[PROP] + 1
+        FALLS = list.append(FALLS, COUNT)
+        TOTAL += COUNT
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

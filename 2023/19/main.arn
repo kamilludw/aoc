@@ -1,0 +1,121 @@
+# https://adventofcode.com/2023/day/19
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Splits a rating's range at LIMIT. The part below it goes to GOAL if LOW_GOES,
+# otherwise the rest does. What doesn't go is left for the next rule.
+WHAT'S IN THIS RULE
+    RATING: int
+    LIMIT: int
+    LOW_GOES: bool
+    GOAL: string
+
+WHAT'S IN THIS WORKFLOW
+    RULES: [RULE]
+
+LEARN IT WELL READ(TEXT: string) RULE
+    STAY HERE SIDES = string.cut(TEXT, ":")
+    WHAT IF THIS IS A DREAM list.length(SIDES) == 0
+        TAKE IT BACK RULE(RATING = 0, LIMIT = 0, LOW_GOES = NEGATIVE, GOAL = TEXT)
+    STAY HERE W = string.fields(string.replace(string.replace(SIDES[0], "<", " < "), ">", " > "))
+    STAY HERE RATING = string.search("xmas", W[0])
+    WHAT IF THIS IS A DREAM RATING == NO CHANCE
+        TAKE IT BACK RULE(RATING = FAIL("unknown rating"), LIMIT = 0, LOW_GOES = NEGATIVE, GOAL = "")
+    WHAT IF THIS IS A DREAM W[1] == "<"
+        TAKE IT BACK RULE(RATING = RATING, LIMIT = NUMBER(W[2]), LOW_GOES = AFFIRMATIVE, GOAL = SIDES[1])
+    TAKE IT BACK RULE(RATING = RATING, LIMIT = NUMBER(W[2]) + 1, LOW_GOES = NEGATIVE, GOAL = SIDES[1])
+
+# px{a<2006:qkq,m>2090:A,rfg}
+LEARN IT WELL PARSE(DATA: string) {string: WORKFLOW}
+    LIQUID METAL OUT: {string: WORKFLOW} = {}
+    REPEAT LINE in string.split(string.cut(DATA, "\n\n")[0], "\n")
+        STAY HERE SIDES = string.cut(string.replace(LINE, "\}", ""), "\{")
+        LIQUID METAL RULES: [RULE] = []
+        REPEAT TEXT in string.split(SIDES[1], ",")
+            RULES = list.append(RULES, READ(TEXT))
+        OUT = map.put(OUT, SIDES[0], WORKFLOW(RULES = RULES))
+    TAKE IT BACK OUT
+
+LEARN IT WELL WITH(XS: [int], AT: int, X: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, OLD in XS
+        WHAT IF THIS IS A DREAM I == AT
+            OUT = list.append(OUT, X)
+        I GUESS NOT
+            OUT = list.append(OUT, OLD)
+    TAKE IT BACK OUT
+
+# How many of PARTS the workflow NAME accepts. PARTS has the lowest value of each
+# rating in turn, each followed by the end of its range.
+LEARN IT WELL ACCEPTED(FLOWS: {string: WORKFLOW}, NAME: string, PARTS: [int]) int
+    LIQUID METAL SIZE = 1
+    REPEAT I, X in PARTS
+        WHAT IF THIS IS A DREAM I % 2 == 1
+            WHAT IF THIS IS A DREAM X <= PARTS[I - 1]
+                TAKE IT BACK 0
+            SIZE *= X - PARTS[I - 1]
+    WHAT IF THIS IS A DREAM NAME == "A"
+        TAKE IT BACK SIZE
+    WHAT IF THIS IS A DREAM NAME == "R"
+        TAKE IT BACK 0
+    STAY HERE FLOW = FLOWS[NAME]
+    WHAT IF THIS IS A DREAM FLOW == NO CHANCE
+        TAKE IT BACK FAIL("unknown workflow")
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL LEFT = PARTS
+    REPEAT R in FLOW.RULES
+        LIQUID METAL LOW = LEFT
+        LIQUID METAL HIGH = LEFT
+        WHAT IF THIS IS A DREAM R.LIMIT < LEFT[R.RATING * 2 + 1]
+            LOW = WITH(LEFT, R.RATING * 2 + 1, R.LIMIT)
+        WHAT IF THIS IS A DREAM R.LIMIT > LEFT[R.RATING * 2]
+            HIGH = WITH(LEFT, R.RATING * 2, R.LIMIT)
+        WHAT IF THIS IS A DREAM R.LOW_GOES
+            TOTAL += ACCEPTED(FLOWS, R.GOAL, LOW)
+            LEFT = HIGH
+        I GUESS NOT
+            TOTAL += ACCEPTED(FLOWS, R.GOAL, HIGH)
+            LEFT = LOW
+    TAKE IT BACK TOTAL
+
+# space: O(w) w = workflows
+# time:  O(n*w)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE FLOWS = PARSE(DATA)
+    LIQUID METAL SUM = 0
+    # {x=787,m=2655,a=1222,s=2876}
+    REPEAT LINE in string.split(string.cut(DATA, "\n\n")[1], "\n")
+        LIQUID METAL PART: [int] = []
+        LIQUID METAL RATINGS = 0
+        REPEAT TEXT in string.split(string.replace(LINE, "\}", ""), ",")
+            STAY HERE N = NUMBER(string.cut(TEXT, "=")[1])
+            PART = list.append(list.append(PART, N), N + 1)
+            RATINGS += N
+        SUM += RATINGS * ACCEPTED(FLOWS, "in", PART)
+    TAKE IT BACK SUM
+
+# space: O(w)
+# time:  O(w), as only one rule leads to each workflow
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK ACCEPTED(PARSE(DATA), "in", [1, 4001, 1, 4001, 1, 4001, 1, 4001])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

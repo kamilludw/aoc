@@ -1,0 +1,92 @@
+# https://adventofcode.com/2023/day/14
+
+# CELLS holds code points, WIDTH to a row.
+WHAT'S IN THIS PLATFORM
+    CELLS: [int]
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) PLATFORM
+    STAY HERE ROWS = string.split(DATA, "\n")
+    TAKE IT BACK PLATFORM(CELLS = string.codePoints(string.join(ROWS, "")), WIDTH = string.length(ROWS[0]))
+
+# Roll everything north, and turn the platform clockwise so that north is on the
+# right. Four in a row make a whole spin cycle.
+LEARN IT WELL TILT(P: PLATFORM) PLATFORM
+    STAY HERE HEIGHT = list.length(P.CELLS) / P.WIDTH
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL COL = 0
+    REPEAT COL < P.WIDTH
+        LIQUID METAL ROCKS = 0
+        LIQUID METAL ROW = HEIGHT - 1
+        REPEAT ROW >= 0
+            STAY HERE C = P.CELLS[ROW * P.WIDTH + COL]
+            WHAT IF THIS IS A DREAM C == 79
+                ROCKS += 1
+            WHAT IF THIS IS A DREAM C == 46
+                OUT = list.append(OUT, 46)
+            WHAT IF THIS IS A DREAM C == 35 || ROW == 0
+                REPEAT ROCKS > 0
+                    OUT = list.append(OUT, 79)
+                    ROCKS -= 1
+            WHAT IF THIS IS A DREAM C == 35
+                OUT = list.append(OUT, 35)
+            ROW -= 1
+        COL += 1
+    TAKE IT BACK PLATFORM(CELLS = OUT, WIDTH = HEIGHT)
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE P = TILT(PARSE(DATA))
+    LIQUID METAL LOAD = 0
+    REPEAT I, C in P.CELLS
+        WHAT IF THIS IS A DREAM C == 79
+            LOAD += I % P.WIDTH + 1
+    TAKE IT BACK LOAD
+
+LEARN IT WELL NORTH_LOAD(P: PLATFORM) int
+    LIQUID METAL LOAD = 0
+    REPEAT I, C in P.CELLS
+        WHAT IF THIS IS A DREAM C == 79
+            LOAD += (list.length(P.CELLS) - 1 - I) / P.WIDTH + 1
+    TAKE IT BACK LOAD
+
+# Where the round rocks are, 60 cells to a number.
+LEARN IT WELL KEY(P: PLATFORM) string
+    LIQUID METAL WORDS: [string] = []
+    LIQUID METAL N = 0
+    REPEAT I, C in P.CELLS
+        N *= 2
+        WHAT IF THIS IS A DREAM C == 79
+            N += 1
+        WHAT IF THIS IS A DREAM I % 60 == 59 || I == list.length(P.CELLS) - 1
+            WORDS = list.append(WORDS, "{N}")
+            N = 0
+    TAKE IT BACK string.join(WORDS, " ")
+
+# space: O(cycles * R*C) cycles = spins until the platform repeats
+# time:  O(cycles * R*C)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL P = PARSE(DATA)
+    LIQUID METAL SEEN: {string: int} = {}
+    LIQUID METAL LOADS: [int] = []
+    REPEAT
+        STAY HERE NOW = KEY(P)
+        STAY HERE BEFORE = SEEN[NOW]
+        WHAT IF THIS IS A DREAM BEFORE != NO CHANCE
+            TAKE IT BACK LOADS[BEFORE + (1000000000 - BEFORE) % (list.length(LOADS) - BEFORE)]
+        SEEN = map.put(SEEN, NOW, list.length(LOADS))
+        LOADS = list.append(LOADS, NORTH_LOAD(P))
+        P = TILT(TILT(TILT(TILT(P))))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

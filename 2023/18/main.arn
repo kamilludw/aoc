@@ -1,0 +1,63 @@
+# https://adventofcode.com/2023/day/18
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+WHAT'S IN THIS LAGOON
+    ROW: int
+    AREA: int
+    EDGE: int
+
+# WAY is 0 right, 1 down, 2 left, 3 up. AREA adds up the columns above the
+# trench, positive going right and negative going left.
+LEARN IT WELL DIG(L: LAGOON, WAY: int, COUNT: int) LAGOON
+    STAY HERE ROW = L.ROW + [0, 1, 0, -1][WAY] * COUNT
+    TAKE IT BACK LAGOON(ROW = ROW, AREA = L.AREA + [1, 0, -1, 0][WAY] * ROW * COUNT, EDGE = L.EDGE + COUNT)
+
+# AREA is inside the centre line of the trench. By Pick's theorem that is the
+# cells inside + EDGE / 2 - 1, and the trench itself is EDGE cells.
+LEARN IT WELL VOLUME(L: LAGOON) int
+    WHAT IF THIS IS A DREAM L.AREA < 0
+        TAKE IT BACK -L.AREA + L.EDGE / 2 + 1
+    TAKE IT BACK L.AREA + L.EDGE / 2 + 1
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL L = LAGOON(ROW = 0, AREA = 0, EDGE = 0)
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        STAY HERE WAY = string.search("RDLU", W[0])
+        STAY HERE COUNT = int.parse(W[1])
+        WHAT IF THIS IS A DREAM WAY == NO CHANCE
+            TAKE IT BACK FAIL("bad direction")
+        WHAT IF THIS IS A DREAM COUNT == NO CHANCE
+            TAKE IT BACK FAIL("bad distance")
+        L = DIG(L, WAY, COUNT)
+    TAKE IT BACK VOLUME(L)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL L = LAGOON(ROW = 0, AREA = 0, EDGE = 0)
+    REPEAT LINE in string.split(DATA, "\n")
+        # R 6 (#70c710)
+        STAY HERE COLOUR = int.parseBase(string.replace(string.cut(LINE, "#")[1], ")", ""), 16)
+        WHAT IF THIS IS A DREAM COLOUR == NO CHANCE
+            TAKE IT BACK FAIL("bad colour")
+        L = DIG(L, COLOUR % 16, COLOUR / 16)
+    TAKE IT BACK VOLUME(L)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

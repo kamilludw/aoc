@@ -1,0 +1,65 @@
+# https://adventofcode.com/2023/day/8
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL GCD(A: int, B: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK A
+    TAKE IT BACK GCD(B, A % B)
+
+# Steps until every path from a node ending in FROM is on one ending in TO. In
+# real inputs each path meets a single such end, and keeps coming back to it
+# after as many steps as it first took, which is a whole number of times through
+# the instructions. So the answer is their least common multiple.
+LEARN IT WELL STEPS(DATA: string, FROM: string, TO: string) int
+    STAY HERE PARTS = string.cut(DATA, "\n\n")
+    STAY HERE TURNS = string.split(PARTS[0], "")
+    LIQUID METAL LEFT: {string: string} = {}
+    LIQUID METAL RIGHT: {string: string} = {}
+    LIQUID METAL STARTS: [string] = []
+    # AAA = (BBB, CCC)
+    REPEAT LINE in string.split(PARTS[1], "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(string.replace(LINE, "(", ""), ",", ""), ")", ""))
+        LEFT = map.put(LEFT, W[0], W[2])
+        RIGHT = map.put(RIGHT, W[0], W[3])
+        WHAT IF THIS IS A DREAM string.hasSuffix(W[0], FROM)
+            STARTS = list.append(STARTS, W[0])
+    LIQUID METAL TOTAL = 1
+    REPEAT START in STARTS
+        LIQUID METAL AT = START
+        LIQUID METAL COUNT = 0
+        REPEAT !string.hasSuffix(AT, TO)
+            LIQUID METAL NEXT = RIGHT[AT]
+            WHAT IF THIS IS A DREAM TURNS[COUNT % list.length(TURNS)] == "L"
+                NEXT = LEFT[AT]
+            WHAT IF THIS IS A DREAM NEXT == NO CHANCE
+                TAKE IT BACK FAIL("unknown node")
+            AT = NEXT
+            COUNT += 1
+        TOTAL = TOTAL / GCD(TOTAL, COUNT) * COUNT
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK STEPS(DATA, "AAA", "ZZZ")
+
+# space: O(n)
+# time:  O(n * steps)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK STEPS(DATA, "A", "Z")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

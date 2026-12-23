@@ -1,0 +1,44 @@
+# https://adventofcode.com/2023/day/11
+
+# The distances between all pairs along one axis. Every pair with one galaxy on
+# each side of a gap crosses it, and all but one of its lines are empty.
+LEARN IT WELL SPREAD(PLACES: [int], GROWTH: int) int
+    STAY HERE SORTED = PLACES.sortby((P: int) int => P)
+    LIQUID METAL TOTAL = 0
+    REPEAT I, AT in SORTED
+        WHAT IF THIS IS A DREAM I > 0 && AT > SORTED[I - 1]
+            STAY HERE GAP = 1 + (AT - SORTED[I - 1] - 1) * GROWTH
+            TOTAL += GAP * I * (list.length(SORTED) - I)
+    TAKE IT BACK TOTAL
+
+LEARN IT WELL DISTANCES(DATA: string, GROWTH: int) int
+    LIQUID METAL ROWS: [int] = []
+    LIQUID METAL COLS: [int] = []
+    REPEAT ROW, LINE in string.split(DATA, "\n")
+        REPEAT COL, C in string.codePoints(LINE)
+            WHAT IF THIS IS A DREAM C == 35
+                ROWS = list.append(ROWS, ROW)
+                COLS = list.append(COLS, COL)
+    TAKE IT BACK SPREAD(ROWS, GROWTH) + SPREAD(COLS, GROWTH)
+
+# space: O(n) n = galaxies
+# time:  O(R*C + n log n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK DISTANCES(DATA, 2)
+
+# space: O(n)
+# time:  O(R*C + n log n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK DISTANCES(DATA, 1000000)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

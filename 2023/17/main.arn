@@ -1,0 +1,69 @@
+# https://adventofcode.com/2023/day/17
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# States are a block and whether the last move was across, as AT * 2 + ACROSS,
+# since the next one has to turn. Between turns the crucible goes MIN to MAX
+# blocks.
+LEARN IT WELL HEAT_LOSS(DATA: string, MIN: int, MAX: int) int
+    STAY HERE CELLS = bytes.encode("{DATA}\n")
+    STAY HERE SIZE = bytes.length(CELLS)
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    LIQUID METAL DONE: {int} = {}
+    LIQUID METAL QUEUE = priority.new(65536)
+    # Each entry has its heat loss above the state.
+    QUEUE = priority.push(priority.push(QUEUE, 0, 0), 1, 0)
+    REPEAT
+        STAY HERE ENTRY = priority.peek(QUEUE)
+        WHAT IF THIS IS A DREAM ENTRY == NO CHANCE
+            TAKE IT BACK FAIL("no way to the factory")
+        QUEUE = priority.pop(QUEUE)
+        STAY HERE STATE = ENTRY % 65536
+        WHAT IF THIS IS A DREAM set.contains(DONE, STATE)
+            GO ON
+        WHAT IF THIS IS A DREAM STATE / 2 == SIZE - 2
+            TAKE IT BACK ENTRY / 65536
+        DONE = set.add(DONE, STATE)
+        STAY HERE ACROSS = 1 - STATE % 2
+        LIQUID METAL WAY = WIDTH
+        WHAT IF THIS IS A DREAM ACROSS == 1
+            WAY = 1
+        REPEAT STEP in [WAY, -WAY]
+            LIQUID METAL AT = STATE / 2
+            LIQUID METAL HEAT = ENTRY / 65536
+            LIQUID METAL COUNT = 1
+            REPEAT COUNT <= MAX
+                AT += STEP
+                WHAT IF THIS IS A DREAM AT < 0 || AT >= SIZE || bytes.at(CELLS, AT) == 10
+                    ABORT MISSION
+                HEAT += bytes.at(CELLS, AT) - 48
+                WHAT IF THIS IS A DREAM COUNT >= MIN && !set.contains(DONE, AT * 2 + ACROSS)
+                    WHAT IF THIS IS A DREAM priority.length(QUEUE) == 65536
+                        TAKE IT BACK FAIL("too many blocks")
+                    QUEUE = priority.push(QUEUE, HEAT * 65536 + AT * 2 + ACROSS, HEAT)
+                COUNT += 1
+
+# space: O(R*C)
+# time:  O(R*C log R*C)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK HEAT_LOSS(DATA, 1, 3)
+
+# space: O(R*C)
+# time:  O(R*C log R*C)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK HEAT_LOSS(DATA, 4, 10)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

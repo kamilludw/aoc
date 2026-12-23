@@ -1,0 +1,64 @@
+# https://adventofcode.com/2023/day/13
+
+# How to read a pattern by row or by column: COUNT lines STRIDE apart, each of
+# SIZE cells STEP apart.
+WHAT'S IN THIS LINES
+    COUNT: int
+    STRIDE: int
+    SIZE: int
+    STEP: int
+
+# How many lines come before the mirror that has exactly SMUDGES mismatches, or
+# 0 if there is none.
+LEARN IT WELL MIRROR(CELLS: bytes, L: LINES, SMUDGES: int) int
+    LIQUID METAL AT = 1
+    REPEAT AT < L.COUNT
+        LIQUID METAL WRONG = 0
+        LIQUID METAL AWAY = 0
+        REPEAT AWAY < AT && AT + AWAY < L.COUNT
+            LIQUID METAL I = 0
+            REPEAT I < L.SIZE
+                WHAT IF THIS IS A DREAM bytes.at(CELLS, (AT - 1 - AWAY) * L.STRIDE + I * L.STEP) != bytes.at(CELLS, (AT + AWAY) * L.STRIDE + I * L.STEP)
+                    WRONG += 1
+                I += 1
+            AWAY += 1
+        WHAT IF THIS IS A DREAM WRONG == SMUDGES
+            TAKE IT BACK AT
+        AT += 1
+    TAKE IT BACK 0
+
+LEARN IT WELL SUMMARISE(DATA: string, SMUDGES: int) int
+    LIQUID METAL SUM = 0
+    REPEAT PATTERN in string.split(DATA, "\n\n")
+        STAY HERE ROWS = string.split(PATTERN, "\n")
+        STAY HERE HEIGHT = list.length(ROWS)
+        STAY HERE WIDTH = string.length(ROWS[0])
+        STAY HERE CELLS = bytes.encode(string.join(ROWS, ""))
+        STAY HERE ABOVE = MIRROR(CELLS, LINES(COUNT = HEIGHT, STRIDE = WIDTH, SIZE = WIDTH, STEP = 1), SMUDGES)
+        WHAT IF THIS IS A DREAM ABOVE > 0
+            SUM += 100 * ABOVE
+        I GUESS NOT
+            SUM += MIRROR(CELLS, LINES(COUNT = WIDTH, STRIDE = 1, SIZE = HEIGHT, STEP = WIDTH), SMUDGES)
+    TAKE IT BACK SUM
+
+# space: O(R*C)
+# time:  O(n*R*C*max(R,C))
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK SUMMARISE(DATA, 0)
+
+# space: O(R*C)
+# time:  O(n*R*C*max(R,C))
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK SUMMARISE(DATA, 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

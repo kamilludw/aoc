@@ -1,0 +1,170 @@
+# https://adventofcode.com/2023/day/20
+
+WHAT THE HELL ARE YOU KIND
+    BROADCAST
+    FLIP
+    CONJUNCTION
+
+# INPUTS and OUTPUTS are positions in the list of modules. An output that isn't
+# in it is -1.
+WHAT'S IN THIS MODULE
+    KIND: KIND
+    INPUTS: [int]
+    OUTPUTS: [int]
+
+WHAT'S IN THIS PULSE
+    FROM: int
+    TO: int
+    LEVEL: int
+
+# STATE has a byte per pair of modules: the last level a conjunction TO got from
+# each FROM, at TO * n + FROM. Flip-flops keep theirs at TO * n + TO. SENDERS are
+# the modules that sent a high pulse to the one being watched.
+WHAT'S IN THIS PRESS
+    STATE: bytes
+    LOW: int
+    HIGH: int
+    SENDERS: [int]
+
+LEARN IT WELL TARGETS(LINE: string) [string]
+    TAKE IT BACK string.fields(string.replace(string.cut(LINE, " -> ")[1], ",", ""))
+
+# broadcaster -> a, b / %a -> inv, con / &inv -> a
+LEARN IT WELL PARSE(DATA: string) [MODULE]
+    LIQUID METAL NAMES: [string] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        NAMES = list.append(NAMES, string.replace(string.replace(string.fields(LINE)[0], "%", ""), "&", ""))
+    LIQUID METAL OUT: [MODULE] = []
+    REPEAT I, LINE in string.split(DATA, "\n")
+        LIQUID METAL TYPE = KIND.BROADCAST
+        WHAT IF THIS IS A DREAM string.hasPrefix(LINE, "%")
+            TYPE = KIND.FLIP
+        WHAT IF THIS IS A DREAM string.hasPrefix(LINE, "&")
+            TYPE = KIND.CONJUNCTION
+        LIQUID METAL INPUTS: [int] = []
+        REPEAT J, OTHER in string.split(DATA, "\n")
+            REPEAT TARGET in TARGETS(OTHER)
+                WHAT IF THIS IS A DREAM TARGET == NAMES[I]
+                    INPUTS = list.append(INPUTS, J)
+        LIQUID METAL OUTPUTS: [int] = []
+        REPEAT TARGET in TARGETS(LINE)
+            LIQUID METAL AT = -1
+            REPEAT J, NAME in NAMES
+                WHAT IF THIS IS A DREAM NAME == TARGET
+                    AT = J
+            OUTPUTS = list.append(OUTPUTS, AT)
+        OUT = list.append(OUT, MODULE(KIND = TYPE, INPUTS = INPUTS, OUTPUTS = OUTPUTS))
+    TAKE IT BACK OUT
+
+LEARN IT WELL CLEAR(MODULES: [MODULE]) bytes
+    LIQUID METAL OUT = bytes.fromInt(0)
+    REPEAT bytes.length(OUT) < list.length(MODULES) * list.length(MODULES)
+        OUT = bytes.concat(OUT, OUT)
+    TAKE IT BACK OUT
+
+LEARN IT WELL SET(STATE: bytes, AT: int, LEVEL: int) bytes
+    STAY HERE OUT = bytes.writeLE(STATE, AT, 1, LEVEL)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK STATE
+    TAKE IT BACK OUT
+
+LEARN IT WELL PUSH(MODULES: [MODULE], START: bytes, WATCHED: int) PRESS
+    STAY HERE N = list.length(MODULES)
+    LIQUID METAL STATE = START
+    LIQUID METAL HIGH = 0
+    LIQUID METAL SENDERS: [int] = []
+    LIQUID METAL PULSES: [PULSE] = []
+    REPEAT I, M in MODULES
+        WHAT IF THIS IS A DREAM M.KIND == KIND.BROADCAST
+            PULSES = list.append(PULSES, PULSE(FROM = I, TO = I, LEVEL = 0))
+    LIQUID METAL I = 0
+    REPEAT I < list.length(PULSES)
+        STAY HERE P = PULSES[I]
+        I += 1
+        HIGH += P.LEVEL
+        WHAT IF THIS IS A DREAM P.TO < 0
+            GO ON
+        WHAT IF THIS IS A DREAM P.TO == WATCHED && P.LEVEL == 1
+            SENDERS = list.append(SENDERS, P.FROM)
+        STAY HERE M = MODULES[P.TO]
+        LIQUID METAL LEVEL = P.LEVEL
+        HOW DO I LOOK M.KIND
+            BROADCAST
+                LEVEL = P.LEVEL
+            FLIP
+                WHAT IF THIS IS A DREAM P.LEVEL == 1
+                    GO ON
+                LEVEL = 1 - bytes.at(STATE, P.TO * N + P.TO)
+                STATE = SET(STATE, P.TO * N + P.TO, LEVEL)
+            CONJUNCTION
+                STATE = SET(STATE, P.TO * N + P.FROM, P.LEVEL)
+                LEVEL = 0
+                REPEAT FROM in M.INPUTS
+                    WHAT IF THIS IS A DREAM bytes.at(STATE, P.TO * N + FROM) == 0
+                        LEVEL = 1
+        REPEAT TO in M.OUTPUTS
+            PULSES = list.append(PULSES, PULSE(FROM = P.TO, TO = TO, LEVEL = LEVEL))
+    TAKE IT BACK PRESS(STATE = STATE, LOW = list.length(PULSES) - HIGH, HIGH = HIGH, SENDERS = SENDERS)
+
+# space: O(m^2) m = modules
+# time:  O(pulses)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE MODULES = PARSE(DATA)
+    LIQUID METAL STATE = CLEAR(MODULES)
+    LIQUID METAL LOW = 0
+    LIQUID METAL HIGH = 0
+    LIQUID METAL LEFT = 1000
+    REPEAT LEFT > 0
+        STAY HERE P = PUSH(MODULES, STATE, -1)
+        STATE = P.STATE
+        LOW += P.LOW
+        HIGH += P.HIGH
+        LEFT -= 1
+    TAKE IT BACK LOW * HIGH
+
+LEARN IT WELL GCD(A: int, B: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK A
+    TAKE IT BACK GCD(B, A % B)
+
+# In real inputs one conjunction feeds rx, and each of its own inputs goes high
+# once every so many presses, counting from the first. So the answer is the
+# least common multiple of those periods.
+# space: O(m^2)
+# time:  O(pulses)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE MODULES = PARSE(DATA)
+    LIQUID METAL WATCHED = -1
+    REPEAT I, LINE in string.split(DATA, "\n")
+        REPEAT TARGET in TARGETS(LINE)
+            WHAT IF THIS IS A DREAM TARGET == "rx"
+                WATCHED = I
+    # The examples have no rx.
+    WHAT IF THIS IS A DREAM WATCHED < 0
+        TAKE IT BACK 0
+    LIQUID METAL STATE = CLEAR(MODULES)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL TOTAL = 1
+    LIQUID METAL COUNT = 0
+    REPEAT set.length(SEEN) < list.length(MODULES[WATCHED].INPUTS)
+        COUNT += 1
+        STAY HERE P = PUSH(MODULES, STATE, WATCHED)
+        STATE = P.STATE
+        REPEAT FROM in P.SENDERS
+            WHAT IF THIS IS A DREAM set.contains(SEEN, FROM)
+                GO ON
+            SEEN = set.add(SEEN, FROM)
+            TOTAL = TOTAL / GCD(TOTAL, COUNT) * COUNT
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

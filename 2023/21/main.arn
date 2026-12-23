@@ -1,0 +1,75 @@
+# https://adventofcode.com/2023/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# How many plots are 0, 1, ... STEPS steps away along some path that may double
+# back. If ENDLESS, the map repeats in every direction.
+LEARN IT WELL REACHED(DATA: string, STEPS: int, ENDLESS: bool) [int]
+    STAY HERE CELLS = bytes.encode("{DATA}\n")
+    STAY HERE SIZE = string.length(string.split(DATA, "\n")[0])
+    STAY HERE START = bytes.search(CELLS, bytes.encode("S"))
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK [FAIL("no start")]
+    # Positions are ROW * SPAN + COL, starting on the middle one of 1000 by 1000
+    # maps so that they stay positive.
+    STAY HERE SPAN = SIZE * 1000
+    STAY HERE MIDDLE = SIZE * 500
+    LIQUID METAL LAST: {int} = {}
+    LIQUID METAL NOW = {(MIDDLE + START / (SIZE + 1)) * SPAN + MIDDLE + START % (SIZE + 1)}
+    LIQUID METAL OUT = [1]
+    REPEAT list.length(OUT) <= STEPS
+        # A step from a plot leads one step nearer to the start or one further.
+        LIQUID METAL NEXT: {int} = {}
+        REPEAT AT in NOW
+            REPEAT TO in [AT - SPAN, AT + SPAN, AT - 1, AT + 1]
+                STAY HERE ROW = TO / SPAN
+                STAY HERE COL = TO % SPAN
+                WHAT IF THIS IS A DREAM !ENDLESS && (ROW / SIZE != 500 || COL / SIZE != 500)
+                    GO ON
+                WHAT IF THIS IS A DREAM bytes.at(CELLS, ROW % SIZE * (SIZE + 1) + COL % SIZE) == 35 || set.contains(LAST, TO)
+                    GO ON
+                NEXT = set.add(NEXT, TO)
+        # Any plot reached before can be reached again two steps later.
+        LIQUID METAL COUNT = set.length(NEXT)
+        WHAT IF THIS IS A DREAM list.length(OUT) > 1
+            COUNT += OUT[list.length(OUT) - 2]
+        OUT = list.append(OUT, COUNT)
+        LAST = NOW
+        NOW = NEXT
+    TAKE IT BACK OUT
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK REACHED(DATA, 64, NEGATIVE)[64]
+
+# The row and column of the start are clear in real inputs, so the plots reached
+# grow by the same shape with every map's width of steps. That makes the count
+# quadratic in the number of widths, fitted here to the first three.
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE STEPS = 26501365
+    STAY HERE SIZE = string.length(string.split(DATA, "\n")[0])
+    STAY HERE COUNTS = REACHED(DATA, STEPS % SIZE + 2 * SIZE, AFFIRMATIVE)
+    STAY HERE C = COUNTS[STEPS % SIZE]
+    STAY HERE ONE = COUNTS[STEPS % SIZE + SIZE]
+    STAY HERE A = (COUNTS[STEPS % SIZE + 2 * SIZE] - 2 * ONE + C) / 2
+    STAY HERE B = ONE - C - A
+    STAY HERE N = STEPS / SIZE
+    TAKE IT BACK A * N * N + B * N + C
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

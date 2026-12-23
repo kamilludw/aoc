@@ -1,0 +1,73 @@
+# https://adventofcode.com/2023/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# WAYS[I] counts the arrangements of the first I springs, starting with none of
+# GROUPS placed and then adding one group at a time. A group takes the working
+# spring before it too, so put an extra one in front.
+LEARN IT WELL ARRANGEMENTS(SPRINGS: string, GROUPS: string) int
+    STAY HERE ROW = bytes.encode(".{SPRINGS}")
+    LIQUID METAL WAYS = [1]
+    REPEAT list.length(WAYS) <= bytes.length(ROW)
+        STAY HERE I = list.length(WAYS)
+        WHAT IF THIS IS A DREAM bytes.at(ROW, I - 1) == 35
+            WAYS = list.append(WAYS, 0)
+        I GUESS NOT
+            WAYS = list.append(WAYS, WAYS[I - 1])
+    REPEAT SIZE in string.split(GROUPS, ",").map(NUMBER)
+        LIQUID METAL NEXT = [0]
+        # How many springs up to here could all be broken.
+        LIQUID METAL RUN = 0
+        REPEAT list.length(NEXT) <= bytes.length(ROW)
+            STAY HERE I = list.length(NEXT)
+            STAY HERE SPRING = bytes.at(ROW, I - 1)
+            LIQUID METAL COUNT = 0
+            RUN += 1
+            WHAT IF THIS IS A DREAM SPRING == 46
+                RUN = 0
+            WHAT IF THIS IS A DREAM SPRING != 35
+                COUNT = NEXT[I - 1]
+            WHAT IF THIS IS A DREAM RUN >= SIZE && I > SIZE && bytes.at(ROW, I - SIZE - 1) != 35
+                COUNT += WAYS[I - SIZE - 1]
+            NEXT = list.append(NEXT, COUNT)
+        WAYS = NEXT
+    TAKE IT BACK WAYS[bytes.length(ROW)]
+
+# space: O(l) l = length of a line
+# time:  O(n * l * g) g = groups in a line
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        SUM += ARRANGEMENTS(W[0], W[1])
+    TAKE IT BACK SUM
+
+# space: O(l)
+# time:  O(n * l * g)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        SUM += ARRANGEMENTS(string.join([W[0], W[0], W[0], W[0], W[0]], "?"), string.join([W[1], W[1], W[1], W[1], W[1]], ","))
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

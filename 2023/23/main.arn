@@ -1,0 +1,126 @@
+# https://adventofcode.com/2023/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# CELLS keeps its line breaks and has an extra row of them at each end, WIDTH
+# cells to a row.
+WHAT'S IN THIS TRAILS
+    CELLS: bytes
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) TRAILS
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    LIQUID METAL EDGE = ""
+    REPEAT string.length(EDGE) < WIDTH
+        EDGE = "{EDGE}\n"
+    TAKE IT BACK TRAILS(CELLS = bytes.encode("{EDGE}{DATA}{EDGE}"), WIDTH = WIDTH)
+
+LEARN IT WELL IS_OPEN(T: TRAILS, AT: int) bool
+    TAKE IT BACK bytes.at(T.CELLS, AT) != 35 && bytes.at(T.CELLS, AT) != 10
+
+# What to add to AT for each way out of it.
+LEARN IT WELL WAYS(T: TRAILS, AT: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT WAY in [-T.WIDTH, 1, T.WIDTH, -1]
+        WHAT IF THIS IS A DREAM IS_OPEN(T, AT + WAY)
+            OUT = list.append(OUT, WAY)
+    TAKE IT BACK OUT
+
+# The way a slope at AT leads, or 0.
+LEARN IT WELL SLOPE(T: TRAILS, AT: int) int
+    STAY HERE KIND = bytes.search(bytes.encode("^>v<"), bytes.slice(T.CELLS, AT, AT + 1))
+    WHAT IF THIS IS A DREAM KIND == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK [-T.WIDTH, 1, T.WIDTH, -1][KIND]
+
+# Where a path that sets off from AT comes to a fork or an end, and its length.
+# LENGTH is 0 if a slope or a dead end stops it.
+WHAT'S IN THIS PATH
+    TO: int
+    LENGTH: int
+
+LEARN IT WELL FOLLOW(T: TRAILS, FORKS: {int}, FROM: int, FIRST: int, SLOPES: bool) PATH
+    LIQUID METAL WAY = FIRST
+    LIQUID METAL AT = FROM
+    LIQUID METAL LENGTH = 0
+    REPEAT
+        AT += WAY
+        LENGTH += 1
+        WHAT IF THIS IS A DREAM SLOPES && SLOPE(T, AT) == -WAY
+            TAKE IT BACK PATH(TO = AT, LENGTH = 0)
+        WHAT IF THIS IS A DREAM set.contains(FORKS, AT)
+            TAKE IT BACK PATH(TO = AT, LENGTH = LENGTH)
+        LIQUID METAL ON = 0
+        REPEAT W in WAYS(T, AT)
+            WHAT IF THIS IS A DREAM W != -WAY
+                ON = W
+        WHAT IF THIS IS A DREAM ON == 0
+            TAKE IT BACK PATH(TO = AT, LENGTH = 0)
+        WAY = ON
+
+# The longest hike from fork AT to the last one, not passing any in SEEN, or -1.
+# The paths from fork N are at N * 4 in TO and LENGTHS, with length 0 for none.
+LEARN IT WELL HIKE(TO: [int], LENGTHS: [int], AT: int, SEEN: int, LENGTH: int) int
+    WHAT IF THIS IS A DREAM AT * 4 + 4 == list.length(TO)
+        TAKE IT BACK LENGTH
+    LIQUID METAL BEST = -1
+    LIQUID METAL I = AT * 4
+    REPEAT I < AT * 4 + 4
+        STAY HERE BIT = int.rotateLeft(1, TO[I])
+        WHAT IF THIS IS A DREAM LENGTHS[I] > 0 && SEEN / BIT % 2 == 0
+            STAY HERE N = HIKE(TO, LENGTHS, TO[I], SEEN + BIT, LENGTH + LENGTHS[I])
+            WHAT IF THIS IS A DREAM N > BEST
+                BEST = N
+        I += 1
+    TAKE IT BACK BEST
+
+LEARN IT WELL LONGEST(DATA: string, SLOPES: bool) int
+    STAY HERE T = PARSE(DATA)
+    LIQUID METAL FORKS: {int} = {}
+    LIQUID METAL AT = T.WIDTH
+    REPEAT AT < bytes.length(T.CELLS) - T.WIDTH
+        # The start and the end have only one way out.
+        STAY HERE ENDS = AT < T.WIDTH * 2 || AT >= bytes.length(T.CELLS) - T.WIDTH * 2 + 1
+        WHAT IF THIS IS A DREAM IS_OPEN(T, AT) && (ENDS || list.length(WAYS(T, AT)) > 2)
+            FORKS = set.add(FORKS, AT)
+        AT += 1
+    WHAT IF THIS IS A DREAM set.length(FORKS) > 62
+        TAKE IT BACK FAIL("too many forks")
+    LIQUID METAL TO: [int] = []
+    LIQUID METAL LENGTHS: [int] = []
+    REPEAT N, FROM in FORKS
+        REPEAT WAY in WAYS(T, FROM)
+            STAY HERE P = FOLLOW(T, FORKS, FROM, WAY, SLOPES)
+            REPEAT I, FORK in FORKS
+                WHAT IF THIS IS A DREAM FORK == P.TO
+                    TO = list.append(TO, I)
+                    LENGTHS = list.append(LENGTHS, P.LENGTH)
+        REPEAT list.length(TO) < N * 4 + 4
+            TO = list.append(TO, 0)
+            LENGTHS = list.append(LENGTHS, 0)
+    TAKE IT BACK HIKE(TO, LENGTHS, 0, 1, 0)
+
+# space: O(R*C)
+# time:  O(R*C + 2^n) n = forks
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK LONGEST(DATA, AFFIRMATIVE)
+
+# space: O(R*C)
+# time:  O(R*C + 2^n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK LONGEST(DATA, NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

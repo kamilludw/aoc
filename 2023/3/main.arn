@@ -1,0 +1,95 @@
+# https://adventofcode.com/2023/day/3
+
+# CELLS is the schematic with a border of dots, WIDTH cells to a row.
+WHAT'S IN THIS SCHEMATIC
+    CELLS: bytes
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) SCHEMATIC
+    STAY HERE ROW = string.split(DATA, "\n")[0]
+    LIQUID METAL EDGE = ""
+    REPEAT string.length(EDGE) <= string.length(ROW)
+        EDGE = "{EDGE}."
+    STAY HERE CELLS = string.replace(".{EDGE}{DATA}.{EDGE}", "\n", ".")
+    TAKE IT BACK SCHEMATIC(CELLS = bytes.encode(CELLS), WIDTH = string.length(EDGE))
+
+LEARN IT WELL IS_DIGIT(C: int) bool
+    TAKE IT BACK C >= 48 && C <= 57
+
+LEARN IT WELL AROUND(AT: int, WIDTH: int) [int]
+    TAKE IT BACK [AT - WIDTH - 1, AT - WIDTH, AT - WIDTH + 1, AT - 1, AT + 1, AT + WIDTH - 1, AT + WIDTH, AT + WIDTH + 1]
+
+LEARN IT WELL BY_SYMBOL(S: SCHEMATIC, AT: int) bool
+    REPEAT N in AROUND(AT, S.WIDTH)
+        STAY HERE C = bytes.at(S.CELLS, N)
+        WHAT IF THIS IS A DREAM C != 46 && !IS_DIGIT(C)
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE S = PARSE(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL N = 0
+    LIQUID METAL PART = NEGATIVE
+    # The border keeps AROUND in range and ends the last number.
+    LIQUID METAL AT = S.WIDTH + 1
+    REPEAT AT < bytes.length(S.CELLS) - S.WIDTH
+        STAY HERE C = bytes.at(S.CELLS, AT)
+        WHAT IF THIS IS A DREAM IS_DIGIT(C)
+            N = N * 10 + C - 48
+            PART = PART || BY_SYMBOL(S, AT)
+        I GUESS NOT
+            WHAT IF THIS IS A DREAM PART
+                SUM += N
+            N = 0
+            PART = NEGATIVE
+        AT += 1
+    TAKE IT BACK SUM
+
+# Where the number that covers AT starts.
+LEARN IT WELL START(CELLS: bytes, AT: int) int
+    WHAT IF THIS IS A DREAM IS_DIGIT(bytes.at(CELLS, AT - 1))
+        TAKE IT BACK START(CELLS, AT - 1)
+    TAKE IT BACK AT
+
+LEARN IT WELL NUMBER_FROM(CELLS: bytes, START_AT: int) int
+    LIQUID METAL N = 0
+    LIQUID METAL AT = START_AT
+    REPEAT IS_DIGIT(bytes.at(CELLS, AT))
+        N = N * 10 + bytes.at(CELLS, AT) - 48
+        AT += 1
+    TAKE IT BACK N
+
+# space: O(R*C)
+# time:  O(R*C)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE S = PARSE(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL AT = S.WIDTH + 1
+    REPEAT AT < bytes.length(S.CELLS) - S.WIDTH
+        WHAT IF THIS IS A DREAM bytes.at(S.CELLS, AT) == 42
+            LIQUID METAL STARTS: {int} = {}
+            REPEAT N in AROUND(AT, S.WIDTH)
+                WHAT IF THIS IS A DREAM IS_DIGIT(bytes.at(S.CELLS, N))
+                    STARTS = set.add(STARTS, START(S.CELLS, N))
+            WHAT IF THIS IS A DREAM set.length(STARTS) == 2
+                LIQUID METAL RATIO = 1
+                REPEAT N in STARTS
+                    RATIO *= NUMBER_FROM(S.CELLS, N)
+                SUM += RATIO
+        AT += 1
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

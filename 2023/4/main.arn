@@ -1,0 +1,54 @@
+# https://adventofcode.com/2023/day/4
+
+# Card 1: 41 48 83 86 17 | 83  6 31 17  9 48 53
+LEARN IT WELL MATCHES(CARD: string) int
+    STAY HERE SIDES = string.cut(string.cut(CARD, ":")[1], "|")
+    LIQUID METAL WINNING: {string} = {}
+    REPEAT N in string.fields(SIDES[0])
+        WINNING = set.add(WINNING, N)
+    LIQUID METAL COUNT = 0
+    REPEAT N in string.fields(SIDES[1])
+        WHAT IF THIS IS A DREAM set.contains(WINNING, N)
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(w) w = numbers on a card
+# time:  O(n*w)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT CARD in string.split(DATA, "\n")
+        STAY HERE COUNT = MATCHES(CARD)
+        WHAT IF THIS IS A DREAM COUNT > 0
+            SUM += int.rotateLeft(1, COUNT - 1)
+    TAKE IT BACK SUM
+
+# A card only wins later ones, so start from the last. WON holds what each card
+# comes to, itself included, last card first.
+# space: O(n)
+# time:  O(n*w)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE CARDS = string.split(DATA, "\n")
+    LIQUID METAL WON: [int] = []
+    LIQUID METAL TOTAL = 0
+    REPEAT list.length(WON) < list.length(CARDS)
+        STAY HERE DONE = list.length(WON)
+        LIQUID METAL SUM = 1
+        LIQUID METAL LEFT = MATCHES(CARDS[list.length(CARDS) - 1 - DONE])
+        REPEAT LEFT > 0
+            SUM += WON[DONE - LEFT]
+            LEFT -= 1
+        WON = list.append(WON, SUM)
+        TOTAL += SUM
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

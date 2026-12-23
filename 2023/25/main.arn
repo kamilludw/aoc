@@ -1,0 +1,107 @@
+# https://adventofcode.com/2023/day/25
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+WHAT'S IN THIS COMPONENT
+    EDGES: [int]
+
+# Edge E leads to component TO[E]. The edges of a wire's two ways are next to
+# each other, the first at an even position.
+WHAT'S IN THIS WIRING
+    TO: [int]
+    NODES: [COMPONENT]
+
+LEARN IT WELL OTHER_WAY(EDGE: int) int
+    TAKE IT BACK EDGE + 1 - EDGE % 2 * 2
+
+LEARN IT WELL ID(IDS: {string: int}, NAME: string) int
+    STAY HERE OUT = IDS[NAME]
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK FAIL("unknown component")
+    TAKE IT BACK OUT
+
+# jqt: rhn xhk nvd
+LEARN IT WELL PARSE(DATA: string) WIRING
+    LIQUID METAL IDS: {string: int} = {}
+    LIQUID METAL FROM: [int] = []
+    LIQUID METAL TO: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(LINE, ":", ""))
+        REPEAT I, NAME in W
+            WHAT IF THIS IS A DREAM IDS[NAME] == NO CHANCE
+                IDS = map.put(IDS, NAME, map.length(IDS))
+            WHAT IF THIS IS A DREAM I > 0
+                FROM = list.append(list.append(FROM, ID(IDS, W[0])), ID(IDS, NAME))
+                TO = list.append(list.append(TO, ID(IDS, NAME)), ID(IDS, W[0]))
+    LIQUID METAL NODES: [COMPONENT] = []
+    REPEAT list.length(NODES) < map.length(IDS)
+        LIQUID METAL EDGES: [int] = []
+        REPEAT E, NODE in FROM
+            WHAT IF THIS IS A DREAM NODE == list.length(NODES)
+                EDGES = list.append(EDGES, E)
+        NODES = list.append(NODES, COMPONENT(EDGES = EDGES))
+    TAKE IT BACK WIRING(TO = TO, NODES = NODES)
+
+# EDGE led to component NODE from the one at BEFORE in the queue.
+WHAT'S IN THIS VISIT
+    NODE: int
+    EDGE: int
+    BEFORE: int
+
+# How many components stay with component 0 when the fewest wires that part it
+# from GOAL are cut, or 0 if that takes over three. Each round finds a path that
+# reuses no wire of the earlier ones except to undo it.
+LEARN IT WELL SIDE(W: WIRING, GOAL: int) int
+    LIQUID METAL USED: {int} = {}
+    LIQUID METAL ROUND = 0
+    REPEAT ROUND < 4
+        LIQUID METAL SEEN = {0}
+        LIQUID METAL QUEUE = [VISIT(NODE = 0, EDGE = -1, BEFORE = -1)]
+        LIQUID METAL I = 0
+        REPEAT I < list.length(QUEUE) && !set.contains(SEEN, GOAL)
+            REPEAT E in W.NODES[QUEUE[I].NODE].EDGES
+                WHAT IF THIS IS A DREAM set.contains(SEEN, W.TO[E]) || set.contains(USED, E) || set.contains(SEEN, GOAL)
+                    GO ON
+                SEEN = set.add(SEEN, W.TO[E])
+                QUEUE = list.append(QUEUE, VISIT(NODE = W.TO[E], EDGE = E, BEFORE = I))
+            I += 1
+        WHAT IF THIS IS A DREAM !set.contains(SEEN, GOAL)
+            TAKE IT BACK set.length(SEEN)
+        LIQUID METAL AT = list.length(QUEUE) - 1
+        REPEAT AT > 0
+            STAY HERE E = QUEUE[AT].EDGE
+            WHAT IF THIS IS A DREAM set.contains(USED, OTHER_WAY(E))
+                USED = set.delete(USED, OTHER_WAY(E))
+            I GUESS NOT
+                USED = set.add(USED, E)
+            AT = QUEUE[AT].BEFORE
+        ROUND += 1
+    TAKE IT BACK 0
+
+# Only one set of three wires parts the components, so any two are either on
+# different sides of it or joined by more than three paths.
+# space: O(n + m) n = components, m = wires
+# time:  O(n * m)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE W = PARSE(DATA)
+    LIQUID METAL GOAL = 1
+    REPEAT GOAL < list.length(W.NODES)
+        STAY HERE COUNT = SIDE(W, GOAL)
+        WHAT IF THIS IS A DREAM COUNT > 0
+            TAKE IT BACK COUNT * (list.length(W.NODES) - COUNT)
+        GOAL += 1
+    TAKE IT BACK FAIL("no three wires part them")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
