@@ -1,0 +1,108 @@
+# https://adventofcode.com/2022/day/17
+
+# The chamber is 8 characters a row, floor first: 7 for the space, then a wall.
+# Going left from column 0 lands on the wall of the row below, so any
+# character but a space blocks.
+WHAT'S IN THIS TOWER
+    CHAMBER: bytes
+    HEIGHT: int
+    JET: int
+
+# The offsets of a rock's squares from its bottom left corner.
+LEARN IT WELL SQUARES(ROCK: int) [int]
+    WHAT IF THIS IS A DREAM ROCK == 0
+        TAKE IT BACK [0, 1, 2, 3]
+    WHAT IF THIS IS A DREAM ROCK == 1
+        TAKE IT BACK [1, 8, 9, 10, 17]
+    WHAT IF THIS IS A DREAM ROCK == 2
+        TAKE IT BACK [0, 1, 2, 10, 18]
+    WHAT IF THIS IS A DREAM ROCK == 3
+        TAKE IT BACK [0, 8, 16, 24]
+    TAKE IT BACK [0, 1, 8, 9]
+
+LEARN IT WELL FITS(CHAMBER: bytes, ROCK: [int], AT: int) bool
+    REPEAT SQUARE in ROCK
+        WHAT IF THIS IS A DREAM bytes.at(CHAMBER, AT + SQUARE) != 32
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL DROP(T: TOWER, JETS: bytes, ID: int) TOWER
+    STAY HERE ROCK = SQUARES(ID)
+    LIQUID METAL CHAMBER = T.CHAMBER
+    REPEAT bytes.length(CHAMBER) < (T.HEIGHT + 8) * 8
+        CHAMBER = bytes.concat(CHAMBER, bytes.encode("       #"))
+    LIQUID METAL JET = T.JET
+    LIQUID METAL AT = (T.HEIGHT + 4) * 8 + 2
+    LIQUID METAL FALLING = AFFIRMATIVE
+    REPEAT FALLING
+        LIQUID METAL TO = AT + 1
+        WHAT IF THIS IS A DREAM bytes.at(JETS, JET) == 60
+            TO = AT - 1
+        JET = (JET + 1) % bytes.length(JETS)
+        WHAT IF THIS IS A DREAM FITS(CHAMBER, ROCK, TO)
+            AT = TO
+        FALLING = FITS(CHAMBER, ROCK, AT - 8)
+        WHAT IF THIS IS A DREAM FALLING
+            AT -= 8
+    LIQUID METAL HEIGHT = T.HEIGHT
+    REPEAT SQUARE in ROCK
+        STAY HERE NEXT = bytes.writeLE(CHAMBER, AT + SQUARE, 1, 64)
+        WHAT IF THIS IS A DREAM NEXT != NO CHANCE
+            CHAMBER = NEXT
+        WHAT IF THIS IS A DREAM (AT + SQUARE) / 8 > HEIGHT
+            HEIGHT = (AT + SQUARE) / 8
+    TAKE IT BACK TOWER(CHAMBER = CHAMBER, HEIGHT = HEIGHT, JET = JET)
+
+LEARN IT WELL EMPTY() TOWER
+    TAKE IT BACK TOWER(CHAMBER = bytes.encode("########"), HEIGHT = 0, JET = 0)
+
+# space: O(rocks)
+# time:  O(rocks^2), as a landing copies the chamber
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE JETS = bytes.encode(DATA)
+    LIQUID METAL T = EMPTY()
+    LIQUID METAL COUNT = 0
+    REPEAT COUNT < 2022
+        T = DROP(T, JETS, COUNT % 5)
+        COUNT += 1
+    TAKE IT BACK T.HEIGHT
+
+# The rock and jet to come and the top 30 rows, below which nothing falls in
+# practice, decide the rest. Once they recur, skip as many cycles as fit.
+# space: O(r) r = rocks until they recur
+# time:  O(r^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE JETS = bytes.encode(DATA)
+    LIQUID METAL T = EMPTY()
+    LIQUID METAL SEEN: {string: int} = {}
+    # The height after each number of rocks.
+    LIQUID METAL HEIGHTS = [0]
+    LIQUID METAL COUNT = 0
+    REPEAT COUNT < 1000000000000
+        T = DROP(T, JETS, COUNT % 5)
+        COUNT += 1
+        HEIGHTS = list.append(HEIGHTS, T.HEIGHT)
+        WHAT IF THIS IS A DREAM T.HEIGHT < 30
+            GO ON
+        STAY HERE TOP = string.decode(bytes.slice(T.CHAMBER, (T.HEIGHT - 29) * 8, (T.HEIGHT + 1) * 8))
+        WHAT IF THIS IS A DREAM TOP != NO CHANCE
+            STAY HERE KEY = "{COUNT % 5} {T.JET} {TOP}"
+            STAY HERE BEFORE = SEEN[KEY]
+            WHAT IF THIS IS A DREAM BEFORE != NO CHANCE
+                STAY HERE CYCLE = COUNT - BEFORE
+                STAY HERE LEFT = 1000000000000 - COUNT
+                TAKE IT BACK HEIGHTS[BEFORE + LEFT % CYCLE] + (LEFT / CYCLE + 1) * (T.HEIGHT - HEIGHTS[BEFORE])
+            SEEN = map.put(SEEN, KEY, COUNT)
+    TAKE IT BACK T.HEIGHT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

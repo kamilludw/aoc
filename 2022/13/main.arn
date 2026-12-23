@@ -1,0 +1,73 @@
+# https://adventofcode.com/2022/day/13
+
+# Every packet. No number is over 10, so writing 10 as :, which follows 9 in
+# ASCII, makes each a single character.
+LEARN IT WELL PARSE(DATA: string) [bytes]
+    LIQUID METAL OUT: [bytes] = []
+    REPEAT LINE in string.fields(string.replace(DATA, "10", ":"))
+        OUT = list.append(OUT, bytes.encode(LINE))
+    TAKE IT BACK OUT
+
+# P with the number at AT put in a list of its own.
+LEARN IT WELL WRAP(P: bytes, AT: int) bytes
+    STAY HERE OPENED = bytes.concat(bytes.slice(P, 0, AT), bytes.encode("["))
+    STAY HERE CLOSED = bytes.concat(bytes.encode("]"), bytes.slice(P, AT + 1, bytes.length(P)))
+    TAKE IT BACK bytes.concat(OPENED, bytes.concat(bytes.slice(P, AT, AT + 1), CLOSED))
+
+LEARN IT WELL ORDERED(LEFT: bytes, RIGHT: bytes) bool
+    LIQUID METAL L = LEFT
+    LIQUID METAL R = RIGHT
+    # The two are the same before I, so they are always equally deep there.
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(L)
+        STAY HERE A = bytes.at(L, I)
+        STAY HERE B = bytes.at(R, I)
+        WHAT IF THIS IS A DREAM A == B
+            I += 1
+            GO ON
+        # A list ends here.
+        WHAT IF THIS IS A DREAM A == 93 || B == 93
+            TAKE IT BACK A == 93
+        WHAT IF THIS IS A DREAM A != 91 && B != 91
+            TAKE IT BACK A < B
+        WHAT IF THIS IS A DREAM A == 91
+            R = WRAP(R, I)
+        I GUESS NOT
+            L = WRAP(L, I)
+    TAKE IT BACK NEGATIVE
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PACKETS = PARSE(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = 0
+    REPEAT I * 2 < list.length(PACKETS)
+        WHAT IF THIS IS A DREAM ORDERED(PACKETS[I * 2], PACKETS[I * 2 + 1])
+            SUM += I + 1
+        I += 1
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL FIRST = 1
+    LIQUID METAL SECOND = 2
+    REPEAT PACKET in PARSE(DATA)
+        WHAT IF THIS IS A DREAM ORDERED(PACKET, bytes.encode("[[2]]"))
+            FIRST += 1
+        WHAT IF THIS IS A DREAM ORDERED(PACKET, bytes.encode("[[6]]"))
+            SECOND += 1
+    TAKE IT BACK FIRST * SECOND
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

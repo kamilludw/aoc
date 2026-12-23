@@ -1,0 +1,80 @@
+# https://adventofcode.com/2022/day/18
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Cubes as X * 10000 + Y * 100 + Z, moved 1 along every axis to leave room for
+# air on each side.
+LEARN IT WELL PARSE(DATA: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.split(LINE, ",").map(NUMBER)
+        OUT = list.append(OUT, N[0] * 10000 + N[1] * 100 + N[2] + 10101)
+    TAKE IT BACK OUT
+
+LEARN IT WELL SIDES(CUBE: int) [int]
+    TAKE IT BACK [CUBE - 1, CUBE + 1, CUBE - 100, CUBE + 100, CUBE - 10000, CUBE + 10000]
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE CUBES = PARSE(DATA)
+    LIQUID METAL LAVA: {int} = {}
+    REPEAT CUBE in CUBES
+        LAVA = set.add(LAVA, CUBE)
+    LIQUID METAL COUNT = 0
+    REPEAT CUBE in CUBES
+        REPEAT SIDE in SIDES(CUBE)
+            WHAT IF THIS IS A DREAM !set.contains(LAVA, SIDE)
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+# Flood the air around the droplet and count the sides it reaches.
+# space: O(v) v = volume of the box around the droplet
+# time:  O(v)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL LAVA: {int} = {}
+    LIQUID METAL SIZE = 0
+    REPEAT CUBE in PARSE(DATA)
+        LAVA = set.add(LAVA, CUBE)
+        REPEAT N in [CUBE / 10000, CUBE / 100 % 100, CUBE % 100]
+            WHAT IF THIS IS A DREAM N + 1 > SIZE
+                SIZE = N + 1
+    LIQUID METAL SEEN = {0}
+    LIQUID METAL AIR = [0]
+    LIQUID METAL COUNT = 0
+    LIQUID METAL I = 0
+    REPEAT I < list.length(AIR)
+        STAY HERE AT = AIR[I]
+        I += 1
+        REPEAT D in SIDES(0)
+            STAY HERE TO = AT + D
+            WHAT IF THIS IS A DREAM set.contains(LAVA, TO)
+                COUNT += 1
+                GO ON
+            # Stepping below 0 on any axis gives a coordinate of 99.
+            WHAT IF THIS IS A DREAM TO < 0 || TO / 10000 > SIZE || TO / 100 % 100 > SIZE || TO % 100 > SIZE || set.contains(SEEN, TO)
+                GO ON
+            SEEN = set.add(SEEN, TO)
+            AIR = list.append(AIR, TO)
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

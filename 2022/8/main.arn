@@ -1,0 +1,64 @@
+# https://adventofcode.com/2022/day/8
+
+# The map keeps its newlines, so moving down adds WIDTH.
+LEARN IT WELL SIDES(DATA: string) [int]
+    STAY HERE WIDTH = string.length(string.cut(DATA, "\n")[0]) + 1
+    TAKE IT BACK [1, -1, WIDTH, -WIDTH]
+
+# How many trees can be seen from AT going one way, and whether the view reaches
+# the edge.
+LEARN IT WELL VIEW(MAP: bytes, AT: int, SIDE: int) (int, bool)
+    LIQUID METAL COUNT = 0
+    LIQUID METAL TO = AT + SIDE
+    REPEAT TO >= 0 && TO < bytes.length(MAP) && bytes.at(MAP, TO) != 10
+        COUNT += 1
+        WHAT IF THIS IS A DREAM bytes.at(MAP, TO) >= bytes.at(MAP, AT)
+            TAKE IT BACK COUNT, NEGATIVE
+        TO += SIDE
+    TAKE IT BACK COUNT, AFFIRMATIVE
+
+# space: O(w*h)
+# time:  O(w*h*max(w,h))
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE MAP = bytes.encode(DATA)
+    STAY HERE WAYS = SIDES(DATA)
+    LIQUID METAL COUNT = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(MAP)
+        LIQUID METAL SEEN = NEGATIVE
+        REPEAT SIDE in WAYS
+            STAY HERE _, EDGE = VIEW(MAP, AT, SIDE)
+            SEEN = SEEN || EDGE
+        WHAT IF THIS IS A DREAM SEEN && bytes.at(MAP, AT) != 10
+            COUNT += 1
+        AT += 1
+    TAKE IT BACK COUNT
+
+# space: O(w*h)
+# time:  O(w*h*max(w,h))
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE MAP = bytes.encode(DATA)
+    STAY HERE WAYS = SIDES(DATA)
+    LIQUID METAL BEST = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(MAP)
+        LIQUID METAL SCORE = 1
+        REPEAT SIDE in WAYS
+            STAY HERE TREES, _ = VIEW(MAP, AT, SIDE)
+            SCORE *= TREES
+        WHAT IF THIS IS A DREAM SCORE > BEST && bytes.at(MAP, AT) != 10
+            BEST = SCORE
+        AT += 1
+    TAKE IT BACK BEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

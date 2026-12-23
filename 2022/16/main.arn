@@ -1,0 +1,161 @@
+# https://adventofcode.com/2022/day/16
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The valves worth opening, then AA. TRIPS has the minutes between every two of
+# them.
+WHAT'S IN THIS VOLCANO
+    FLOWS: [int]
+    TRIPS: [int]
+
+# Valve AA has flow rate=0; tunnels lead to valves DD, II, BB
+LEARN IT WELL PARSE(DATA: string) VOLCANO
+    STAY HERE LINES = string.split(DATA, "\n")
+    LIQUID METAL IDS: {string: int} = {}
+    REPEAT I, LINE in LINES
+        IDS = map.put(IDS, string.fields(LINE)[1], I)
+    LIQUID METAL FLOWS: [int] = []
+    LIQUID METAL PICKS: [int] = []
+    LIQUID METAL DIST: [int] = []
+    LIQUID METAL AA = 0
+    REPEAT I, LINE in LINES
+        STAY HERE W = string.fields(string.replace(string.replace(LINE, ",", ""), ";", ""))
+        STAY HERE FLOW = NUMBER(string.cut(W[4], "=")[1])
+        WHAT IF THIS IS A DREAM FLOW > 0
+            FLOWS = list.append(FLOWS, FLOW)
+            PICKS = list.append(PICKS, I)
+        WHAT IF THIS IS A DREAM W[1] == "AA"
+            AA = I
+        LIQUID METAL NEAR: {int} = {}
+        REPEAT NAME in W[9..list.length(W)]
+            STAY HERE ID = IDS[NAME]
+            WHAT IF THIS IS A DREAM ID != NO CHANCE
+                NEAR = set.add(NEAR, ID)
+        LIQUID METAL TO = 0
+        REPEAT TO < list.length(LINES)
+            WHAT IF THIS IS A DREAM TO == I
+                DIST = list.append(DIST, 0)
+                TO += 1
+                GO ON
+            WHAT IF THIS IS A DREAM set.contains(NEAR, TO)
+                DIST = list.append(DIST, 1)
+            I GUESS NOT
+                DIST = list.append(DIST, 1000)
+            TO += 1
+    PICKS = list.append(PICKS, AA)
+    DIST = SHORTEST(DIST, list.length(LINES))
+    LIQUID METAL TRIPS: [int] = []
+    REPEAT FROM in PICKS
+        REPEAT TO in PICKS
+            TRIPS = list.append(TRIPS, DIST[FROM * list.length(LINES) + TO])
+    TAKE IT BACK VOLCANO(FLOWS = FLOWS, TRIPS = TRIPS)
+
+# Floyd-Warshall.
+LEARN IT WELL SHORTEST(DIRECT: [int], SIZE: int) [int]
+    LIQUID METAL DIST = DIRECT
+    LIQUID METAL VIA = 0
+    REPEAT VIA < SIZE
+        LIQUID METAL NEXT: [int] = []
+        REPEAT I, D in DIST
+            STAY HERE DETOUR = DIST[I / SIZE * SIZE + VIA] + DIST[VIA * SIZE + I % SIZE]
+            WHAT IF THIS IS A DREAM DETOUR < D
+                NEXT = list.append(NEXT, DETOUR)
+            I GUESS NOT
+                NEXT = list.append(NEXT, D)
+        DIST = NEXT
+        VIA += 1
+    TAKE IT BACK DIST
+
+# Just after opening valve AT. OPENED has a bit for each valve and PRESSURE is
+# what they release by the end.
+WHAT'S IN THIS STATE
+    AT: int
+    LEFT: int
+    OPENED: int
+    PRESSURE: int
+
+LEARN IT WELL ZEROS(SIZE: int) bytes
+    LIQUID METAL B = bytes.fromInt(0)
+    REPEAT bytes.length(B) < SIZE
+        B = bytes.concat(B, B)
+    TAKE IT BACK B
+
+# The most pressure from opening exactly each set of valves in MINUTES, in 2
+# bytes each.
+LEARN IT WELL EXACT(V: VOLCANO, MINUTES: int) bytes
+    STAY HERE SIZE = list.length(V.FLOWS)
+    LIQUID METAL BEST = ZEROS(int.rotateLeft(2, SIZE))
+    LIQUID METAL FRONTIER = [STATE(AT = SIZE, LEFT = MINUTES, OPENED = 0, PRESSURE = 0)]
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [STATE] = []
+        REPEAT S in FRONTIER
+            STAY HERE OLD = bytes.readLE(BEST, S.OPENED * 2, 2)
+            WHAT IF THIS IS A DREAM OLD != NO CHANCE && S.PRESSURE > OLD
+                STAY HERE BETTER = bytes.writeLE(BEST, S.OPENED * 2, 2, S.PRESSURE)
+                WHAT IF THIS IS A DREAM BETTER != NO CHANCE
+                    BEST = BETTER
+            REPEAT TO, FLOW in V.FLOWS
+                STAY HERE LEFT = S.LEFT - V.TRIPS[S.AT * (SIZE + 1) + TO] - 1
+                STAY HERE BIT = int.rotateLeft(1, TO)
+                WHAT IF THIS IS A DREAM LEFT > 0 && S.OPENED / BIT % 2 == 0
+                    NEXT = list.append(NEXT, STATE(AT = TO, LEFT = LEFT, OPENED = S.OPENED + BIT, PRESSURE = S.PRESSURE + FLOW * LEFT))
+        FRONTIER = NEXT
+    TAKE IT BACK BEST
+
+# The same from opening any of each set of valves.
+LEARN IT WELL UP_TO(BEST: bytes) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < bytes.length(BEST) / 2
+        STAY HERE N = bytes.readLE(BEST, list.length(OUT) * 2, 2)
+        WHAT IF THIS IS A DREAM N != NO CHANCE
+            OUT = list.append(OUT, N)
+    LIQUID METAL BIT = 1
+    REPEAT BIT < list.length(OUT)
+        LIQUID METAL NEXT: [int] = []
+        REPEAT I, N in OUT
+            WHAT IF THIS IS A DREAM I / BIT % 2 == 1 && OUT[I - BIT] > N
+                NEXT = list.append(NEXT, OUT[I - BIT])
+            I GUESS NOT
+                NEXT = list.append(NEXT, N)
+        OUT = NEXT
+        BIT *= 2
+    TAKE IT BACK OUT
+
+# space: O(s + 2^v) s = orders to open valves in, v = useful valves
+# time:  O(s*v + 2^v*v)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE BEST = UP_TO(EXACT(PARSE(DATA), 30))
+    TAKE IT BACK BEST[list.length(BEST) - 1]
+
+# The elephant gets the valves that we don't.
+# space: O(s + 2^v)
+# time:  O(s*v + 2^v*v)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE BEST = UP_TO(EXACT(PARSE(DATA), 26))
+    LIQUID METAL MOST = 0
+    REPEAT I, N in BEST
+        STAY HERE BOTH = N + BEST[list.length(BEST) - 1 - I]
+        WHAT IF THIS IS A DREAM BOTH > MOST
+            MOST = BOTH
+    TAKE IT BACK MOST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

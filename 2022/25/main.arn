@@ -1,0 +1,37 @@
+# https://adventofcode.com/2022/day/25
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL DECIMAL(SNAFU: string) int
+    LIQUID METAL N = 0
+    REPEAT DIGIT in string.split(SNAFU, "")
+        STAY HERE VALUE = string.search("=-012", DIGIT)
+        WHAT IF THIS IS A DREAM VALUE == NO CHANCE
+            TAKE IT BACK FAIL("bad digit")
+        N = N * 5 + VALUE - 2
+    TAKE IT BACK N
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    LIQUID METAL N = string.split(DATA, "\n").fold(0, (SUM: int, LINE: string) int => SUM + DECIMAL(LINE))
+    LIQUID METAL OUT = ""
+    REPEAT N > 0
+        # Digits run from -2, so 3 and 4 carry one.
+        OUT = "{["0", "1", "2", "=", "-"][N % 5]}{OUT}"
+        N = (N + 2) / 5
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

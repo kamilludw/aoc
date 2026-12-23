@@ -1,0 +1,121 @@
+# https://adventofcode.com/2022/day/15
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# A sensor at X, Y rules out everything up to REACH away, BEACON_X, BEACON_Y
+# being as far as that.
+WHAT'S IN THIS SENSOR
+    X: int
+    Y: int
+    BEACON_X: int
+    BEACON_Y: int
+    REACH: int
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# Sensor at x=2, y=18: closest beacon is at x=-2, y=15
+LEARN IT WELL PARSE(DATA: string) [SENSOR]
+    LIQUID METAL OUT: [SENSOR] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        LIQUID METAL N: [int] = []
+        REPEAT PART in string.split(string.replace(string.replace(LINE, ",", " "), ":", " "), "=")
+            STAY HERE V = int.parse(string.split(PART, " ")[0])
+            WHAT IF THIS IS A DREAM V != NO CHANCE
+                N = list.append(N, V)
+        OUT = list.append(OUT, SENSOR(X = N[0], Y = N[1], BEACON_X = N[2], BEACON_Y = N[3], REACH = ABS(N[0] - N[2]) + ABS(N[1] - N[3])))
+    TAKE IT BACK OUT
+
+# The part of a row that a sensor rules out.
+WHAT'S IN THIS SPAN
+    LOW: int
+    HIGH: int
+
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE ROW = 2000000
+    LIQUID METAL SPANS: [SPAN] = []
+    LIQUID METAL IDS: [int] = []
+    LIQUID METAL BEACONS: {int} = {}
+    REPEAT S in PARSE(DATA)
+        STAY HERE HALF = S.REACH - ABS(S.Y - ROW)
+        WHAT IF THIS IS A DREAM HALF >= 0
+            IDS = list.append(IDS, list.length(IDS))
+            SPANS = list.append(SPANS, SPAN(LOW = S.X - HALF, HIGH = S.X + HALF))
+        WHAT IF THIS IS A DREAM S.BEACON_Y == ROW
+            BEACONS = set.add(BEACONS, S.BEACON_X)
+    LIQUID METAL COUNT = -set.length(BEACONS)
+    LIQUID METAL FROM = -1000000000
+    # Only an immutable list can be used while sorting.
+    STAY HERE ALL = SPANS
+    REPEAT ID in IDS.sortby((I: int) int => ALL[I].LOW)
+        STAY HERE S = ALL[ID]
+        WHAT IF THIS IS A DREAM S.LOW > FROM
+            FROM = S.LOW
+        WHAT IF THIS IS A DREAM S.HIGH >= FROM
+            COUNT += S.HIGH - FROM + 1
+            FROM = S.HIGH + 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL SIZE() int
+    TAKE IT BACK 4000000
+
+LEARN IT WELL IS_GAP(SENSORS: [SENSOR], X: int, Y: int) bool
+    WHAT IF THIS IS A DREAM X < 0 || X > SIZE() || Y < 0 || Y > SIZE()
+        TAKE IT BACK NEGATIVE
+    REPEAT S in SENSORS
+        WHAT IF THIS IS A DREAM ABS(S.X - X) + ABS(S.Y - Y) <= S.REACH
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# Sensors rule out diamonds, whose sides follow diagonals. As the gap is a single
+# spot, both its diagonals run 1 or 2 past such a side, unless it is at the edge
+# of the square, where one does.
+# space: O(n)
+# time:  O(n^3)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE SENSORS = PARSE(DATA)
+    # Values of X + Y and X - Y.
+    LIQUID METAL SUMS: [int] = []
+    LIQUID METAL DIFFS: [int] = []
+    REPEAT S in SENSORS
+        REPEAT D in [S.REACH + 1, S.REACH + 2, -S.REACH - 1, -S.REACH - 2]
+            SUMS = list.append(SUMS, S.X + S.Y + D)
+            DIFFS = list.append(DIFFS, S.X - S.Y + D)
+    REPEAT SUM in SUMS
+        REPEAT DIFF in DIFFS
+            STAY HERE X = (SUM + DIFF) / 2
+            WHAT IF THIS IS A DREAM IS_GAP(SENSORS, X, SUM - X)
+                TAKE IT BACK X * 4000000 + SUM - X
+        REPEAT X in [0, SIZE(), SUM, SUM - SIZE()]
+            WHAT IF THIS IS A DREAM IS_GAP(SENSORS, X, SUM - X)
+                TAKE IT BACK X * 4000000 + SUM - X
+    REPEAT DIFF in DIFFS
+        REPEAT X in [0, SIZE(), DIFF, DIFF + SIZE()]
+            WHAT IF THIS IS A DREAM IS_GAP(SENSORS, X, X - DIFF)
+                TAKE IT BACK X * 4000000 + X - DIFF
+    TAKE IT BACK FAIL("no gap")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

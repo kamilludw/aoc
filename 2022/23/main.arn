@@ -1,0 +1,101 @@
+# https://adventofcode.com/2022/day/23
+
+# Elves as ROW * 10000 + COL. The input starts 1000 from both axes, so elves
+# can spread any way.
+LEARN IT WELL PARSE(DATA: string) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT ROW, LINE in string.split(DATA, "\n")
+        REPEAT COL, TILE in string.codePoints(LINE)
+            WHAT IF THIS IS A DREAM TILE == 35
+                OUT = list.append(OUT, (ROW + 1000) * 10000 + COL + 1000)
+    TAKE IT BACK OUT
+
+LEARN IT WELL TO_SET(ELVES: [int]) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT AT in ELVES
+        OUT = set.add(OUT, AT)
+    TAKE IT BACK OUT
+
+# Where the elf at AT wants to be.
+LEARN IT WELL PROPOSAL(TAKEN: {int}, AT: int, ROUND: int) int
+    STAY HERE NW = set.contains(TAKEN, AT - 10001)
+    STAY HERE N = set.contains(TAKEN, AT - 10000)
+    STAY HERE NE = set.contains(TAKEN, AT - 9999)
+    STAY HERE W = set.contains(TAKEN, AT - 1)
+    STAY HERE E = set.contains(TAKEN, AT + 1)
+    STAY HERE SW = set.contains(TAKEN, AT + 9999)
+    STAY HERE S = set.contains(TAKEN, AT + 10000)
+    STAY HERE SE = set.contains(TAKEN, AT + 10001)
+    WHAT IF THIS IS A DREAM !(NW || N || NE || W || E || SW || S || SE)
+        TAKE IT BACK AT
+    LIQUID METAL TURN = ROUND
+    REPEAT TURN < ROUND + 4
+        STAY HERE SIDE = TURN % 4
+        WHAT IF THIS IS A DREAM SIDE == 0 && !(NW || N || NE)
+            TAKE IT BACK AT - 10000
+        WHAT IF THIS IS A DREAM SIDE == 1 && !(SW || S || SE)
+            TAKE IT BACK AT + 10000
+        WHAT IF THIS IS A DREAM SIDE == 2 && !(NW || W || SW)
+            TAKE IT BACK AT - 1
+        WHAT IF THIS IS A DREAM SIDE == 3 && !(NE || E || SE)
+            TAKE IT BACK AT + 1
+        TURN += 1
+    TAKE IT BACK AT
+
+# Everyone after a round, and whether anyone moved.
+LEARN IT WELL SPREAD(ELVES: [int], ROUND: int) ([int], bool)
+    STAY HERE TAKEN = TO_SET(ELVES)
+    LIQUID METAL MOVED = NEGATIVE
+    LIQUID METAL OUT: [int] = []
+    REPEAT AT in ELVES
+        STAY HERE TO = PROPOSAL(TAKEN, AT, ROUND)
+        # Only an elf facing this one can want the same place.
+        STAY HERE RIVAL = TO + TO - AT
+        WHAT IF THIS IS A DREAM TO == AT || set.contains(TAKEN, RIVAL) && PROPOSAL(TAKEN, RIVAL, ROUND) == TO
+            OUT = list.append(OUT, AT)
+        I GUESS NOT
+            OUT = list.append(OUT, TO)
+            MOVED = AFFIRMATIVE
+    TAKE IT BACK OUT, MOVED
+
+# How many different values there are from the lowest to the highest.
+LEARN IT WELL RANGE(XS: [int]) int
+    STAY HERE SORTED = XS.sortby((X: int) int => X)
+    TAKE IT BACK SORTED[list.length(SORTED) - 1] - SORTED[0] + 1
+
+# space: O(n) n = elves
+# time:  O(n log n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL ELVES = PARSE(DATA)
+    LIQUID METAL ROUND = 0
+    REPEAT ROUND < 10
+        STAY HERE NEXT, _ = SPREAD(ELVES, ROUND)
+        ELVES = NEXT
+        ROUND += 1
+    STAY HERE HEIGHT = RANGE(ELVES.map((AT: int) int => AT / 10000))
+    TAKE IT BACK HEIGHT * RANGE(ELVES.map((AT: int) int => AT % 10000)) - list.length(ELVES)
+
+# space: O(n)
+# time:  O(rounds * n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL ELVES = PARSE(DATA)
+    LIQUID METAL ROUND = 0
+    LIQUID METAL MOVING = AFFIRMATIVE
+    REPEAT MOVING
+        STAY HERE NEXT, MOVED = SPREAD(ELVES, ROUND)
+        ELVES = NEXT
+        MOVING = MOVED
+        ROUND += 1
+    TAKE IT BACK ROUND
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

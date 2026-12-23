@@ -1,0 +1,121 @@
+# https://adventofcode.com/2022/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# FACING counts from 0: right, down, left, up.
+WHAT'S IN THIS POS
+    ROW: int
+    COL: int
+    FACING: int
+
+LEARN IT WELL TILE(BOARD: [bytes], P: POS) int
+    WHAT IF THIS IS A DREAM P.ROW < 0 || P.ROW >= list.length(BOARD) || P.COL < 0 || P.COL >= bytes.length(BOARD[P.ROW])
+        TAKE IT BACK 32
+    TAKE IT BACK bytes.at(BOARD[P.ROW], P.COL)
+
+LEARN IT WELL AHEAD(P: POS) POS
+    TAKE IT BACK POS(ROW = P.ROW + [0, 1, 0, -1][P.FACING], COL = P.COL + [1, 0, -1, 0][P.FACING], FACING = P.FACING)
+
+LEARN IT WELL TURN(P: POS, QUARTERS: int) POS
+    TAKE IT BACK POS(ROW = P.ROW, COL = P.COL, FACING = (P.FACING + QUARTERS) % 4)
+
+# The far end of the row or column.
+LEARN IT WELL ACROSS(BOARD: [bytes], P: POS) POS
+    LIQUID METAL AT = TURN(P, 2)
+    REPEAT TILE(BOARD, AHEAD(AT)) != 32
+        AT = AHEAD(AT)
+    TAKE IT BACK TURN(AT, 2)
+
+# Where stepping off the net at P leads on the cube. Every input has this net,
+# with faces 50 wide:
+#   .AB
+#   .C.
+#   DE.
+#   F..
+LEARN IT WELL ROUND_EDGE(P: POS) POS
+    WHAT IF THIS IS A DREAM P.FACING == 0
+        WHAT IF THIS IS A DREAM P.ROW < 50
+            TAKE IT BACK POS(ROW = 149 - P.ROW, COL = 99, FACING = 2)
+        WHAT IF THIS IS A DREAM P.ROW < 100
+            TAKE IT BACK POS(ROW = 49, COL = P.ROW + 50, FACING = 3)
+        WHAT IF THIS IS A DREAM P.ROW < 150
+            TAKE IT BACK POS(ROW = 149 - P.ROW, COL = 149, FACING = 2)
+        TAKE IT BACK POS(ROW = 149, COL = P.ROW - 100, FACING = 3)
+    WHAT IF THIS IS A DREAM P.FACING == 1
+        WHAT IF THIS IS A DREAM P.COL < 50
+            TAKE IT BACK POS(ROW = 0, COL = P.COL + 100, FACING = 1)
+        WHAT IF THIS IS A DREAM P.COL < 100
+            TAKE IT BACK POS(ROW = P.COL + 100, COL = 49, FACING = 2)
+        TAKE IT BACK POS(ROW = P.COL - 50, COL = 99, FACING = 2)
+    WHAT IF THIS IS A DREAM P.FACING == 2
+        WHAT IF THIS IS A DREAM P.ROW < 50
+            TAKE IT BACK POS(ROW = 149 - P.ROW, COL = 0, FACING = 0)
+        WHAT IF THIS IS A DREAM P.ROW < 100
+            TAKE IT BACK POS(ROW = 100, COL = P.ROW - 50, FACING = 1)
+        WHAT IF THIS IS A DREAM P.ROW < 150
+            TAKE IT BACK POS(ROW = 149 - P.ROW, COL = 50, FACING = 0)
+        TAKE IT BACK POS(ROW = 0, COL = P.ROW - 100, FACING = 1)
+    WHAT IF THIS IS A DREAM P.COL < 50
+        TAKE IT BACK POS(ROW = P.COL + 50, COL = 50, FACING = 0)
+    WHAT IF THIS IS A DREAM P.COL < 100
+        TAKE IT BACK POS(ROW = P.COL + 100, COL = 0, FACING = 0)
+    TAKE IT BACK POS(ROW = 199, COL = P.COL - 100, FACING = 3)
+
+LEARN IT WELL PASSWORD(DATA: string, CUBE: bool) int
+    STAY HERE HALVES = string.cut(DATA, "\n\n")
+    LIQUID METAL BOARD: [bytes] = []
+    REPEAT LINE in string.split(HALVES[0], "\n")
+        BOARD = list.append(BOARD, bytes.encode(LINE))
+    LIQUID METAL AT = POS(ROW = 0, COL = 0, FACING = 0)
+    REPEAT TILE(BOARD, AT) != 46
+        AT = AHEAD(AT)
+    REPEAT WORD in string.fields(string.replace(string.replace(HALVES[1], "L", " L "), "R", " R "))
+        WHAT IF THIS IS A DREAM WORD == "L"
+            AT = TURN(AT, 3)
+            GO ON
+        WHAT IF THIS IS A DREAM WORD == "R"
+            AT = TURN(AT, 1)
+            GO ON
+        LIQUID METAL STEPS = NUMBER(WORD)
+        REPEAT STEPS > 0
+            LIQUID METAL TO = AHEAD(AT)
+            WHAT IF THIS IS A DREAM TILE(BOARD, TO) == 32 && CUBE
+                TO = ROUND_EDGE(AT)
+            WHAT IF THIS IS A DREAM TILE(BOARD, TO) == 32
+                TO = ACROSS(BOARD, AT)
+            WHAT IF THIS IS A DREAM TILE(BOARD, TO) == 35
+                ABORT MISSION
+            AT = TO
+            STEPS -= 1
+    TAKE IT BACK 1000 * (AT.ROW + 1) + 4 * (AT.COL + 1) + AT.FACING
+
+# space: O(n)
+# time:  O(n + steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PASSWORD(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(n + steps)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK PASSWORD(DATA, AFFIRMATIVE)
+
+# The input stays untrimmed because the board starts with spaces.
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,45 @@
+# https://adventofcode.com/2022/day/6
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# How many letters it takes until the last SIZE are all different.
+LEARN IT WELL MARKER(DATA: string, SIZE: int) int
+    STAY HERE B = bytes.encode(DATA)
+    # The letters from START to AT are all different.
+    LIQUID METAL START = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(B)
+        LIQUID METAL I = START
+        REPEAT I < AT
+            WHAT IF THIS IS A DREAM bytes.at(B, I) == bytes.at(B, AT)
+                START = I + 1
+            I += 1
+        AT += 1
+        WHAT IF THIS IS A DREAM AT - START == SIZE
+            TAKE IT BACK AT
+    TAKE IT BACK FAIL("no marker")
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK MARKER(DATA, 4)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK MARKER(DATA, 14)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

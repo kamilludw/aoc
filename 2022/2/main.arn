@@ -1,0 +1,36 @@
+# https://adventofcode.com/2022/day/2
+
+# Shapes and outcomes count from 0: rock, paper, scissors and lose, draw, win.
+LEARN IT WELL P1_ROUND(LINE: string) int
+    STAY HERE B = bytes.encode(LINE)
+    STAY HERE THEM = bytes.at(B, 0) - 65
+    STAY HERE ME = bytes.at(B, 2) - 88
+    TAKE IT BACK ME + 1 + (ME - THEM + 4) % 3 * 3
+
+LEARN IT WELL P2_ROUND(LINE: string) int
+    STAY HERE B = bytes.encode(LINE)
+    STAY HERE THEM = bytes.at(B, 0) - 65
+    STAY HERE OUTCOME = bytes.at(B, 2) - 88
+    TAKE IT BACK (THEM + OUTCOME + 2) % 3 + 1 + OUTCOME * 3
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK string.split(DATA, "\n").fold(0, (SUM: int, LINE: string) int => SUM + P1_ROUND(LINE))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK string.split(DATA, "\n").fold(0, (SUM: int, LINE: string) int => SUM + P2_ROUND(LINE))
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

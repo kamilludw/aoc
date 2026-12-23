@@ -1,0 +1,60 @@
+# https://adventofcode.com/2022/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The value of X during each cycle.
+LEARN IT WELL RUN(DATA: string) [int]
+    LIQUID METAL X = 1
+    LIQUID METAL OUT: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        OUT = list.append(OUT, X)
+        WHAT IF THIS IS A DREAM LINE != "noop"
+            OUT = list.append(OUT, X)
+            X += NUMBER(string.fields(LINE)[1])
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT I, X in RUN(DATA)
+        WHAT IF THIS IS A DREAM I < 220 && I % 40 == 19
+            SUM += (I + 1) * X
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    LIQUID METAL OUT = ""
+    REPEAT I, X in RUN(DATA)
+        STAY HERE COL = I % 40
+        WHAT IF THIS IS A DREAM I == 240
+            ABORT MISSION
+        WHAT IF THIS IS A DREAM COL == 0
+            OUT = "{OUT}\n"
+        WHAT IF THIS IS A DREAM COL >= X - 1 && COL <= X + 1
+            OUT = "{OUT}#"
+        I GUESS NOT
+            OUT = "{OUT} "
+    TAKE IT BACK OUT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

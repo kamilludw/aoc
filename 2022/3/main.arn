@@ -1,0 +1,53 @@
+# https://adventofcode.com/2022/day/3
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The priority of the one item type in all three.
+LEARN IT WELL SHARED(A: bytes, B: bytes, C: bytes) int
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(A)
+        STAY HERE ITEM = bytes.slice(A, I, I + 1)
+        WHAT IF THIS IS A DREAM bytes.search(B, ITEM) != NO CHANCE && bytes.search(C, ITEM) != NO CHANCE
+            STAY HERE LETTER = bytes.at(A, I)
+            WHAT IF THIS IS A DREAM LETTER >= 97
+                TAKE IT BACK LETTER - 96
+            TAKE IT BACK LETTER - 38
+        I += 1
+    TAKE IT BACK FAIL("nothing shared")
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE B = bytes.encode(LINE)
+        STAY HERE HALF = bytes.length(B) / 2
+        STAY HERE REST = bytes.slice(B, HALF, HALF * 2)
+        SUM += SHARED(bytes.slice(B, 0, HALF), REST, REST)
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE LINES = string.split(DATA, "\n")
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = 0
+    REPEAT I + 2 < list.length(LINES)
+        SUM += SHARED(bytes.encode(LINES[I]), bytes.encode(LINES[I + 1]), bytes.encode(LINES[I + 2]))
+        I += 3
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

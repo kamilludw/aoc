@@ -1,0 +1,101 @@
+# https://adventofcode.com/2022/day/14
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# FILLED holds X + Y * 1000 of everything solid. No rock is below row DEEPEST.
+WHAT'S IN THIS CAVE
+    FILLED: {int}
+    DEEPEST: int
+
+LEARN IT WELL MIN(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# 498,4 -> 498,6 -> 496,6
+LEARN IT WELL PARSE(DATA: string) CAVE
+    LIQUID METAL FILLED: {int} = {}
+    LIQUID METAL DEEPEST = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE N = string.split(string.replace(LINE, " -> ", ","), ",").map(NUMBER)
+        LIQUID METAL I = 0
+        REPEAT I + 3 < list.length(N)
+            STAY HERE RIGHT = N[I] + N[I + 2] - MIN(N[I], N[I + 2])
+            STAY HERE BOTTOM = N[I + 1] + N[I + 3] - MIN(N[I + 1], N[I + 3])
+            LIQUID METAL Y = MIN(N[I + 1], N[I + 3])
+            REPEAT Y <= BOTTOM
+                LIQUID METAL X = MIN(N[I], N[I + 2])
+                REPEAT X <= RIGHT
+                    FILLED = set.add(FILLED, X + Y * 1000)
+                    X += 1
+                Y += 1
+            DEEPEST = DEEPEST + BOTTOM - MIN(DEEPEST, BOTTOM)
+            I += 2
+    TAKE IT BACK CAVE(FILLED = FILLED, DEEPEST = DEEPEST)
+
+# Where sand at AT falls next, or AT if it rests there.
+LEARN IT WELL FALL(FILLED: {int}, AT: int) int
+    REPEAT TO in [AT + 1000, AT + 999, AT + 1001]
+        WHAT IF THIS IS A DREAM !set.contains(FILLED, TO)
+            TAKE IT BACK TO
+    TAKE IT BACK AT
+
+# space: O(n) n = rock and sand
+# time:  O(n * depth)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE C = PARSE(DATA)
+    LIQUID METAL FILLED = C.FILLED
+    LIQUID METAL COUNT = 0
+    LIQUID METAL AT = 500
+    REPEAT AT / 1000 <= C.DEEPEST && !set.contains(FILLED, 500)
+        STAY HERE TO = FALL(FILLED, AT)
+        WHAT IF THIS IS A DREAM TO != AT
+            AT = TO
+            GO ON
+        FILLED = set.add(FILLED, AT)
+        COUNT += 1
+        AT = 500
+    TAKE IT BACK COUNT
+
+# In the end sand fills every free spot below other sand, straight or
+# diagonally, so fill the cave row by row instead of dropping each unit.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE C = PARSE(DATA)
+    LIQUID METAL FILLED = C.FILLED
+    LIQUID METAL ROW = [500]
+    LIQUID METAL COUNT = 0
+    LIQUID METAL Y = 0
+    REPEAT Y < C.DEEPEST + 2
+        COUNT += list.length(ROW)
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in ROW
+            REPEAT TO in [AT + 999, AT + 1000, AT + 1001]
+                WHAT IF THIS IS A DREAM !set.contains(FILLED, TO)
+                    FILLED = set.add(FILLED, TO)
+                    NEXT = list.append(NEXT, TO)
+        ROW = NEXT
+        Y += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

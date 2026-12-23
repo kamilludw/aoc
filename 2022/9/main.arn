@@ -1,0 +1,91 @@
+# https://adventofcode.com/2022/day/9
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS POS
+    X: int
+    Y: int
+
+# Everywhere the head goes.
+LEARN IT WELL HEAD(DATA: string) [POS]
+    LIQUID METAL AT = POS(X = 0, Y = 0)
+    LIQUID METAL OUT = [AT]
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(LINE)
+        LIQUID METAL DX = 0
+        LIQUID METAL DY = 0
+        WHAT IF THIS IS A DREAM W[0] == "R"
+            DX = 1
+        WHAT IF THIS IS A DREAM W[0] == "L"
+            DX = -1
+        WHAT IF THIS IS A DREAM W[0] == "U"
+            DY = 1
+        WHAT IF THIS IS A DREAM W[0] == "D"
+            DY = -1
+        LIQUID METAL STEPS = NUMBER(W[1])
+        REPEAT STEPS > 0
+            AT = POS(X = AT.X + DX, Y = AT.Y + DY)
+            OUT = list.append(OUT, AT)
+            STEPS -= 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL SIGN(N: int) int
+    WHAT IF THIS IS A DREAM N > 0
+        TAKE IT BACK 1
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -1
+    TAKE IT BACK 0
+
+# Everywhere the next knot goes.
+LEARN IT WELL FOLLOW(PATH: [POS]) [POS]
+    LIQUID METAL AT = POS(X = 0, Y = 0)
+    LIQUID METAL OUT: [POS] = []
+    REPEAT TO in PATH
+        STAY HERE DX = TO.X - AT.X
+        STAY HERE DY = TO.Y - AT.Y
+        WHAT IF THIS IS A DREAM DX * DX > 1 || DY * DY > 1
+            AT = POS(X = AT.X + SIGN(DX), Y = AT.Y + SIGN(DY))
+        OUT = list.append(OUT, AT)
+    TAKE IT BACK OUT
+
+LEARN IT WELL TAIL_VISITS(DATA: string, KNOTS: int) int
+    LIQUID METAL PATH = HEAD(DATA)
+    LIQUID METAL KNOT = 1
+    REPEAT KNOT < KNOTS
+        PATH = FOLLOW(PATH)
+        KNOT += 1
+    LIQUID METAL SEEN: {int} = {}
+    REPEAT AT in PATH
+        SEEN = set.add(SEEN, AT.X * 100000 + AT.Y)
+    TAKE IT BACK set.length(SEEN)
+
+# space: O(steps)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TAIL_VISITS(DATA, 2)
+
+# space: O(steps)
+# time:  O(steps*k) k = knots
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TAIL_VISITS(DATA, 10)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

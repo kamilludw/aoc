@@ -1,0 +1,62 @@
+# https://adventofcode.com/2022/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL HEIGHT(TILE: int) int
+    WHAT IF THIS IS A DREAM TILE == 83
+        TAKE IT BACK 97
+    WHAT IF THIS IS A DREAM TILE == 69
+        TAKE IT BACK 122
+    TAKE IT BACK TILE
+
+# Fewest steps from E down to S, or to any lowest square. The map keeps its
+# newlines, so moving down adds WIDTH.
+LEARN IT WELL DESCEND(DATA: string, ANY_LOWEST: bool) int
+    STAY HERE MAP = bytes.encode(DATA)
+    STAY HERE WIDTH = string.length(string.cut(DATA, "\n")[0]) + 1
+    STAY HERE START = bytes.search(MAP, bytes.encode("E"))
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK FAIL("no E")
+    LIQUID METAL SEEN = {START}
+    LIQUID METAL FRONTIER = [START]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            STAY HERE TILE = bytes.at(MAP, AT)
+            WHAT IF THIS IS A DREAM TILE == 83 || ANY_LOWEST && TILE == 97
+                TAKE IT BACK STEPS
+            REPEAT TO in [AT + 1, AT - 1, AT + WIDTH, AT - WIDTH]
+                WHAT IF THIS IS A DREAM TO < 0 || TO >= bytes.length(MAP) || set.contains(SEEN, TO)
+                    GO ON
+                WHAT IF THIS IS A DREAM HEIGHT(TILE) - HEIGHT(bytes.at(MAP, TO)) <= 1 && bytes.at(MAP, TO) != 10
+                    SEEN = set.add(SEEN, TO)
+                    NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+        STEPS += 1
+    TAKE IT BACK FAIL("no way down")
+
+# space: O(w*h)
+# time:  O(w*h)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK DESCEND(DATA, NEGATIVE)
+
+# space: O(w*h)
+# time:  O(w*h)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK DESCEND(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

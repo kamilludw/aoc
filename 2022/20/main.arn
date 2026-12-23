@@ -1,0 +1,67 @@
+# https://adventofcode.com/2022/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# MIXED holds the position each number had in the input, in 2 bytes with the top
+# bit set in the first only, so a search cannot match across two of them.
+LEARN IT WELL ENTRY(ID: int) bytes
+    TAKE IT BACK bytes.concat(bytes.fromInt(128 + ID / 128), bytes.fromInt(ID % 128))
+
+LEARN IT WELL POSITION(MIXED: bytes, ID: int) int
+    STAY HERE AT = bytes.search(MIXED, ENTRY(ID))
+    WHAT IF THIS IS A DREAM AT == NO CHANCE
+        TAKE IT BACK FAIL("lost number")
+    TAKE IT BACK AT
+
+LEARN IT WELL DECRYPT(NUMBERS: [int], ROUNDS: int) int
+    STAY HERE SIZE = list.length(NUMBERS)
+    LIQUID METAL MIXED = bytes.encode("")
+    LIQUID METAL ZERO = 0
+    REPEAT I, N in NUMBERS
+        MIXED = bytes.concat(MIXED, ENTRY(I))
+        WHAT IF THIS IS A DREAM N == 0
+            ZERO = I
+    LIQUID METAL ROUND = 0
+    REPEAT ROUND < ROUNDS
+        REPEAT I, N in NUMBERS
+            STAY HERE AT = POSITION(MIXED, I)
+            STAY HERE OTHERS = bytes.concat(bytes.slice(MIXED, 0, AT), bytes.slice(MIXED, AT + 2, SIZE * 2))
+            STAY HERE TO = ((AT / 2 + N) % (SIZE - 1) + SIZE - 1) % (SIZE - 1) * 2
+            MIXED = bytes.concat(bytes.concat(bytes.slice(OTHERS, 0, TO), ENTRY(I)), bytes.slice(OTHERS, TO, SIZE * 2 - 2))
+        ROUND += 1
+    LIQUID METAL SUM = 0
+    REPEAT OFFSET in [1000, 2000, 3000]
+        STAY HERE AT = (POSITION(MIXED, ZERO) / 2 + OFFSET) % SIZE * 2
+        SUM += NUMBERS[(bytes.at(MIXED, AT) - 128) * 128 + bytes.at(MIXED, AT + 1)]
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK DECRYPT(string.fields(DATA).map(NUMBER), 1)
+
+# space: O(n)
+# time:  O(n^2 * rounds)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK DECRYPT(string.fields(DATA).map((S: string) int => NUMBER(S) * 811589153), 10)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

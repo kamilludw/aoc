@@ -1,0 +1,72 @@
+# https://adventofcode.com/2022/day/24
+
+# A valley of ROWS by COLS inside its walls. MAP keeps the walls and newlines.
+WHAT'S IN THIS VALLEY
+    MAP: bytes
+    ROWS: int
+    COLS: int
+
+LEARN IT WELL PARSE(DATA: string) VALLEY
+    STAY HERE LINES = string.split(DATA, "\n")
+    TAKE IT BACK VALLEY(MAP = bytes.encode(DATA), ROWS = list.length(LINES) - 2, COLS = string.length(LINES[0]) - 2)
+
+LEARN IT WELL WRAP(N: int, SIZE: int) int
+    TAKE IT BACK (N % SIZE + SIZE) % SIZE
+
+# Whether no blizzard is there at MINUTE. Each goes round its own row or column,
+# so look back at where one would have started.
+LEARN IT WELL CLEAR(V: VALLEY, ROW: int, COL: int, MINUTE: int) bool
+    STAY HERE STRIDE = V.COLS + 3
+    STAY HERE LEFT = (ROW + 1) * STRIDE + 1
+    WHAT IF THIS IS A DREAM bytes.at(V.MAP, LEFT + WRAP(COL - MINUTE, V.COLS)) == 62 || bytes.at(V.MAP, LEFT + (COL + MINUTE) % V.COLS) == 60
+        TAKE IT BACK NEGATIVE
+    STAY HERE UP = STRIDE + 1 + COL
+    TAKE IT BACK bytes.at(V.MAP, UP + WRAP(ROW - MINUTE, V.ROWS) * STRIDE) != 118 && bytes.at(V.MAP, UP + (ROW + MINUTE) % V.ROWS * STRIDE) != 94
+
+# When we can get to the far side having set off at START. The way in is above
+# the first place and the way out below the last, or the reverse going BACK.
+LEARN IT WELL CROSS(V: VALLEY, START: int, BACK: bool) int
+    STAY HERE LAST = V.ROWS * V.COLS - 1
+    LIQUID METAL FROM = 0
+    LIQUID METAL TO = LAST
+    WHAT IF THIS IS A DREAM BACK
+        FROM = LAST
+        TO = 0
+    # Whether we can be at each place now.
+    LIQUID METAL HERE: [bool] = []
+    REPEAT list.length(HERE) <= LAST
+        HERE = list.append(HERE, NEGATIVE)
+    LIQUID METAL MINUTE = START
+    REPEAT !HERE[TO]
+        MINUTE += 1
+        LIQUID METAL NEXT: [bool] = []
+        REPEAT I, STAYED in HERE
+            STAY HERE COL = I % V.COLS
+            STAY HERE BESIDE = COL > 0 && HERE[I - 1] || COL < V.COLS - 1 && HERE[I + 1]
+            STAY HERE NEAR = STAYED || BESIDE || I >= V.COLS && HERE[I - V.COLS] || I + V.COLS <= LAST && HERE[I + V.COLS]
+            NEXT = list.append(NEXT, (NEAR || I == FROM) && CLEAR(V, I / V.COLS, COL, MINUTE))
+        HERE = NEXT
+    TAKE IT BACK MINUTE + 1
+
+# space: O(w*h)
+# time:  O(minutes*w*h)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK CROSS(PARSE(DATA), 0, NEGATIVE)
+
+# space: O(w*h)
+# time:  O(minutes*w*h)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE V = PARSE(DATA)
+    TAKE IT BACK CROSS(V, CROSS(V, CROSS(V, 0, NEGATIVE), AFFIRMATIVE), NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

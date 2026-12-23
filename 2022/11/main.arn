@@ -1,0 +1,106 @@
+# https://adventofcode.com/2022/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The operation is times MUL plus ADD, or squaring if MUL is 0.
+WHAT'S IN THIS MONKEY
+    ITEMS: [int]
+    MUL: int
+    ADD: int
+    DIVISOR: int
+    YES: int
+    NO: int
+
+LEARN IT WELL LAST_NUMBER(LINE: string) int
+    TAKE IT BACK NUMBER(string.cutLast(LINE, " ")[1])
+
+# Monkey 0:
+#   Starting items: 79, 98
+#   Operation: new = old * 19
+#   Test: divisible by 23
+#     If true: throw to monkey 2
+#     If false: throw to monkey 3
+LEARN IT WELL PARSE(DATA: string) [MONKEY]
+    LIQUID METAL OUT: [MONKEY] = []
+    REPEAT BLOCK in string.split(DATA, "\n\n")
+        STAY HERE L = string.split(BLOCK, "\n")
+        LIQUID METAL MUL = 0
+        LIQUID METAL ADD = 0
+        WHAT IF THIS IS A DREAM string.search(L[2], "+") != NO CHANCE
+            MUL = 1
+            ADD = LAST_NUMBER(L[2])
+        WHAT IF THIS IS A DREAM ADD == 0 && !string.hasSuffix(L[2], "old")
+            MUL = LAST_NUMBER(L[2])
+        STAY HERE ITEMS = string.split(string.cut(L[1], ": ")[1], ", ").map(NUMBER)
+        OUT = list.append(OUT, MONKEY(ITEMS = ITEMS, MUL = MUL, ADD = ADD, DIVISOR = LAST_NUMBER(L[3]), YES = LAST_NUMBER(L[4]), NO = LAST_NUMBER(L[5])))
+    TAKE IT BACK OUT
+
+# Items never affect each other, so follow them one at a time. Working modulo
+# the product of the divisors keeps every test the same.
+LEARN IT WELL BUSINESS(DATA: string, ROUNDS: int, RELIEF: bool) int
+    STAY HERE MONKEYS = PARSE(DATA)
+    LIQUID METAL MOD = 1
+    REPEAT M in MONKEYS
+        MOD *= M.DIVISOR
+    # Who made each inspection.
+    LIQUID METAL HOLDERS: [int] = []
+    REPEAT START, FIRST in MONKEYS
+        REPEAT ITEM in FIRST.ITEMS
+            LIQUID METAL W = ITEM
+            LIQUID METAL AT = START
+            LIQUID METAL ROUND = 0
+            REPEAT ROUND < ROUNDS
+                STAY HERE M = MONKEYS[AT]
+                HOLDERS = list.append(HOLDERS, AT)
+                WHAT IF THIS IS A DREAM M.MUL == 0
+                    W = W * W
+                I GUESS NOT
+                    W = W * M.MUL + M.ADD
+                WHAT IF THIS IS A DREAM RELIEF
+                    W = W / 3
+                I GUESS NOT
+                    W = W % MOD
+                LIQUID METAL TO = M.NO
+                WHAT IF THIS IS A DREAM W % M.DIVISOR == 0
+                    TO = M.YES
+                # A monkey that has had its turn acts again next round.
+                WHAT IF THIS IS A DREAM TO < AT
+                    ROUND += 1
+                AT = TO
+    LIQUID METAL COUNTS: [int] = []
+    REPEAT list.length(COUNTS) < list.length(MONKEYS)
+        STAY HERE ID = list.length(COUNTS)
+        COUNTS = list.append(COUNTS, list.length(HOLDERS.filter((AT: int) bool => AT == ID)))
+    STAY HERE BUSIEST = COUNTS.sortby((N: int) int => -N)
+    TAKE IT BACK BUSIEST[0] * BUSIEST[1]
+
+# space: O(rounds*monkeys*items)
+# time:  O(rounds*monkeys*items)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK BUSINESS(DATA, 20, AFFIRMATIVE)
+
+# space: O(rounds*monkeys*items)
+# time:  O(rounds*monkeys*items)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK BUSINESS(DATA, 10000, NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
