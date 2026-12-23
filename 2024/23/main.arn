@@ -1,0 +1,87 @@
+# https://adventofcode.com/2024/day/23
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Computers are their names read in base 36, which keeps them in alphabetical
+# order. LINKS has A * 1296 + B for each connection, both ways round.
+WHAT'S IN THIS NETWORK
+    COMPUTERS: [int]
+    LINKS: {int}
+
+LEARN IT WELL ID(NAME: string) int
+    STAY HERE N = int.parseBase(NAME, 36)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad name")
+    TAKE IT BACK N
+
+LEARN IT WELL LABEL(COMPUTER: int) string
+    STAY HERE OUT = string.fromIntBase(COMPUTER, 36)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK "{FAIL("bad base")}"
+    TAKE IT BACK OUT
+
+LEARN IT WELL PARSE(DATA: string) NETWORK
+    LIQUID METAL FOUND: {int} = {}
+    LIQUID METAL LINKS: {int} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ENDS = string.split(LINE, "-").map(ID)
+        FOUND = set.add(set.add(FOUND, ENDS[0]), ENDS[1])
+        LINKS = set.add(set.add(LINKS, ENDS[0] * 1296 + ENDS[1]), ENDS[1] * 1296 + ENDS[0])
+    LIQUID METAL COMPUTERS: [int] = []
+    REPEAT COMPUTER in FOUND
+        COMPUTERS = list.append(COMPUTERS, COMPUTER)
+    TAKE IT BACK NETWORK(COMPUTERS = COMPUTERS.sortby((C: int) int => C), LINKS = LINKS)
+
+# The computers in AMONG after place I that are connected to the one there.
+LEARN IT WELL PEERS(LINKS: {int}, AMONG: [int], I: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT PEER in AMONG[I + 1..list.length(AMONG)]
+        WHAT IF THIS IS A DREAM set.contains(LINKS, AMONG[I] * 1296 + PEER)
+            OUT = list.append(OUT, PEER)
+    TAKE IT BACK OUT
+
+# space: O(v + e) v = computers, e = connections
+# time:  O(v^2 + v*d^2) d = connections of a computer
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE N = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT I, A in N.COMPUTERS
+        STAY HERE BS = PEERS(N.LINKS, N.COMPUTERS, I)
+        REPEAT J, B in BS
+            REPEAT C in PEERS(N.LINKS, BS, J)
+                WHAT IF THIS IS A DREAM A / 36 == 29 || B / 36 == 29 || C / 36 == 29
+                    COUNT += 1
+    TAKE IT BACK COUNT
+
+# The largest group that adds some of AMONG to GROUP, or BEST if none is larger.
+# Everything in AMONG is connected to all of GROUP.
+LEARN IT WELL GROW(LINKS: {int}, GROUP: [int], AMONG: [int], BEST: [int]) [int]
+    LIQUID METAL TOP = BEST
+    WHAT IF THIS IS A DREAM list.length(GROUP) > list.length(TOP)
+        TOP = GROUP
+    REPEAT I, NEXT in AMONG
+        WHAT IF THIS IS A DREAM list.length(GROUP) + list.length(AMONG) - I <= list.length(TOP)
+            ABORT MISSION
+        TOP = GROW(LINKS, list.append(GROUP, NEXT), PEERS(LINKS, AMONG, I), TOP)
+    TAKE IT BACK TOP
+
+# space: O(v + e)
+# time:  O(v^2 + v * 2^d) worst case, pruned by the best so far
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE N = PARSE(DATA)
+    TAKE IT BACK string.join(GROW(N.LINKS, [], N.COMPUTERS, []).map(LABEL), ",")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

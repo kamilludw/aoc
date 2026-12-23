@@ -1,0 +1,78 @@
+# https://adventofcode.com/2024/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# The cells of the track in the order the race reaches them. Times are places in
+# the lists, as the track never forks.
+WHAT'S IN THIS TRACK
+    ROWS: [int]
+    COLS: [int]
+
+LEARN IT WELL PARSE(DATA: string) TRACK
+    STAY HERE CELLS = string.codePoints(DATA)
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    STAY HERE START = string.search(DATA, "S")
+    LIQUID METAL ROWS: [int] = []
+    LIQUID METAL COLS: [int] = []
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK TRACK(ROWS = [FAIL("no start")], COLS = COLS)
+    LIQUID METAL AT: int = START
+    LIQUID METAL LAST = -1
+    REPEAT
+        ROWS = list.append(ROWS, AT / WIDTH)
+        COLS = list.append(COLS, AT % WIDTH)
+        LIQUID METAL NEXT = -1
+        REPEAT TO in [AT - WIDTH, AT + WIDTH, AT - 1, AT + 1]
+            WHAT IF THIS IS A DREAM CELLS[TO] != 35 && TO != LAST
+                NEXT = TO
+        WHAT IF THIS IS A DREAM NEXT < 0
+            TAKE IT BACK TRACK(ROWS = ROWS, COLS = COLS)
+        LAST = AT
+        AT = NEXT
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+LEARN IT WELL CHEATS(DATA: string, LONGEST: int) int
+    STAY HERE T = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT FROM, ROW in T.ROWS
+        STAY HERE COL = T.COLS[FROM]
+        LIQUID METAL TO = FROM + 100
+        REPEAT TO < list.length(T.ROWS)
+            STAY HERE LENGTH = ABS(T.ROWS[TO] - ROW) + ABS(T.COLS[TO] - COL)
+            WHAT IF THIS IS A DREAM LENGTH > LONGEST
+                # Each step along the track brings a cell at most one closer.
+                TO += LENGTH - LONGEST
+                GO ON
+            WHAT IF THIS IS A DREAM TO - FROM - LENGTH >= 100
+                COUNT += 1
+            TO += 1
+    TAKE IT BACK COUNT
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK CHEATS(DATA, 2)
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK CHEATS(DATA, 20)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

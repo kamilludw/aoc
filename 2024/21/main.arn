@@ -1,0 +1,106 @@
+# https://adventofcode.com/2024/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Keys are numbered along the rows of their keypad, three to a row. The gaps are
+# key 0 of " ^A<v>" and key 9 of "789456123 0A".
+LEARN IT WELL KEY(CHAR: string) int
+    STAY HERE AT = string.search("789456123 0A", CHAR)
+    WHAT IF THIS IS A DREAM AT == NO CHANCE
+        TAKE IT BACK FAIL("no such key")
+    TAKE IT BACK AT
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# The cost of pressing arrow key FIRST a number of times, then SECOND, then A,
+# starting from A. COSTS has the cost of going from arrow key I to J and pressing
+# it at I * 6 + J.
+LEARN IT WELL TYPING(COSTS: [int], FIRST: int, TIMES: int, SECOND: int, MORE: int) int
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL AT = 2
+    LIQUID METAL PRESSED = 0
+    REPEAT PRESSED <= TIMES + MORE
+        LIQUID METAL TO = SECOND
+        WHAT IF THIS IS A DREAM PRESSED < TIMES
+            TO = FIRST
+        WHAT IF THIS IS A DREAM PRESSED == TIMES + MORE
+            TO = 2
+        TOTAL += COSTS[AT * 6 + TO]
+        AT = TO
+        PRESSED += 1
+    TAKE IT BACK TOTAL
+
+# The least cost of having a robot go between two keys and press the second. A
+# route with one turn is never worse than others, but must miss the gap.
+LEARN IT WELL COST(COSTS: [int], FROM: int, TO: int, GAP: int) int
+    STAY HERE DOWN = TO / 3 - FROM / 3
+    STAY HERE ACROSS = TO % 3 - FROM % 3
+    LIQUID METAL VERTICAL = 1
+    WHAT IF THIS IS A DREAM DOWN > 0
+        VERTICAL = 4
+    LIQUID METAL SIDEWAYS = 3
+    WHAT IF THIS IS A DREAM ACROSS > 0
+        SIDEWAYS = 5
+    STAY HERE ACROSS_FIRST = TYPING(COSTS, SIDEWAYS, ABS(ACROSS), VERTICAL, ABS(DOWN))
+    STAY HERE DOWN_FIRST = TYPING(COSTS, VERTICAL, ABS(DOWN), SIDEWAYS, ABS(ACROSS))
+    WHAT IF THIS IS A DREAM FROM + ACROSS == GAP
+        TAKE IT BACK DOWN_FIRST
+    WHAT IF THIS IS A DREAM TO - ACROSS == GAP || ACROSS_FIRST < DOWN_FIRST
+        TAKE IT BACK ACROSS_FIRST
+    TAKE IT BACK DOWN_FIRST
+
+LEARN IT WELL COMPLEXITIES(DATA: string, ROBOTS: int) int
+    # You press any arrow key directly.
+    LIQUID METAL COSTS: [int] = []
+    REPEAT list.length(COSTS) < 36
+        COSTS = list.append(COSTS, 1)
+    LIQUID METAL LAYER = 0
+    REPEAT LAYER < ROBOTS
+        LIQUID METAL NEXT: [int] = []
+        REPEAT list.length(NEXT) < 36
+            NEXT = list.append(NEXT, COST(COSTS, list.length(NEXT) / 6, list.length(NEXT) % 6, 0))
+        COSTS = NEXT
+        LAYER += 1
+    LIQUID METAL SUM = 0
+    REPEAT CODE in string.split(DATA, "\n")
+        LIQUID METAL AT = KEY("A")
+        LIQUID METAL LENGTH = 0
+        REPEAT CHAR in string.split(CODE, "")
+            LENGTH += COST(COSTS, AT, KEY(CHAR), 9)
+            AT = KEY(CHAR)
+        SUM += LENGTH * NUMBER(string.replace(CODE, "A", ""))
+    TAKE IT BACK SUM
+
+# space: O(1)
+# time:  O(n + r) r = robots
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK COMPLEXITIES(DATA, 2)
+
+# space: O(1)
+# time:  O(n + r)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK COMPLEXITIES(DATA, 25)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

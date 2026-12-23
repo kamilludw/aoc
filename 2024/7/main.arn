@@ -1,0 +1,66 @@
+# https://adventofcode.com/2024/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The power of 10 with as many zeros as N has digits.
+LEARN IT WELL SHIFT(N: int) int
+    LIQUID METAL OUT = 10
+    REPEAT OUT <= N
+        OUT *= 10
+    TAKE IT BACK OUT
+
+# Undo the operators from the last number back: only an exact multiple can come
+# from *, only a larger target from +, and only one ending in N from ||.
+LEARN IT WELL REACHES(TARGET: int, NUMS: [int], I: int, JOIN: bool) bool
+    STAY HERE N = NUMS[I]
+    WHAT IF THIS IS A DREAM I == 0
+        TAKE IT BACK TARGET == N
+    WHAT IF THIS IS A DREAM TARGET % N == 0 && REACHES(TARGET / N, NUMS, I - 1, JOIN)
+        TAKE IT BACK AFFIRMATIVE
+    WHAT IF THIS IS A DREAM TARGET <= N
+        TAKE IT BACK NEGATIVE
+    WHAT IF THIS IS A DREAM REACHES(TARGET - N, NUMS, I - 1, JOIN)
+        TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK JOIN && (TARGET - N) % SHIFT(N) == 0 && REACHES((TARGET - N) / SHIFT(N), NUMS, I - 1, JOIN)
+
+# 190: 10 19
+LEARN IT WELL CALIBRATE(DATA: string, JOIN: bool) int
+    LIQUID METAL TOTAL = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE SIDES = string.split(LINE, ": ")
+        STAY HERE TARGET = NUMBER(SIDES[0])
+        STAY HERE NUMS = string.fields(SIDES[1]).map(NUMBER)
+        WHAT IF THIS IS A DREAM REACHES(TARGET, NUMS, list.length(NUMS) - 1, JOIN)
+            TOTAL += TARGET
+    TAKE IT BACK TOTAL
+
+# space: O(l) l = numbers in an equation
+# time:  O(n * 2^l)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK CALIBRATE(DATA, NEGATIVE)
+
+# space: O(l)
+# time:  O(n * 3^l)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK CALIBRATE(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

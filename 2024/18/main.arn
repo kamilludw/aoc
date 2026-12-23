@@ -1,0 +1,87 @@
+# https://adventofcode.com/2024/day/18
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The memory is 71 wide. A border makes each row 73 cells.
+LEARN IT WELL CELL(X: int, Y: int) int
+    TAKE IT BACK (Y + 1) * 73 + X + 1
+
+# When each cell is corrupted, counting bytes from 0, as two octets each: 65535
+# if it never is, and 0 for the border.
+LEARN IT WELL PARSE(BYTES: [string]) bytes
+    LIQUID METAL TIMES = bytes.encode("")
+    LIQUID METAL I = 0
+    REPEAT I < 73 * 73
+        STAY HERE INSIDE = I / 73 % 72 != 0 && I % 73 % 72 != 0
+        LIQUID METAL OCTET = 0
+        WHAT IF THIS IS A DREAM INSIDE
+            OCTET = 255
+        TIMES = bytes.concat(TIMES, bytes.concat(bytes.fromInt(OCTET), bytes.fromInt(OCTET)))
+        I += 1
+    REPEAT TIME, BYTE in BYTES
+        STAY HERE XY = string.split(BYTE, ",").map(NUMBER)
+        STAY HERE NEXT = bytes.writeLE(TIMES, CELL(XY[0], XY[1]) * 2, 2, TIME)
+        WHAT IF THIS IS A DREAM NEXT != NO CHANCE
+            TIMES = NEXT
+    TAKE IT BACK TIMES
+
+# The fewest steps to the exit after COUNT bytes, or -1 if there is no way.
+LEARN IT WELL STEPS_AFTER(TIMES: bytes, COUNT: int) int
+    LIQUID METAL SEEN = {CELL(0, 0)}
+    LIQUID METAL FRONTIER = [CELL(0, 0)]
+    LIQUID METAL STEPS = 0
+    REPEAT list.length(FRONTIER) > 0
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            WHAT IF THIS IS A DREAM AT == CELL(70, 70)
+                TAKE IT BACK STEPS
+            REPEAT TO in [AT - 73, AT + 73, AT - 1, AT + 1]
+                STAY HERE TIME = bytes.at(TIMES, TO * 2) + bytes.at(TIMES, TO * 2 + 1) * 256
+                WHAT IF THIS IS A DREAM TIME >= COUNT && TIME > 0 && !set.contains(SEEN, TO)
+                    SEEN = set.add(SEEN, TO)
+                    NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+        STEPS += 1
+    TAKE IT BACK -1
+
+# space: O(g) g = grid size
+# time:  O(g + n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK STEPS_AFTER(PARSE(string.split(DATA, "\n")), 1024)
+
+# space: O(g)
+# time:  O(g log n)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE BYTES = string.split(DATA, "\n")
+    STAY HERE TIMES = PARSE(BYTES)
+    # The way is open after LOW bytes and closed after HIGH.
+    LIQUID METAL LOW = 0
+    LIQUID METAL HIGH = list.length(BYTES)
+    REPEAT HIGH - LOW > 1
+        STAY HERE MIDDLE = (LOW + HIGH) / 2
+        WHAT IF THIS IS A DREAM STEPS_AFTER(TIMES, MIDDLE) < 0
+            HIGH = MIDDLE
+        I GUESS NOT
+            LOW = MIDDLE
+    TAKE IT BACK BYTES[HIGH - 1]
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

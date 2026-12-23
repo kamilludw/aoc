@@ -1,0 +1,51 @@
+# https://adventofcode.com/2024/day/10
+
+# HEIGHTS keeps the newlines, so stepping off either side of a row finds one.
+LEARN IT WELL CLIMB(HEIGHTS: [int], WIDTH: int, START: int, DISTINCT: bool) int
+    LIQUID METAL FRONTIER = [START]
+    LIQUID METAL HEIGHT = 48
+    REPEAT HEIGHT < 57
+        HEIGHT += 1
+        LIQUID METAL SEEN: {int} = {}
+        LIQUID METAL NEXT: [int] = []
+        REPEAT AT in FRONTIER
+            REPEAT TO in [AT - WIDTH, AT + WIDTH, AT - 1, AT + 1]
+                WHAT IF THIS IS A DREAM TO < 0 || TO >= list.length(HEIGHTS)
+                    GO ON
+                WHAT IF THIS IS A DREAM HEIGHTS[TO] != HEIGHT || DISTINCT && set.contains(SEEN, TO)
+                    GO ON
+                SEEN = set.add(SEEN, TO)
+                NEXT = list.append(NEXT, TO)
+        FRONTIER = NEXT
+    TAKE IT BACK list.length(FRONTIER)
+
+LEARN IT WELL TRAILS(DATA: string, DISTINCT: bool) int
+    STAY HERE HEIGHTS = string.codePoints(DATA)
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    LIQUID METAL TOTAL = 0
+    REPEAT I, HEIGHT in HEIGHTS
+        WHAT IF THIS IS A DREAM HEIGHT == 48
+            TOTAL += CLIMB(HEIGHTS, WIDTH, I, DISTINCT)
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TRAILS(DATA, AFFIRMATIVE)
+
+# space: O(n)
+# time:  O(n + t) t = trails
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TRAILS(DATA, NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

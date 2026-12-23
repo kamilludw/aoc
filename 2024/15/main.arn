@@ -1,0 +1,99 @@
+# https://adventofcode.com/2024/day/15
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL PUT(CELLS: bytes, I: int, CELL: int) bytes
+    STAY HERE OUT = bytes.writeLE(CELLS, I, 1, CELL)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("outside the warehouse"))
+    TAKE IT BACK OUT
+
+# The robot and the boxes it pushes by moving D, each after whatever pushes it,
+# or nothing if a wall is in the way.
+LEARN IT WELL PUSHED(CELLS: bytes, ROBOT: int, D: int) [int]
+    LIQUID METAL OUT = [ROBOT]
+    LIQUID METAL SEEN = {ROBOT}
+    LIQUID METAL I = 0
+    REPEAT I < list.length(OUT)
+        STAY HERE TO = OUT[I] + D
+        STAY HERE CELL = bytes.at(CELLS, TO)
+        I += 1
+        WHAT IF THIS IS A DREAM CELL == 35
+            TAKE IT BACK []
+        WHAT IF THIS IS A DREAM CELL == 46 || set.contains(SEEN, TO)
+            GO ON
+        SEEN = set.add(SEEN, TO)
+        OUT = list.append(OUT, TO)
+        # Up or down, a wide box moves both its halves.
+        LIQUID METAL HALF = TO
+        WHAT IF THIS IS A DREAM CELL == 91 && D != 1 && D != -1
+            HALF = TO + 1
+        WHAT IF THIS IS A DREAM CELL == 93 && D != 1 && D != -1
+            HALF = TO - 1
+        WHAT IF THIS IS A DREAM !set.contains(SEEN, HALF)
+            SEEN = set.add(SEEN, HALF)
+            OUT = list.append(OUT, HALF)
+    TAKE IT BACK OUT
+
+LEARN IT WELL DIRECTION(MOVE: int, WIDTH: int) int
+    WHAT IF THIS IS A DREAM MOVE == 94
+        TAKE IT BACK -WIDTH
+    WHAT IF THIS IS A DREAM MOVE == 118
+        TAKE IT BACK WIDTH
+    WHAT IF THIS IS A DREAM MOVE == 60
+        TAKE IT BACK -1
+    TAKE IT BACK 1
+
+LEARN IT WELL RUN(MAP: string, MOVES: string) int
+    LIQUID METAL CELLS = bytes.encode(MAP)
+    STAY HERE WIDTH = string.length(string.split(MAP, "\n")[0]) + 1
+    STAY HERE START = string.search(MAP, "@")
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK FAIL("no robot")
+    LIQUID METAL ROBOT: int = START
+    REPEAT MOVE in string.codePoints(string.replace(MOVES, "\n", ""))
+        STAY HERE D = DIRECTION(MOVE, WIDTH)
+        STAY HERE MOVING = PUSHED(CELLS, ROBOT, D)
+        LIQUID METAL I = list.length(MOVING) - 1
+        REPEAT I >= 0
+            CELLS = PUT(CELLS, MOVING[I] + D, bytes.at(CELLS, MOVING[I]))
+            CELLS = PUT(CELLS, MOVING[I], 46)
+            I -= 1
+        WHAT IF THIS IS A DREAM list.length(MOVING) > 0
+            ROBOT += D
+    LIQUID METAL SUM = 0
+    LIQUID METAL I = 0
+    REPEAT I < bytes.length(CELLS)
+        WHAT IF THIS IS A DREAM bytes.at(CELLS, I) == 79 || bytes.at(CELLS, I) == 91
+            SUM += I / WIDTH * 100 + I % WIDTH
+        I += 1
+    TAKE IT BACK SUM
+
+# space: O(g) g = grid size
+# time:  O(m*g) m = moves
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PARTS = string.split(DATA, "\n\n")
+    TAKE IT BACK RUN(PARTS[0], PARTS[1])
+
+# space: O(g)
+# time:  O(m*g)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PARTS = string.split(DATA, "\n\n")
+    LIQUID METAL MAP = string.replace(string.replace(PARTS[0], "#", "##"), ".", "..")
+    MAP = string.replace(string.replace(MAP, "O", "[]"), "@", "@.")
+    TAKE IT BACK RUN(MAP, PARTS[1])
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

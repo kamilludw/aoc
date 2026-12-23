@@ -1,0 +1,86 @@
+# https://adventofcode.com/2024/day/13
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS XY
+    X: int
+    Y: int
+
+# Button A: X+94, Y+34 / Prize: X=8400, Y=5400
+LEARN IT WELL READ(LINE: string) XY
+    STAY HERE W = string.fields(string.replace(string.replace(string.replace(LINE, "+", " "), "=", " "), ",", ""))
+    STAY HERE N = list.length(W)
+    TAKE IT BACK XY(X = NUMBER(W[N - 3]), Y = NUMBER(W[N - 1]))
+
+# Buttons that move the claw the same way leave a choice, so press the one that
+# goes less far for its tokens as few times as possible.
+LEARN IT WELL PARALLEL(A: XY, B: XY, PRIZE: XY) int
+    WHAT IF THIS IS A DREAM PRIZE.X * A.Y != PRIZE.Y * A.X
+        TAKE IT BACK 0
+    LIQUID METAL FAR = B.X
+    LIQUID METAL FAR_COST = 1
+    LIQUID METAL NEAR = A.X
+    LIQUID METAL NEAR_COST = 3
+    WHAT IF THIS IS A DREAM A.X > 3 * B.X
+        FAR = A.X
+        FAR_COST = 3
+        NEAR = B.X
+        NEAR_COST = 1
+    LIQUID METAL PRESSES = 0
+    REPEAT PRESSES < FAR && PRESSES * NEAR <= PRIZE.X
+        STAY HERE REST = PRIZE.X - PRESSES * NEAR
+        WHAT IF THIS IS A DREAM REST % FAR == 0
+            TAKE IT BACK PRESSES * NEAR_COST + REST / FAR * FAR_COST
+        PRESSES += 1
+    TAKE IT BACK 0
+
+# The fewest tokens that win the prize, or 0 if none do. Two equations in two
+# unknowns, by Cramer's rule.
+LEARN IT WELL TOKENS(A: XY, B: XY, PRIZE: XY) int
+    STAY HERE D = A.X * B.Y - A.Y * B.X
+    WHAT IF THIS IS A DREAM D == 0
+        TAKE IT BACK PARALLEL(A, B, PRIZE)
+    STAY HERE PRESS_A = PRIZE.X * B.Y - PRIZE.Y * B.X
+    STAY HERE PRESS_B = A.X * PRIZE.Y - A.Y * PRIZE.X
+    WHAT IF THIS IS A DREAM PRESS_A % D != 0 || PRESS_B % D != 0 || PRESS_A / D < 0 || PRESS_B / D < 0
+        TAKE IT BACK 0
+    TAKE IT BACK 3 * (PRESS_A / D) + PRESS_B / D
+
+LEARN IT WELL PLAY(DATA: string, OFFSET: int) int
+    LIQUID METAL TOTAL = 0
+    REPEAT MACHINE in string.split(DATA, "\n\n")
+        STAY HERE LINES = string.split(MACHINE, "\n")
+        STAY HERE PRIZE = READ(LINES[2])
+        TOTAL += TOKENS(READ(LINES[0]), READ(LINES[1]), XY(X = PRIZE.X + OFFSET, Y = PRIZE.Y + OFFSET))
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PLAY(DATA, 0)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK PLAY(DATA, 10000000000000)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

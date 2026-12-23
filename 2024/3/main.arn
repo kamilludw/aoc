@@ -1,0 +1,48 @@
+# https://adventofcode.com/2024/day/3
+
+# One to three digits, or NO CHANCE. int.parse alone would take a minus sign.
+LEARN IT WELL FACTOR(S: string) int?
+    WHAT IF THIS IS A DREAM string.length(S) > 3 || string.hasPrefix(S, "-")
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK int.parse(S)
+
+LEARN IT WELL MULTIPLY(MEMORY: string) int
+    LIQUID METAL SUM = 0
+    REPEAT I, PART in string.split(MEMORY, "mul(")
+        STAY HERE ARGS = string.split(string.split(PART, ")")[0], ",")
+        WHAT IF THIS IS A DREAM I == 0 || list.length(ARGS) != 2 || string.search(PART, ")") == NO CHANCE
+            GO ON
+        STAY HERE X = FACTOR(ARGS[0])
+        STAY HERE Y = FACTOR(ARGS[1])
+        WHAT IF THIS IS A DREAM X == NO CHANCE
+            GO ON
+        WHAT IF THIS IS A DREAM Y == NO CHANCE
+            GO ON
+        SUM += X * Y
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK MULTIPLY(DATA)
+
+# Each do() starts a part that counts up to its first don't().
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT PART in string.split(DATA, "do()")
+        SUM += MULTIPLY(string.split(PART, "don't()")[0])
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

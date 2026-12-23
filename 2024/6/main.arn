@@ -1,0 +1,93 @@
+# https://adventofcode.com/2024/day/6
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# CELLS keeps the newlines, so the guard leaves by reaching one or either end.
+WHAT'S IN THIS LAB
+    CELLS: [int]
+    WIDTH: int
+    START: int
+
+LEARN IT WELL PARSE(DATA: string) LAB
+    STAY HERE CELLS = string.codePoints(DATA)
+    STAY HERE START = string.search(DATA, "^")
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK LAB(CELLS = CELLS, WIDTH = 0, START = FAIL("no guard"))
+    TAKE IT BACK LAB(CELLS = CELLS, WIDTH = string.length(string.split(DATA, "\n")[0]) + 1, START = START)
+
+# Every cell the guard visits.
+LEARN IT WELL PATH(L: LAB) {int}
+    STAY HERE MOVES = [-L.WIDTH, 1, L.WIDTH, -1]
+    LIQUID METAL SEEN = {L.START}
+    LIQUID METAL AT = L.START
+    LIQUID METAL FACING = 0
+    REPEAT
+        STAY HERE TO = AT + MOVES[FACING]
+        WHAT IF THIS IS A DREAM TO < 0 || TO >= list.length(L.CELLS)
+            TAKE IT BACK SEEN
+        WHAT IF THIS IS A DREAM L.CELLS[TO] == 10
+            TAKE IT BACK SEEN
+        WHAT IF THIS IS A DREAM L.CELLS[TO] == 35
+            FACING = (FACING + 1) % 4
+        I GUESS NOT
+            AT = TO
+            SEEN = set.add(SEEN, AT)
+
+# Whether an obstacle at BLOCK traps the guard. Brent's algorithm: compare each
+# turn with a saved one, saving a new one after 1, 2, 4... turns.
+LEARN IT WELL TRAPS(L: LAB, BLOCK: int) bool
+    STAY HERE MOVES = [-L.WIDTH, 1, L.WIDTH, -1]
+    LIQUID METAL AT = L.START
+    LIQUID METAL FACING = 0
+    LIQUID METAL SAVED = -1
+    LIQUID METAL TURNS = 0
+    LIQUID METAL LIMIT = 1
+    REPEAT
+        STAY HERE TO = AT + MOVES[FACING]
+        WHAT IF THIS IS A DREAM TO < 0 || TO >= list.length(L.CELLS)
+            TAKE IT BACK NEGATIVE
+        STAY HERE CELL = L.CELLS[TO]
+        WHAT IF THIS IS A DREAM CELL == 10
+            TAKE IT BACK NEGATIVE
+        WHAT IF THIS IS A DREAM CELL != 35 && TO != BLOCK
+            AT = TO
+            GO ON
+        FACING = (FACING + 1) % 4
+        STAY HERE STATE = AT * 4 + FACING
+        WHAT IF THIS IS A DREAM STATE == SAVED
+            TAKE IT BACK AFFIRMATIVE
+        TURNS += 1
+        WHAT IF THIS IS A DREAM TURNS == LIMIT
+            SAVED = STATE
+            TURNS = 0
+            LIMIT *= 2
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK set.length(PATH(PARSE(DATA)))
+
+# space: O(n)
+# time:  O(p*n) p = cells on the path
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE L = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT CELL in PATH(L)
+        WHAT IF THIS IS A DREAM CELL != L.START && TRAPS(L, CELL)
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

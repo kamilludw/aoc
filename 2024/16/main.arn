@@ -1,0 +1,109 @@
+# https://adventofcode.com/2024/day/16
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# States are CELL * 4 + FACING, with facings clockwise from east. COSTS has the
+# least cost of each state, up to the cost BEST of the end.
+WHAT'S IN THIS RACE
+    COSTS: {string: int}
+    MOVES: [int]
+    END: int
+    BEST: int
+
+LEARN IT WELL FIND(DATA: string, CHAR: string) int
+    STAY HERE AT = string.search(DATA, CHAR)
+    WHAT IF THIS IS A DREAM AT == NO CHANCE
+        TAKE IT BACK FAIL("no start or end")
+    TAKE IT BACK AT
+
+# Dijkstra's algorithm. A step always adds 1 and a turn 1000, so a list of each
+# is already in order of cost and does as a queue. Entries are
+# COST * 1000000 + STATE.
+LEARN IT WELL EXPLORE(DATA: string) RACE
+    STAY HERE CELLS = string.codePoints(DATA)
+    STAY HERE WIDTH = string.length(string.split(DATA, "\n")[0]) + 1
+    STAY HERE MOVES = [1, WIDTH, -1, -WIDTH]
+    STAY HERE END = FIND(DATA, "E")
+    LIQUID METAL COSTS: {string: int} = {}
+    LIQUID METAL STEPS = [FIND(DATA, "S") * 4]
+    LIQUID METAL TURNS: [int] = []
+    LIQUID METAL STEP = 0
+    LIQUID METAL TURN = 0
+    LIQUID METAL BEST = -1
+    REPEAT STEP < list.length(STEPS) || TURN < list.length(TURNS)
+        LIQUID METAL NEXT = 0
+        WHAT IF THIS IS A DREAM TURN == list.length(TURNS) || STEP < list.length(STEPS) && STEPS[STEP] < TURNS[TURN]
+            NEXT = STEPS[STEP]
+            STEP += 1
+        I GUESS NOT
+            NEXT = TURNS[TURN]
+            TURN += 1
+        STAY HERE STATE = NEXT % 1000000
+        STAY HERE COST = NEXT / 1000000
+        WHAT IF THIS IS A DREAM BEST >= 0 && COST > BEST
+            ABORT MISSION
+        WHAT IF THIS IS A DREAM COSTS["{STATE}"] != NO CHANCE
+            GO ON
+        COSTS = map.put(COSTS, "{STATE}", COST)
+        STAY HERE CELL = STATE / 4
+        STAY HERE FACING = STATE % 4
+        WHAT IF THIS IS A DREAM CELL == END
+            BEST = COST
+        WHAT IF THIS IS A DREAM CELLS[CELL + MOVES[FACING]] != 35
+            STEPS = list.append(STEPS, NEXT + 1000000 + MOVES[FACING] * 4)
+        REPEAT SIDE in [1, 3]
+            TURNS = list.append(TURNS, (COST + 1000) * 1000000 + CELL * 4 + (FACING + SIDE) % 4)
+    TAKE IT BACK RACE(COSTS = COSTS, MOVES = MOVES, END = END, BEST = BEST)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE R = EXPLORE(DATA)
+    WHAT IF THIS IS A DREAM R.BEST < 0
+        TAKE IT BACK FAIL("no way to the end")
+    TAKE IT BACK R.BEST
+
+# Walk back from the end to every state that costs exactly what is left.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE R = EXPLORE(DATA)
+    LIQUID METAL FOUND: [int] = []
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL SEATS: {int} = {}
+    REPEAT FACING in [0, 1, 2, 3]
+        WHAT IF THIS IS A DREAM R.COSTS["{R.END * 4 + FACING}"] != NO CHANCE
+            FOUND = list.append(FOUND, R.END * 4 + FACING)
+    LIQUID METAL I = 0
+    REPEAT I < list.length(FOUND)
+        STAY HERE STATE = FOUND[I]
+        I += 1
+        SEATS = set.add(SEATS, STATE / 4)
+        STAY HERE COST = R.COSTS["{STATE}"]
+        WHAT IF THIS IS A DREAM COST == NO CHANCE
+            GO ON
+        STAY HERE FACING = STATE % 4
+        STAY HERE SPOT = STATE - FACING
+        REPEAT J, BACK in [STATE - R.MOVES[FACING] * 4, SPOT + (FACING + 1) % 4, SPOT + (FACING + 3) % 4]
+            STAY HERE BEFORE = R.COSTS["{BACK}"]
+            WHAT IF THIS IS A DREAM BEFORE == NO CHANCE
+                GO ON
+            WHAT IF THIS IS A DREAM BEFORE + [1, 1000, 1000][J] == COST && !set.contains(SEEN, BACK)
+                SEEN = set.add(SEEN, BACK)
+                FOUND = list.append(FOUND, BACK)
+    TAKE IT BACK set.length(SEATS)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

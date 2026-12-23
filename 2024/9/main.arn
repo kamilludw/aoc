@@ -1,0 +1,90 @@
+# https://adventofcode.com/2024/day/9
+
+# The disk map as lengths: files at even places and the gaps after them at odd.
+LEARN IT WELL PARSE(DATA: string) [int]
+    STAY HERE LENGTHS = string.codePoints(DATA).map((C: int) int => C - 48)
+    WHAT IF THIS IS A DREAM list.length(LENGTHS) % 2 == 0
+        # Nothing moves into a gap at the end.
+        TAKE IT BACK LENGTHS[0..list.length(LENGTHS) - 1]
+    TAKE IT BACK LENGTHS
+
+# The checksum of file ID in the LENGTH blocks from START.
+LEARN IT WELL CHECKSUM(ID: int, START: int, LENGTH: int) int
+    TAKE IT BACK ID * (START * LENGTH + LENGTH * (LENGTH - 1) / 2)
+
+LEARN IT WELL LEAST(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE LENGTHS = PARSE(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL START = 0
+    # The last file still holding blocks, and how many.
+    LIQUID METAL LAST = list.length(LENGTHS) - 1
+    LIQUID METAL LEFT = LENGTHS[LAST]
+    REPEAT I, LENGTH in LENGTHS
+        WHAT IF THIS IS A DREAM I >= LAST
+            ABORT MISSION
+        WHAT IF THIS IS A DREAM I % 2 == 0
+            SUM += CHECKSUM(I / 2, START, LENGTH)
+            START += LENGTH
+            GO ON
+        LIQUID METAL FREE = LENGTH
+        REPEAT FREE > 0 && LAST > I
+            STAY HERE MOVED = LEAST(FREE, LEFT)
+            SUM += CHECKSUM(LAST / 2, START, MOVED)
+            START += MOVED
+            FREE -= MOVED
+            LEFT -= MOVED
+            WHAT IF THIS IS A DREAM LEFT == 0
+                LAST -= 2
+                LEFT = LENGTHS[LAST]
+        WHAT IF THIS IS A DREAM LAST < I
+            TAKE IT BACK SUM
+    TAKE IT BACK SUM + CHECKSUM(LAST / 2, START, LEFT)
+
+# space: O(n)
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE LENGTHS = PARSE(DATA)
+    LIQUID METAL STARTS = [0]
+    REPEAT I, LENGTH in LENGTHS
+        STARTS = list.append(STARTS, STARTS[I] + LENGTH)
+    # What is left of each gap, as a digit at its place in the disk map. Gaps
+    # fill from the left, so that much of one is still free before the next file.
+    LIQUID METAL FREE = bytes.encode(DATA)
+    LIQUID METAL SUM = 0
+    LIQUID METAL FILE = list.length(LENGTHS) - 1
+    REPEAT FILE >= 0
+        STAY HERE LENGTH = LENGTHS[FILE]
+        LIQUID METAL START = STARTS[FILE]
+        LIQUID METAL GAP = 1
+        REPEAT GAP < FILE
+            STAY HERE SPACE = bytes.at(FREE, GAP) - 48
+            WHAT IF THIS IS A DREAM SPACE < LENGTH
+                GAP += 2
+                GO ON
+            START = STARTS[GAP + 1] - SPACE
+            STAY HERE FILLED = bytes.writeLE(FREE, GAP, 1, SPACE - LENGTH + 48)
+            WHAT IF THIS IS A DREAM FILLED != NO CHANCE
+                FREE = FILLED
+            ABORT MISSION
+        SUM += CHECKSUM(FILE / 2, START, LENGTH)
+        FILE -= 2
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,66 @@
+# https://adventofcode.com/2024/day/19
+
+WHAT'S IN THIS ONSEN
+    TOWELS: {string}
+    LONGEST: int
+    DESIGNS: [string]
+
+LEARN IT WELL PARSE(DATA: string) ONSEN
+    STAY HERE PARTS = string.split(DATA, "\n\n")
+    LIQUID METAL TOWELS: {string} = {}
+    LIQUID METAL LONGEST = 0
+    REPEAT TOWEL in string.split(PARTS[0], ", ")
+        TOWELS = set.add(TOWELS, TOWEL)
+        WHAT IF THIS IS A DREAM string.length(TOWEL) > LONGEST
+            LONGEST = string.length(TOWEL)
+    TAKE IT BACK ONSEN(TOWELS = TOWELS, LONGEST = LONGEST, DESIGNS = string.split(PARTS[1], "\n"))
+
+# How many ways towels can make up the design.
+LEARN IT WELL WAYS(O: ONSEN, DESIGN: string) int
+    STAY HERE STRIPES = string.split(DESIGN, "")
+    # The ways to make the first I stripes, for each I.
+    LIQUID METAL COUNTS = [1]
+    REPEAT END, LAST in STRIPES
+        LIQUID METAL COUNT = 0
+        LIQUID METAL TOWEL = LAST
+        LIQUID METAL START = END
+        REPEAT END - START < O.LONGEST
+            WHAT IF THIS IS A DREAM set.contains(O.TOWELS, TOWEL)
+                COUNT += COUNTS[START]
+            START -= 1
+            WHAT IF THIS IS A DREAM START < 0
+                ABORT MISSION
+            TOWEL = "{STRIPES[START]}{TOWEL}"
+        COUNTS = list.append(COUNTS, COUNT)
+    TAKE IT BACK COUNTS[list.length(STRIPES)]
+
+# space: O(t + l) t = towels, l = stripes in a design
+# time:  O(n * l * w) w = longest towel
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE O = PARSE(DATA)
+    LIQUID METAL COUNT = 0
+    REPEAT DESIGN in O.DESIGNS
+        WHAT IF THIS IS A DREAM WAYS(O, DESIGN) > 0
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(t + l)
+# time:  O(n * l * w)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE O = PARSE(DATA)
+    LIQUID METAL TOTAL = 0
+    REPEAT DESIGN in O.DESIGNS
+        TOTAL += WAYS(O, DESIGN)
+    TAKE IT BACK TOTAL
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,136 @@
+# https://adventofcode.com/2024/day/24
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS GATE
+    A: string
+    OP: string
+    B: string
+    OUT: string
+
+WHAT'S IN THIS DEVICE
+    INPUTS: {string: int}
+    GATES: [GATE]
+
+# x00: 1 for each input, a blank line, then x00 AND y00 -> z00 for each gate.
+LEARN IT WELL PARSE(DATA: string) DEVICE
+    STAY HERE PARTS = string.split(DATA, "\n\n")
+    LIQUID METAL INPUTS: {string: int} = {}
+    REPEAT LINE in string.split(PARTS[0], "\n")
+        STAY HERE W = string.split(LINE, ": ")
+        INPUTS = map.put(INPUTS, W[0], NUMBER(W[1]))
+    LIQUID METAL GATES: [GATE] = []
+    REPEAT LINE in string.split(PARTS[1], "\n")
+        STAY HERE W = string.fields(LINE)
+        GATES = list.append(GATES, GATE(A = W[0], OP = W[1], B = W[2], OUT = W[4]))
+    TAKE IT BACK DEVICE(INPUTS = INPUTS, GATES = GATES)
+
+LEARN IT WELL APPLY(OP: string, A: int, B: int) int
+    WHAT IF THIS IS A DREAM OP == "AND"
+        TAKE IT BACK A * B
+    WHAT IF THIS IS A DREAM OP == "XOR"
+        TAKE IT BACK (A + B) % 2
+    TAKE IT BACK A + B - A * B
+
+LEARN IT WELL TO_KEY(WIRE: string) int
+    STAY HERE N = int.parseBase(WIRE, 36)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad wire")
+    TAKE IT BACK N
+
+LEARN IT WELL FROM_KEY(KEY: int) string
+    STAY HERE OUT = string.fromIntBase(KEY, 36)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK "{FAIL("bad base")}"
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n * d) d = longest chain of gates
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE D = PARSE(DATA)
+    LIQUID METAL WIRES = D.INPUTS
+    LIQUID METAL OUT = 0
+    LIQUID METAL CHANGED = AFFIRMATIVE
+    REPEAT CHANGED
+        CHANGED = NEGATIVE
+        REPEAT G in D.GATES
+            WHAT IF THIS IS A DREAM WIRES[G.OUT] != NO CHANCE
+                GO ON
+            STAY HERE A = WIRES[G.A]
+            STAY HERE B = WIRES[G.B]
+            WHAT IF THIS IS A DREAM A == NO CHANCE
+                GO ON
+            WHAT IF THIS IS A DREAM B == NO CHANCE
+                GO ON
+            STAY HERE BIT = APPLY(G.OP, A, B)
+            WIRES = map.put(WIRES, G.OUT, BIT)
+            CHANGED = AFFIRMATIVE
+            WHAT IF THIS IS A DREAM string.hasPrefix(G.OUT, "z")
+                OUT += BIT * int.rotateLeft(1, NUMBER(string.replace(G.OUT, "z", "")))
+    TAKE IT BACK OUT
+
+# What a wire does in an adder: it is a bit of the result, it goes on to one OR,
+# or it goes on to an XOR and an AND. The last bit of the result, which has no x
+# or y, is really a carry.
+WHAT THE HELL ARE YOU ROLE
+    RESULT
+    PARTIAL
+    CARRY
+
+# FEEDS has "wire op" for each input of each gate.
+LEARN IT WELL ACTUAL(D: DEVICE, FEEDS: {string}, WIRE: string) ROLE
+    WHAT IF THIS IS A DREAM string.hasPrefix(WIRE, "z")
+        WHAT IF THIS IS A DREAM D.INPUTS[string.replace(WIRE, "z", "x")] == NO CHANCE
+            TAKE IT BACK ROLE.CARRY
+        TAKE IT BACK ROLE.RESULT
+    WHAT IF THIS IS A DREAM set.contains(FEEDS, "{WIRE} XOR")
+        TAKE IT BACK ROLE.CARRY
+    TAKE IT BACK ROLE.PARTIAL
+
+# What the gate's output should do. An x and a y go into two gates per bit, and
+# the first bit has only those, as nothing is carried into it.
+LEARN IT WELL EXPECTED(G: GATE) ROLE
+    STAY HERE ADDS_INPUTS = string.hasPrefix(G.A, "x") || string.hasPrefix(G.A, "y")
+    STAY HERE FIRST = G.A == "x00" || G.A == "y00"
+    WHAT IF THIS IS A DREAM G.OP == "XOR" && (FIRST || !ADDS_INPUTS)
+        TAKE IT BACK ROLE.RESULT
+    WHAT IF THIS IS A DREAM G.OP == "AND" && !FIRST
+        TAKE IT BACK ROLE.PARTIAL
+    TAKE IT BACK ROLE.CARRY
+
+# The gates should be a ripple-carry adder, and real inputs only swap wires with
+# different roles, so the swapped ones are those not doing what their gate needs.
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE D = PARSE(DATA)
+    LIQUID METAL FEEDS: {string} = {}
+    REPEAT G in D.GATES
+        FEEDS = set.add(set.add(FEEDS, "{G.A} {G.OP}"), "{G.B} {G.OP}")
+    # As base 36 numbers, which sort alphabetically.
+    LIQUID METAL WRONG: [int] = []
+    REPEAT G in D.GATES
+        WHAT IF THIS IS A DREAM ACTUAL(D, FEEDS, G.OUT) != EXPECTED(G)
+            WRONG = list.append(WRONG, TO_KEY(G.OUT))
+    TAKE IT BACK string.join(WRONG.sortby((K: int) int => K).map(FROM_KEY), ",")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,113 @@
+# https://adventofcode.com/2024/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Each step only shifts and exclusive ors, so the next secret is that of the low
+# 12 bits exclusive or that of the high 12. XORS does 6 bits at a time, indexed
+# by A * 64 + B.
+WHAT'S IN THIS TABLES
+    XORS: [int]
+    LOW: [int]
+    HIGH: [int]
+
+LEARN IT WELL XOR(A: int, B: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 1
+    REPEAT BIT <= A || BIT <= B
+        OUT += (A / BIT + B / BIT) % 2 * BIT
+        BIT *= 2
+    TAKE IT BACK OUT
+
+LEARN IT WELL STEP(SECRET: int) int
+    STAY HERE A = XOR(SECRET, SECRET * 64) % 16777216
+    STAY HERE B = XOR(A, A / 32)
+    TAKE IT BACK XOR(B, B * 2048) % 16777216
+
+LEARN IT WELL TABULATE() TABLES
+    LIQUID METAL XORS: [int] = []
+    LIQUID METAL LOW: [int] = []
+    LIQUID METAL HIGH: [int] = []
+    REPEAT list.length(XORS) < 4096
+        STAY HERE I = list.length(XORS)
+        XORS = list.append(XORS, XOR(I / 64, I % 64))
+        LOW = list.append(LOW, STEP(I))
+        HIGH = list.append(HIGH, STEP(I * 4096))
+    TAKE IT BACK TABLES(XORS = XORS, LOW = LOW, HIGH = HIGH)
+
+# A buyer's first secret and the next 2000.
+LEARN IT WELL SECRETS(T: TABLES, FIRST: int) [int]
+    LIQUID METAL OUT = [FIRST]
+    LIQUID METAL SECRET = FIRST
+    REPEAT list.length(OUT) < 2001
+        STAY HERE A = T.LOW[SECRET % 4096]
+        STAY HERE B = T.HIGH[SECRET / 4096]
+        STAY HERE BOTTOM = T.XORS[A % 64 * 64 + B % 64] + T.XORS[A / 64 % 64 * 64 + B / 64 % 64] * 64
+        STAY HERE TOP = T.XORS[A / 4096 % 64 * 64 + B / 4096 % 64] + T.XORS[A / 262144 * 64 + B / 262144] * 64
+        SECRET = TOP * 4096 + BOTTOM
+        OUT = list.append(OUT, SECRET)
+    TAKE IT BACK OUT
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE T = TABULATE()
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        SUM += SECRETS(T, NUMBER(LINE))[2000]
+    TAKE IT BACK SUM
+
+# Every sale as CHANGES * 2^20 + BUYER * 16 + PRICE, in the order they come up.
+# CHANGES has the last four price changes, plus 9, in base 19.
+LEARN IT WELL SALES(DATA: string) [int]
+    STAY HERE T = TABULATE()
+    LIQUID METAL OUT: [int] = []
+    REPEAT BUYER, LINE in string.split(DATA, "\n")
+        LIQUID METAL CHANGES = 0
+        LIQUID METAL LAST = 0
+        REPEAT I, SECRET in SECRETS(T, NUMBER(LINE))
+            STAY HERE PRICE = SECRET % 10
+            CHANGES = (CHANGES * 19 + PRICE - LAST + 9) % 130321
+            LAST = PRICE
+            WHAT IF THIS IS A DREAM I >= 4
+                OUT = list.append(OUT, CHANGES * 1048576 + BUYER * 16 + PRICE)
+    TAKE IT BACK OUT
+
+# A total per sequence of changes would need an array to update, so sort the
+# sales by sequence instead. The sort is stable, so a buyer's first sale for a
+# sequence still comes before the others.
+# space: O(n)
+# time:  O(n log n)
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL BEST = 0
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL LAST = -1
+    REPEAT SALE in SALES(DATA).sortby((S: int) int => S / 1048576)
+        WHAT IF THIS IS A DREAM SALE / 1048576 != LAST / 1048576 || LAST < 0
+            TOTAL = 0
+        WHAT IF THIS IS A DREAM SALE / 16 != LAST / 16 || LAST < 0
+            TOTAL += SALE % 16
+        LAST = SALE
+        WHAT IF THIS IS A DREAM TOTAL > BEST
+            BEST = TOTAL
+    TAKE IT BACK BEST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

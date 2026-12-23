@@ -1,0 +1,79 @@
+# https://adventofcode.com/2024/day/12
+
+# PLANTS keeps the newlines, so stepping off either side of a row finds one.
+WHAT'S IN THIS GARDEN
+    PLANTS: [int]
+    WIDTH: int
+
+LEARN IT WELL AT(G: GARDEN, I: int) int
+    WHAT IF THIS IS A DREAM I < 0 || I >= list.length(G.PLANTS)
+        TAKE IT BACK 0
+    TAKE IT BACK G.PLANTS[I]
+
+# How many of the plot's four sides need a fence.
+LEARN IT WELL FENCES(G: GARDEN, I: int) int
+    LIQUID METAL COUNT = 0
+    REPEAT D in [-G.WIDTH, G.WIDTH, -1, 1]
+        WHAT IF THIS IS A DREAM AT(G, I + D) != G.PLANTS[I]
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# How many corners of its region the plot has. A region has as many corners as
+# straight sides.
+LEARN IT WELL CORNERS(G: GARDEN, I: int) int
+    STAY HERE PLANT = G.PLANTS[I]
+    LIQUID METAL COUNT = 0
+    REPEAT DOWN in [-G.WIDTH, G.WIDTH]
+        REPEAT ACROSS in [-1, 1]
+            STAY HERE A = AT(G, I + DOWN) == PLANT
+            STAY HERE B = AT(G, I + ACROSS) == PLANT
+            WHAT IF THIS IS A DREAM !A && !B || A && B && AT(G, I + DOWN + ACROSS) != PLANT
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+LEARN IT WELL PRICE(DATA: string, BULK: bool) int
+    STAY HERE G = GARDEN(PLANTS = string.codePoints(DATA), WIDTH = string.length(string.split(DATA, "\n")[0]) + 1)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL TOTAL = 0
+    REPEAT START, PLANT in G.PLANTS
+        WHAT IF THIS IS A DREAM PLANT == 10 || set.contains(SEEN, START)
+            GO ON
+        SEEN = set.add(SEEN, START)
+        LIQUID METAL REGION = [START]
+        LIQUID METAL AREA = 0
+        LIQUID METAL FENCE = 0
+        REPEAT AREA < list.length(REGION)
+            STAY HERE PLOT = REGION[AREA]
+            AREA += 1
+            WHAT IF THIS IS A DREAM BULK
+                FENCE += CORNERS(G, PLOT)
+            I GUESS NOT
+                FENCE += FENCES(G, PLOT)
+            REPEAT D in [-G.WIDTH, G.WIDTH, -1, 1]
+                WHAT IF THIS IS A DREAM AT(G, PLOT + D) == PLANT && !set.contains(SEEN, PLOT + D)
+                    SEEN = set.add(SEEN, PLOT + D)
+                    REGION = list.append(REGION, PLOT + D)
+        TOTAL += AREA * FENCE
+    TAKE IT BACK TOTAL
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PRICE(DATA, NEGATIVE)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK PRICE(DATA, AFFIRMATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

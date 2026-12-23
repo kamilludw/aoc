@@ -1,0 +1,54 @@
+# https://adventofcode.com/2024/day/4
+
+# LETTERS keeps the newlines, so stepping off either side of a row finds one.
+WHAT'S IN THIS GRID
+    LETTERS: [int]
+    WIDTH: int
+
+LEARN IT WELL PARSE(DATA: string) GRID
+    TAKE IT BACK GRID(LETTERS = string.codePoints(DATA), WIDTH = string.length(string.split(DATA, "\n")[0]) + 1)
+
+LEARN IT WELL AT(G: GRID, I: int) int
+    WHAT IF THIS IS A DREAM I < 0 || I >= list.length(G.LETTERS)
+        TAKE IT BACK 0
+    TAKE IT BACK G.LETTERS[I]
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE G = PARSE(DATA)
+    STAY HERE W = G.WIDTH
+    LIQUID METAL COUNT = 0
+    REPEAT I, LETTER in G.LETTERS
+        WHAT IF THIS IS A DREAM LETTER != 88
+            GO ON
+        REPEAT D in [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1]
+            WHAT IF THIS IS A DREAM AT(G, I + D) == 77 && AT(G, I + 2 * D) == 65 && AT(G, I + 3 * D) == 83
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+# M is 77 and S is 83. No other two letters of XMAS add up to 160.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE G = PARSE(DATA)
+    STAY HERE W = G.WIDTH
+    LIQUID METAL COUNT = 0
+    REPEAT I, LETTER in G.LETTERS
+        WHAT IF THIS IS A DREAM LETTER != 65
+            GO ON
+        WHAT IF THIS IS A DREAM AT(G, I - W - 1) + AT(G, I + W + 1) == 160 && AT(G, I - W + 1) + AT(G, I + W - 1) == 160
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

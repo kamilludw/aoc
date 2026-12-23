@@ -1,0 +1,50 @@
+# https://adventofcode.com/2024/day/25
+
+WHAT'S IN THIS SCHEMATIC
+    HEIGHTS: [int]
+
+# How many # each column has, counting the full row at one end.
+LEARN IT WELL MEASURE(ROWS: [string]) SCHEMATIC
+    LIQUID METAL HEIGHTS: [int] = []
+    REPEAT list.length(HEIGHTS) < string.length(ROWS[0])
+        LIQUID METAL HEIGHT = 0
+        REPEAT ROW in ROWS
+            WHAT IF THIS IS A DREAM string.split(ROW, "")[list.length(HEIGHTS)] == "#"
+                HEIGHT += 1
+        HEIGHTS = list.append(HEIGHTS, HEIGHT)
+    TAKE IT BACK SCHEMATIC(HEIGHTS = HEIGHTS)
+
+LEARN IT WELL FITS(KEY: SCHEMATIC, LOCK: SCHEMATIC) bool
+    REPEAT I, HEIGHT in KEY.HEIGHTS
+        WHAT IF THIS IS A DREAM HEIGHT + LOCK.HEIGHTS[I] > 7
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# space: O(n)
+# time:  O(k*l) k = keys, l = locks
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL LOCKS: [SCHEMATIC] = []
+    LIQUID METAL KEYS: [SCHEMATIC] = []
+    REPEAT PART in string.split(DATA, "\n\n")
+        STAY HERE ROWS = string.split(PART, "\n")
+        WHAT IF THIS IS A DREAM ROWS[0] == "#####"
+            LOCKS = list.append(LOCKS, MEASURE(ROWS))
+        I GUESS NOT
+            KEYS = list.append(KEYS, MEASURE(ROWS))
+    LIQUID METAL COUNT = 0
+    REPEAT KEY in KEYS
+        REPEAT LOCK in LOCKS
+            WHAT IF THIS IS A DREAM FITS(KEY, LOCK)
+                COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

@@ -1,0 +1,99 @@
+# https://adventofcode.com/2024/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Every stone that can turn up, and the places in STONES of what each becomes.
+# RIGHT is -1 for a stone that does not split.
+WHAT'S IN THIS RULES
+    STONES: [int]
+    LEFT: [int]
+    RIGHT: [int]
+
+# The power of 10 that splits N in half, or 0 if N has an odd number of digits.
+LEARN IT WELL SPLITTER(N: int) int
+    LIQUID METAL HALF = 10
+    REPEAT HALF * HALF <= N * 10
+        WHAT IF THIS IS A DREAM N < HALF * HALF
+            TAKE IT BACK HALF
+        HALF *= 10
+    TAKE IT BACK 0
+
+LEARN IT WELL BLINK(N: int) [int]
+    WHAT IF THIS IS A DREAM N == 0
+        TAKE IT BACK [1]
+    STAY HERE HALF = SPLITTER(N)
+    WHAT IF THIS IS A DREAM HALF == 0
+        TAKE IT BACK [N * 2024]
+    TAKE IT BACK [N / HALF, N % HALF]
+
+# Splitting keeps numbers small, so new stones run out after a few thousand.
+LEARN IT WELL EXPLORE(START: [int]) RULES
+    LIQUID METAL STONES = START
+    LIQUID METAL PLACES: {string: int} = {}
+    REPEAT I, N in START
+        PLACES = map.put(PLACES, "{N}", I)
+    LIQUID METAL LEFT: [int] = []
+    LIQUID METAL RIGHT: [int] = []
+    REPEAT list.length(LEFT) < list.length(STONES)
+        LIQUID METAL BECOMES: [int] = []
+        REPEAT N in BLINK(STONES[list.length(LEFT)])
+            STAY HERE PLACE = PLACES["{N}"]
+            WHAT IF THIS IS A DREAM PLACE != NO CHANCE
+                BECOMES = list.append(BECOMES, PLACE)
+                GO ON
+            BECOMES = list.append(BECOMES, list.length(STONES))
+            PLACES = map.put(PLACES, "{N}", list.length(STONES))
+            STONES = list.append(STONES, N)
+        BECOMES = list.append(BECOMES, -1)
+        LEFT = list.append(LEFT, BECOMES[0])
+        RIGHT = list.append(RIGHT, BECOMES[1])
+    TAKE IT BACK RULES(STONES = STONES, LEFT = LEFT, RIGHT = RIGHT)
+
+LEARN IT WELL COUNT_AFTER(DATA: string, BLINKS: int) int
+    STAY HERE START = string.fields(DATA).map(NUMBER)
+    STAY HERE R = EXPLORE(START)
+    # How many stones each one becomes, for ever more blinks.
+    LIQUID METAL COUNTS = R.STONES.map((_: int) int => 1)
+    LIQUID METAL DONE = 0
+    REPEAT DONE < BLINKS
+        LIQUID METAL NEXT: [int] = []
+        REPEAT I, LEFT in R.LEFT
+            STAY HERE RIGHT = R.RIGHT[I]
+            WHAT IF THIS IS A DREAM RIGHT < 0
+                NEXT = list.append(NEXT, COUNTS[LEFT])
+            I GUESS NOT
+                NEXT = list.append(NEXT, COUNTS[LEFT] + COUNTS[RIGHT])
+        COUNTS = NEXT
+        DONE += 1
+    TAKE IT BACK COUNTS[0..list.length(START)].fold(0, (SUM: int, N: int) int => SUM + N)
+
+# space: O(s) s = distinct stones
+# time:  O(s)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK COUNT_AFTER(DATA, 25)
+
+# space: O(s)
+# time:  O(s)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK COUNT_AFTER(DATA, 75)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
