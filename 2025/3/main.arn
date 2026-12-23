@@ -1,0 +1,46 @@
+# https://adventofcode.com/2025/day/3
+
+# The largest number made of PICKS digits of BANK in order. A digit gives way to
+# a larger one after it while enough digits are left to replace it.
+LEARN IT WELL LARGEST(BANK: string, PICKS: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL PICKED = 0
+    LIQUID METAL LEFT = string.length(BANK)
+    REPEAT CODE in string.codePoints(BANK)
+        STAY HERE DIGIT = CODE - 48
+        REPEAT PICKED > 0 && OUT % 10 < DIGIT && PICKED + LEFT > PICKS
+            OUT /= 10
+            PICKED -= 1
+        WHAT IF THIS IS A DREAM PICKED < PICKS
+            OUT = OUT * 10 + DIGIT
+            PICKED += 1
+        LEFT -= 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL TOTAL(DATA: string, PICKS: int) int
+    LIQUID METAL SUM = 0
+    REPEAT BANK in string.split(DATA, "\n")
+        SUM += LARGEST(BANK, PICKS)
+    TAKE IT BACK SUM
+
+# space: O(l) l = length of a bank
+# time:  O(n * l)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, 2)
+
+# space: O(l)
+# time:  O(n * l)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, 12)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

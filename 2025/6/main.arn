@@ -1,0 +1,101 @@
+# https://adventofcode.com/2025/day/6
+
+WHAT'S IN THIS DIRECTION
+    DOWN: int
+    RIGHT: int
+
+# Rows may lack trailing spaces.
+LEARN IT WELL CELL(ROWS: [bytes], R: int, C: int) int
+    WHAT IF THIS IS A DREAM C < bytes.length(ROWS[R])
+        TAKE IT BACK bytes.at(ROWS[R], C)
+    TAKE IT BACK 32
+
+# The digits met in COUNT steps from row R, column C.
+LEARN IT WELL READ(ROWS: [bytes], R: int, C: int, STEP: DIRECTION, COUNT: int) int?
+    LIQUID METAL OUT: int? = NO CHANCE
+    LIQUID METAL I = 0
+    REPEAT I < COUNT
+        STAY HERE CODE = CELL(ROWS, R + I * STEP.DOWN, C + I * STEP.RIGHT)
+        WHAT IF THIS IS A DREAM CODE != 32
+            STAY HERE SO_FAR = OUT
+            WHAT IF THIS IS A DREAM SO_FAR == NO CHANCE
+                OUT = CODE - 48
+            I GUESS NOT
+                OUT = SO_FAR * 10 + CODE - 48
+        I += 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL BLANK(ROWS: [bytes], C: int) bool
+    LIQUID METAL R = 0
+    REPEAT R < list.length(ROWS)
+        WHAT IF THIS IS A DREAM CELL(ROWS, R, C) != 32
+            TAKE IT BACK NEGATIVE
+        R += 1
+    TAKE IT BACK AFFIRMATIVE
+
+# The answer to the problem in columns FROM up to TO. Its sign is in the last row,
+# always at the left.
+LEARN IT WELL ANSWER(ROWS: [bytes], FROM: int, TO: int, ACROSS: bool) int
+    STAY HERE LAST = list.length(ROWS) - 1
+    LIQUID METAL SUM = 0
+    LIQUID METAL PRODUCT = 1
+    LIQUID METAL COUNT = TO - FROM
+    WHAT IF THIS IS A DREAM ACROSS
+        COUNT = LAST
+    LIQUID METAL I = 0
+    REPEAT I < COUNT
+        LIQUID METAL N: int? = NO CHANCE
+        WHAT IF THIS IS A DREAM ACROSS
+            N = READ(ROWS, I, FROM, DIRECTION(DOWN = 0, RIGHT = 1), TO - FROM)
+        I GUESS NOT
+            N = READ(ROWS, 0, FROM + I, DIRECTION(DOWN = 1, RIGHT = 0), LAST)
+        STAY HERE NUMBER = N
+        WHAT IF THIS IS A DREAM NUMBER != NO CHANCE
+            SUM += NUMBER
+            PRODUCT *= NUMBER
+        I += 1
+    WHAT IF THIS IS A DREAM CELL(ROWS, LAST, FROM) == 43
+        TAKE IT BACK SUM
+    TAKE IT BACK PRODUCT
+
+# Problems have a blank column between them.
+LEARN IT WELL TOTAL(DATA: string, ACROSS: bool) int
+    LIQUID METAL ROWS: [bytes] = []
+    LIQUID METAL WIDTH = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM LINE != ""
+            ROWS = list.append(ROWS, bytes.encode(LINE))
+        WHAT IF THIS IS A DREAM string.length(LINE) > WIDTH
+            WIDTH = string.length(LINE)
+    LIQUID METAL SUM = 0
+    LIQUID METAL FROM = 0
+    LIQUID METAL C = 0
+    REPEAT C <= WIDTH
+        WHAT IF THIS IS A DREAM BLANK(ROWS, C)
+            WHAT IF THIS IS A DREAM FROM < C
+                SUM += ANSWER(ROWS, FROM, C, ACROSS)
+            FROM = C + 1
+        C += 1
+    TAKE IT BACK SUM
+
+# space: O(w * h)
+# time:  O(w * h)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, AFFIRMATIVE)
+
+# space: O(w * h)
+# time:  O(w * h)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK TOTAL(DATA, NEGATIVE)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        # Not trimmed, as leading spaces line the columns up.
+        STAY HERE DATA = string.decode(RAW)
+        WHAT IF THIS IS A DREAM DATA != NO CHANCE
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,56 @@
+# https://adventofcode.com/2025/day/7
+
+WHAT'S IN THIS TALLY
+    SPLITS: int
+    TIMELINES: int
+
+# Tachyons are counted per column, one row at a time. No two splitters touch, so
+# one never sends a tachyon into another in its own row.
+LEARN IT WELL RUN(DATA: string) TALLY
+    LIQUID METAL SPLITS = 0
+    LIQUID METAL COUNTS: [int] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        # A splitter at the edge sends tachyons out of the grid.
+        STAY HERE ROW = bytes.encode(".{LINE}.")
+        LIQUID METAL NEXT: [int] = []
+        LIQUID METAL C = 0
+        REPEAT C < bytes.length(ROW)
+            LIQUID METAL COUNT = 0
+            WHAT IF THIS IS A DREAM bytes.at(ROW, C) == 83
+                COUNT = 1
+            WHAT IF THIS IS A DREAM list.length(COUNTS) > 0
+                WHAT IF THIS IS A DREAM bytes.at(ROW, C) != 94
+                    COUNT += COUNTS[C]
+                I GUESS NOT
+                    WHAT IF THIS IS A DREAM COUNTS[C] > 0
+                        SPLITS += 1
+                WHAT IF THIS IS A DREAM C > 0 && bytes.at(ROW, C - 1) == 94
+                    COUNT += COUNTS[C - 1]
+                WHAT IF THIS IS A DREAM C + 1 < bytes.length(ROW) && bytes.at(ROW, C + 1) == 94
+                    COUNT += COUNTS[C + 1]
+            NEXT = list.append(NEXT, COUNT)
+            C += 1
+        COUNTS = NEXT
+    TAKE IT BACK TALLY(SPLITS = SPLITS, TIMELINES = COUNTS.fold(0, (SUM: int, N: int) int => SUM + N))
+
+# space: O(w)
+# time:  O(h * w)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(DATA).SPLITS
+
+# space: O(w)
+# time:  O(h * w)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(DATA).TIMELINES
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,100 @@
+# https://adventofcode.com/2025/day/8
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS BOX
+    X: int
+    Y: int
+    Z: int
+
+LEARN IT WELL PARSE(DATA: string) [BOX]
+    LIQUID METAL OUT: [BOX] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE V = string.split(LINE, ",").map(NUMBER)
+        OUT = list.append(OUT, BOX(X = V[0], Y = V[1], Z = V[2]))
+    TAKE IT BACK OUT
+
+# Every two boxes, closest first, as I * 1000 + J. Real inputs have 1000 boxes
+# and coordinates under 100000, so the squared distance fits above the pair.
+LEARN IT WELL PAIRS(BOXES: [BOX]) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, A in BOXES
+        LIQUID METAL J = I + 1
+        REPEAT J < list.length(BOXES)
+            STAY HERE B = BOXES[J]
+            STAY HERE X = A.X - B.X
+            STAY HERE Y = A.Y - B.Y
+            STAY HERE Z = A.Z - B.Z
+            OUT = list.append(OUT, (X * X + Y * Y + Z * Z) * 1000000 + I * 1000 + J)
+            J += 1
+    TAKE IT BACK OUT.sortby((PAIR: int) int => PAIR).map((PAIR: int) int => PAIR % 1000000)
+
+# The circuit of each box, named after one of its boxes.
+LEARN IT WELL SEPARATE(COUNT: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < COUNT
+        OUT = list.append(OUT, list.length(OUT))
+    TAKE IT BACK OUT
+
+LEARN IT WELL JOIN(CIRCUITS: [int], FROM: int, TO: int) [int]
+    LIQUID METAL OUT: [int] = []
+    REPEAT C in CIRCUITS
+        WHAT IF THIS IS A DREAM C == FROM
+            OUT = list.append(OUT, TO)
+        I GUESS NOT
+            OUT = list.append(OUT, C)
+    TAKE IT BACK OUT
+
+# space: O(n^2)
+# time:  O(n^2 log n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE BOXES = PARSE(DATA)
+    LIQUID METAL CIRCUITS = SEPARATE(list.length(BOXES))
+    REPEAT I, PAIR in PAIRS(BOXES)
+        WHAT IF THIS IS A DREAM I == 1000
+            ABORT MISSION
+        STAY HERE A = CIRCUITS[PAIR / 1000]
+        STAY HERE B = CIRCUITS[PAIR % 1000]
+        WHAT IF THIS IS A DREAM A != B
+            CIRCUITS = JOIN(CIRCUITS, A, B)
+    STAY HERE FINAL = CIRCUITS
+    STAY HERE SIZES = SEPARATE(list.length(BOXES)).map((NAME: int) int => list.length(FINAL.filter((C: int) bool => C == NAME))).sortby((SIZE: int) int => -SIZE)
+    TAKE IT BACK SIZES[0] * SIZES[1] * SIZES[2]
+
+# space: O(n^2)
+# time:  O(n^2 log n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE BOXES = PARSE(DATA)
+    LIQUID METAL CIRCUITS = SEPARATE(list.length(BOXES))
+    LIQUID METAL LEFT = list.length(BOXES)
+    REPEAT PAIR in PAIRS(BOXES)
+        STAY HERE A = CIRCUITS[PAIR / 1000]
+        STAY HERE B = CIRCUITS[PAIR % 1000]
+        WHAT IF THIS IS A DREAM A == B
+            GO ON
+        CIRCUITS = JOIN(CIRCUITS, A, B)
+        LEFT -= 1
+        WHAT IF THIS IS A DREAM LEFT == 1
+            TAKE IT BACK BOXES[PAIR / 1000].X * BOXES[PAIR % 1000].X
+    TAKE IT BACK FAIL("fewer than two boxes")
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

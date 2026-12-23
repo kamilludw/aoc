@@ -1,0 +1,63 @@
+# https://adventofcode.com/2025/day/11
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# aaa: you hhh
+LEARN IT WELL PARSE(DATA: string) {string: string}
+    LIQUID METAL OUT: {string: string} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE PARTS = string.cut(LINE, ":")
+        OUT = map.put(OUT, PARTS[0], PARTS[1])
+    TAKE IT BACK OUT
+
+LEARN IT WELL KNOWN(COUNTS: {string: int}, DEVICE: string) int
+    STAY HERE COUNT = COUNTS[DEVICE]
+    WHAT IF THIS IS A DREAM COUNT == NO CHANCE
+        TAKE IT BACK FAIL("a loop")
+    TAKE IT BACK COUNT
+
+# COUNTS with the number of paths to its target from FROM and from every device
+# on the way.
+LEARN IT WELL VISIT(OUTPUTS: {string: string}, COUNTS: {string: int}, FROM: string) {string: int}
+    WHAT IF THIS IS A DREAM COUNTS[FROM] != NO CHANCE
+        TAKE IT BACK COUNTS
+    STAY HERE LIST = OUTPUTS[FROM]
+    WHAT IF THIS IS A DREAM LIST == NO CHANCE
+        TAKE IT BACK map.put(COUNTS, FROM, 0)
+    LIQUID METAL OUT = COUNTS
+    LIQUID METAL SUM = 0
+    REPEAT NEXT in string.fields(LIST)
+        OUT = VISIT(OUTPUTS, OUT, NEXT)
+        SUM += KNOWN(OUT, NEXT)
+    TAKE IT BACK map.put(OUT, FROM, SUM)
+
+LEARN IT WELL PATHS(OUTPUTS: {string: string}, FROM: string, TO: string) int
+    TAKE IT BACK KNOWN(VISIT(OUTPUTS, {TO: 1}, FROM), FROM)
+
+# space: O(v + e)
+# time:  O(v + e)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PATHS(PARSE(DATA), "you", "out")
+
+# space: O(v + e)
+# time:  O(v + e)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE O = PARSE(DATA)
+    STAY HERE DAC_FIRST = PATHS(O, "svr", "dac") * PATHS(O, "dac", "fft") * PATHS(O, "fft", "out")
+    STAY HERE FFT_FIRST = PATHS(O, "svr", "fft") * PATHS(O, "fft", "dac") * PATHS(O, "dac", "out")
+    TAKE IT BACK DAC_FIRST + FFT_FIRST
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

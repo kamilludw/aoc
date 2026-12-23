@@ -1,0 +1,66 @@
+# https://adventofcode.com/2025/day/5
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The low and high ends of the ranges, joined where they touch, in order.
+LEARN IT WELL MERGE(RANGES: string) ([int], [int])
+    LIQUID METAL LOWS: [int] = []
+    LIQUID METAL HIGHS: [int] = []
+    LIQUID METAL LOW = 0
+    LIQUID METAL HIGH = -2
+    REPEAT RANGE in string.split(RANGES, "\n").sortby((LINE: string) int => NUMBER(string.cut(LINE, "-")[0]))
+        STAY HERE ENDS = string.cut(RANGE, "-")
+        STAY HERE FROM = NUMBER(ENDS[0])
+        STAY HERE TO = NUMBER(ENDS[1])
+        WHAT IF THIS IS A DREAM FROM > HIGH + 1
+            WHAT IF THIS IS A DREAM HIGH >= 0
+                LOWS = list.append(LOWS, LOW)
+                HIGHS = list.append(HIGHS, HIGH)
+            LOW = FROM
+            HIGH = TO
+        WHAT IF THIS IS A DREAM TO > HIGH
+            HIGH = TO
+    TAKE IT BACK list.append(LOWS, LOW), list.append(HIGHS, HIGH)
+
+# space: O(r)
+# time:  O((r + q) log r) r = ranges, q = IDs
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PARTS = string.cut(DATA, "\n\n")
+    STAY HERE LOWS, HIGHS = MERGE(PARTS[0])
+    LIQUID METAL COUNT = 0
+    REPEAT LINE in string.split(PARTS[1], "\n")
+        STAY HERE ID = NUMBER(LINE)
+        STAY HERE I = HIGHS.lowerbound(ID, (HIGH: int) int => HIGH)
+        WHAT IF THIS IS A DREAM I < list.length(LOWS) && LOWS[I] <= ID
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+# space: O(r)
+# time:  O(r log r)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE LOWS, HIGHS = MERGE(string.cut(DATA, "\n\n")[0])
+    LIQUID METAL COUNT = 0
+    REPEAT I, LOW in LOWS
+        COUNT += HIGHS[I] - LOW + 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

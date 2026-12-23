@@ -1,0 +1,127 @@
+# https://adventofcode.com/2025/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# What each subset of the buttons does, for subset S (bit N set if button N is
+# pressed): it adds ADDS[S * SIZE + I] to counter I.
+WHAT'S IN THIS MACHINE
+    LIGHTS: string
+    JOLTS: [int]
+    ADDS: [int]
+    # Bit I is set if S adds an odd amount to counter I.
+    PARITIES: [int]
+    # Every subset, in order of its parity.
+    ORDER: [int]
+
+LEARN IT WELL PARITY(COUNTS: [int], FROM: int, SIZE: int) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL I = 0
+    REPEAT I < SIZE
+        OUT += COUNTS[FROM + I] % 2 * int.rotateLeft(1, I)
+        I += 1
+    TAKE IT BACK OUT
+
+# [.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
+LEARN IT WELL PARSE(LINE: string) MACHINE
+    LIQUID METAL PLAIN = LINE
+    REPEAT BRACKET in ["[", "]", "(", ")", "\{", "\}"]
+        PLAIN = string.replace(PLAIN, BRACKET, "")
+    STAY HERE W = string.fields(PLAIN)
+    STAY HERE JOLTS = string.split(W[list.length(W) - 1], ",").map(NUMBER)
+    STAY HERE SIZE = list.length(JOLTS)
+    LIQUID METAL ADDS = JOLTS.map((JOLT: int) int => JOLT * 0)
+    LIQUID METAL N = 1
+    REPEAT N < list.length(W) - 1
+        STAY HERE WIRED = string.split(W[N], ",").map(NUMBER)
+        REPEAT K, ADD in ADDS
+            WHAT IF THIS IS A DREAM list.length(WIRED.filter((I: int) bool => I == K % SIZE)) > 0
+                ADDS = list.append(ADDS, ADD + 1)
+            I GUESS NOT
+                ADDS = list.append(ADDS, ADD)
+        N += 1
+    LIQUID METAL PARITIES: [int] = []
+    LIQUID METAL ORDER: [int] = []
+    REPEAT list.length(ORDER) * SIZE < list.length(ADDS)
+        PARITIES = list.append(PARITIES, PARITY(ADDS, list.length(ORDER) * SIZE, SIZE))
+        ORDER = list.append(ORDER, list.length(ORDER))
+    STAY HERE KEYS = PARITIES
+    TAKE IT BACK MACHINE(LIGHTS = W[0], JOLTS = JOLTS, ADDS = ADDS, PARITIES = KEYS, ORDER = ORDER.sortby((S: int) int => KEYS[S]))
+
+# Pressing a button twice changes no parity. So press each button that has an odd
+# count once, leaving an even amount for every counter, and halve the rest.
+LEARN IT WELL FEWEST(M: MACHINE, JOLTS: [int]) int?
+    WHAT IF THIS IS A DREAM JOLTS.fold(0, (SUM: int, JOLT: int) int => SUM + JOLT) == 0
+        TAKE IT BACK 0
+    STAY HERE SIZE = list.length(JOLTS)
+    STAY HERE ODD = PARITY(JOLTS, 0, SIZE)
+    LIQUID METAL BEST: int? = NO CHANCE
+    LIQUID METAL AT = M.ORDER.lowerbound(ODD, (S: int) int => M.PARITIES[S])
+    REPEAT AT < list.length(M.ORDER) && M.PARITIES[M.ORDER[AT]] == ODD
+        STAY HERE S = M.ORDER[AT]
+        AT += 1
+        LIQUID METAL HALF: [int] = []
+        REPEAT I, JOLT in JOLTS
+            STAY HERE LEFT = JOLT - M.ADDS[S * SIZE + I]
+            WHAT IF THIS IS A DREAM LEFT < 0
+                ABORT MISSION
+            HALF = list.append(HALF, LEFT / 2)
+        WHAT IF THIS IS A DREAM list.length(HALF) < SIZE
+            GO ON
+        STAY HERE REST = FEWEST(M, HALF)
+        WHAT IF THIS IS A DREAM REST == NO CHANCE
+            GO ON
+        STAY HERE PRESSES = REST * 2 + int.onesCount(S)
+        STAY HERE SO_FAR = BEST
+        WHAT IF THIS IS A DREAM SO_FAR == NO CHANCE || PRESSES < SO_FAR
+            BEST = PRESSES
+    TAKE IT BACK BEST
+
+# space: O(2^b * c) b = buttons, c = counters
+# time:  O(n * 2^b * (b + c))
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE M = PARSE(LINE)
+        LIQUID METAL ON = 0
+        REPEAT I, LIGHT in string.split(M.LIGHTS, "")
+            WHAT IF THIS IS A DREAM LIGHT == "#"
+                ON += int.rotateLeft(1, I)
+        LIQUID METAL BEST = 64
+        REPEAT S, PARITY_OF in M.PARITIES
+            WHAT IF THIS IS A DREAM PARITY_OF == ON && int.onesCount(S) < BEST
+                BEST = int.onesCount(S)
+        SUM += BEST
+    TAKE IT BACK SUM
+
+# space: O(2^b * c)
+# time:  O(n * (2^b * (b + c) + k^log j)) k = subsets with one parity, j = joltage
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE M = PARSE(LINE)
+        STAY HERE PRESSES = FEWEST(M, M.JOLTS)
+        WHAT IF THIS IS A DREAM PRESSES == NO CHANCE
+            TAKE IT BACK FAIL("no presses give these joltages")
+        SUM += PRESSES
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

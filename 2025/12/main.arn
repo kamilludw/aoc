@@ -1,0 +1,42 @@
+# https://adventofcode.com/2025/day/12
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Packing is hard in general. In real inputs a region either has fewer tiles than
+# the presents need or room to spare, so counting tiles is enough. The puzzle's
+# example is not like that: its last region has the tiles but no way to fit.
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PARTS = string.split(DATA, "\n\n")
+    LIQUID METAL COUNT = 0
+    # 12x5: 1 0 1 0 2 2
+    REPEAT REGION in string.split(PARTS[list.length(PARTS) - 1], "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(REGION, "x", " "), ":", ""))
+        LIQUID METAL SPARE = NUMBER(W[0]) * NUMBER(W[1])
+        REPEAT I, PRESENTS in W
+            WHAT IF THIS IS A DREAM I >= 2
+                SPARE -= NUMBER(PRESENTS) * (list.length(string.split(PARTS[I - 2], "#")) - 1)
+        WHAT IF THIS IS A DREAM SPARE >= 0
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

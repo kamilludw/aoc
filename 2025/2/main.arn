@@ -1,0 +1,84 @@
+# https://adventofcode.com/2025/day/2
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL MIN(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL MAX(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# A number N of k digits repeated is N * MULT, where MULT is 1 followed by copies
+# of BASE = 10^k: 12 three times is 12 * 10101.
+LEARN IT WELL TWICE(LOW: int, HIGH: int) int
+    LIQUID METAL SUM = 0
+    LIQUID METAL BASE = 10
+    REPEAT BASE < HIGH
+        STAY HERE MULT = BASE + 1
+        STAY HERE FROM = MAX((LOW + MULT - 1) / MULT, BASE / 10)
+        STAY HERE TO = MIN(HIGH / MULT, BASE - 1)
+        WHAT IF THIS IS A DREAM FROM <= TO
+            SUM += (FROM + TO) * (TO - FROM + 1) / 2 * MULT
+        BASE *= 10
+    TAKE IT BACK SUM
+
+LEARN IT WELL REPEATED(LOW: int, HIGH: int) int
+    # 1111 is both 1 four times and 11 twice.
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL SUM = 0
+    LIQUID METAL BASE = 10
+    REPEAT BASE < HIGH
+        LIQUID METAL MULT = BASE + 1
+        REPEAT MULT <= HIGH
+            LIQUID METAL ID = MAX((LOW + MULT - 1) / MULT, BASE / 10) * MULT
+            REPEAT ID <= MIN(HIGH, (BASE - 1) * MULT)
+                WHAT IF THIS IS A DREAM !set.contains(SEEN, ID)
+                    SEEN = set.add(SEEN, ID)
+                    SUM += ID
+                ID += MULT
+            MULT = MULT * BASE + 1
+        BASE *= 10
+    TAKE IT BACK SUM
+
+# space: O(1)
+# time:  O(r * d) d = digits
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT RANGE in string.split(DATA, ",")
+        STAY HERE ENDS = string.cut(RANGE, "-")
+        SUM += TWICE(NUMBER(ENDS[0]), NUMBER(ENDS[1]))
+    TAKE IT BACK SUM
+
+# space: O(k) k = invalid IDs in a range
+# time:  O(r * (d^2 + k))
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL SUM = 0
+    REPEAT RANGE in string.split(DATA, ",")
+        STAY HERE ENDS = string.cut(RANGE, "-")
+        SUM += REPEATED(NUMBER(ENDS[0]), NUMBER(ENDS[1]))
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

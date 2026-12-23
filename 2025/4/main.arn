@@ -1,0 +1,51 @@
+# https://adventofcode.com/2025/day/4
+
+# The position of every roll, 1000 to a row, so neither edge touches another row.
+LEARN IT WELL PARSE(DATA: string) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT R, LINE in string.split(DATA, "\n")
+        REPEAT C, CODE in string.codePoints(LINE)
+            WHAT IF THIS IS A DREAM CODE == 64
+                OUT = set.add(OUT, R * 1000 + C)
+    TAKE IT BACK OUT
+
+# The rolls no forklift can reach yet.
+LEARN IT WELL STUCK(ROLLS: {int}) {int}
+    LIQUID METAL OUT: {int} = {}
+    REPEAT AT in ROLLS
+        LIQUID METAL COUNT = 0
+        REPEAT STEP in [-1001, -1000, -999, -1, 1, 999, 1000, 1001]
+            WHAT IF THIS IS A DREAM set.contains(ROLLS, AT + STEP)
+                COUNT += 1
+        WHAT IF THIS IS A DREAM COUNT >= 4
+            OUT = set.add(OUT, AT)
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE ROLLS = PARSE(DATA)
+    TAKE IT BACK set.length(ROLLS) - set.length(STUCK(ROLLS))
+
+# space: O(n)
+# time:  O(n * rounds)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE START = PARSE(DATA)
+    LIQUID METAL ROLLS = START
+    LIQUID METAL LEFT = STUCK(ROLLS)
+    REPEAT set.length(LEFT) < set.length(ROLLS)
+        ROLLS = LEFT
+        LEFT = STUCK(ROLLS)
+    TAKE IT BACK set.length(START) - set.length(LEFT)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
