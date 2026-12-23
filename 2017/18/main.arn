@@ -1,0 +1,132 @@
+# https://adventofcode.com/2017/day/18
+
+WHAT THE HELL ARE YOU OP
+    SND
+    SET
+    ADD
+    MUL
+    MOD
+    RCV
+    JGZ
+
+# Register REG, or the number N if REG is empty.
+WHAT'S IN THIS ARG
+    REG: string
+    N: int
+
+WHAT'S IN THIS INSTR
+    OP: OP
+    X: ARG
+    Y: ARG
+
+# A program waiting at PC, having read READ values and sent SENT.
+WHAT'S IN THIS PROGRAM
+    REGS: {string: int}
+    PC: int
+    READ: int
+    SENT: [int]
+
+LEARN IT WELL OPCODE(WORD: string) OP
+    WHAT IF THIS IS A DREAM WORD == "snd"
+        TAKE IT BACK OP.SND
+    WHAT IF THIS IS A DREAM WORD == "set"
+        TAKE IT BACK OP.SET
+    WHAT IF THIS IS A DREAM WORD == "add"
+        TAKE IT BACK OP.ADD
+    WHAT IF THIS IS A DREAM WORD == "mul"
+        TAKE IT BACK OP.MUL
+    WHAT IF THIS IS A DREAM WORD == "mod"
+        TAKE IT BACK OP.MOD
+    WHAT IF THIS IS A DREAM WORD == "rcv"
+        TAKE IT BACK OP.RCV
+    TAKE IT BACK OP.JGZ
+
+LEARN IT WELL OPERAND(WORD: string) ARG
+    STAY HERE N = int.parse(WORD)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK ARG(REG = WORD, N = 0)
+    TAKE IT BACK ARG(REG = "", N = N)
+
+LEARN IT WELL PARSE(DATA: string) [INSTR]
+    LIQUID METAL OUT: [INSTR] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        # snd and rcv have no Y.
+        STAY HERE W = string.fields("{LINE} 0")
+        OUT = list.append(OUT, INSTR(OP = OPCODE(W[0]), X = OPERAND(W[1]), Y = OPERAND(W[2])))
+    TAKE IT BACK OUT
+
+LEARN IT WELL VALUE(REGS: {string: int}, A: ARG) int
+    WHAT IF THIS IS A DREAM A.REG == ""
+        TAKE IT BACK A.N
+    STAY HERE V = REGS[A.REG]
+    WHAT IF THIS IS A DREAM V == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK V
+
+# Run P until it ends or has nothing to receive. SOLO follows the rules of part
+# 1, where rcv does nothing if X is 0 and stops the program otherwise.
+LEARN IT WELL RUN(CODE: [INSTR], P: PROGRAM, INBOX: [int], SOLO: bool) PROGRAM
+    LIQUID METAL REGS = P.REGS
+    LIQUID METAL PC = P.PC
+    LIQUID METAL READ = P.READ
+    LIQUID METAL SENT = P.SENT
+    REPEAT PC >= 0 && PC < list.length(CODE)
+        STAY HERE IN = CODE[PC]
+        STAY HERE X = VALUE(REGS, IN.X)
+        STAY HERE Y = VALUE(REGS, IN.Y)
+        HOW DO I LOOK IN.OP
+            SND
+                SENT = list.append(SENT, X)
+            SET
+                REGS = map.put(REGS, IN.X.REG, Y)
+            ADD
+                REGS = map.put(REGS, IN.X.REG, X + Y)
+            MUL
+                REGS = map.put(REGS, IN.X.REG, X * Y)
+            MOD
+                REGS = map.put(REGS, IN.X.REG, X % Y)
+            RCV
+                WHAT IF THIS IS A DREAM SOLO && X != 0 || !SOLO && READ == list.length(INBOX)
+                    ABORT MISSION
+                WHAT IF THIS IS A DREAM !SOLO
+                    REGS = map.put(REGS, IN.X.REG, INBOX[READ])
+                    READ += 1
+            JGZ
+                WHAT IF THIS IS A DREAM X > 0
+                    PC += Y - 1
+        PC += 1
+    TAKE IT BACK PROGRAM(REGS = REGS, PC = PC, READ = READ, SENT = SENT)
+
+# space: O(n + s) s = values sent
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE P = RUN(PARSE(DATA), PROGRAM(REGS = {}, PC = 0, READ = 0, SENT = []), [], AFFIRMATIVE)
+    TAKE IT BACK P.SENT[list.length(P.SENT) - 1]
+
+# The order in which the programs take turns makes no difference.
+# space: O(n + s)
+# time:  O(steps)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE CODE = PARSE(DATA)
+    LIQUID METAL A = RUN(CODE, PROGRAM(REGS = {"p": 0}, PC = 0, READ = 0, SENT = []), [], NEGATIVE)
+    LIQUID METAL B = RUN(CODE, PROGRAM(REGS = {"p": 1}, PC = 0, READ = 0, SENT = []), A.SENT, NEGATIVE)
+    REPEAT A.READ < list.length(B.SENT)
+        STAY HERE READ = A.READ
+        A = RUN(CODE, A, B.SENT, NEGATIVE)
+        # A has ended with values left over.
+        WHAT IF THIS IS A DREAM A.READ == READ
+            ABORT MISSION
+        B = RUN(CODE, B, A.SENT, NEGATIVE)
+    TAKE IT BACK list.length(B.SENT)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

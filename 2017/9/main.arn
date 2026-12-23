@@ -1,0 +1,51 @@
+# https://adventofcode.com/2017/day/9
+
+WHAT'S IN THIS STREAM
+    SCORE: int
+    GARBAGE: int
+
+LEARN IT WELL PROCESS(DATA: string) STREAM
+    LIQUID METAL SCORE = 0
+    LIQUID METAL GARBAGE = 0
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL IN_GARBAGE = NEGATIVE
+    LIQUID METAL SKIP = NEGATIVE
+    REPEAT C in string.split(DATA, "")
+        WHAT IF THIS IS A DREAM SKIP
+            SKIP = NEGATIVE
+            GO ON
+        WHAT IF THIS IS A DREAM IN_GARBAGE
+            SKIP = C == "!"
+            IN_GARBAGE = C != ">"
+            WHAT IF THIS IS A DREAM IN_GARBAGE && !SKIP
+                GARBAGE += 1
+            GO ON
+        IN_GARBAGE = C == "<"
+        WHAT IF THIS IS A DREAM C == "\{"
+            DEPTH += 1
+        WHAT IF THIS IS A DREAM C == "\}"
+            SCORE += DEPTH
+            DEPTH -= 1
+    TAKE IT BACK STREAM(SCORE = SCORE, GARBAGE = GARBAGE)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK PROCESS(DATA).SCORE
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK PROCESS(DATA).GARBAGE
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

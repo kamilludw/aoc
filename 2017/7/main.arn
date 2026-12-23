@@ -1,0 +1,100 @@
+# https://adventofcode.com/2017/day/7
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS PROGRAM
+    WEIGHT: int
+    HOLDS: [string]
+
+# fwft (72) -> ktlj, cntj, xhth
+LEARN IT WELL PARSE(DATA: string) {string: PROGRAM}
+    LIQUID METAL OUT: {string: PROGRAM} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(LINE, ",", ""))
+        STAY HERE WEIGHT = NUMBER(string.replace(string.replace(W[1], "(", ""), ")", ""))
+        LIQUID METAL HOLDS: [string] = []
+        REPEAT I, NAME in W
+            WHAT IF THIS IS A DREAM I > 2
+                HOLDS = list.append(HOLDS, NAME)
+        OUT = map.put(OUT, W[0], PROGRAM(WEIGHT = WEIGHT, HOLDS = HOLDS))
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    LIQUID METAL HELD: {string} = {}
+    REPEAT P in PARSE(DATA)
+        REPEAT NAME in P.HOLDS
+            HELD = set.add(HELD, NAME)
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE NAME = string.fields(LINE)[0]
+        WHAT IF THIS IS A DREAM !set.contains(HELD, NAME)
+            TAKE IT BACK NAME
+    TAKE IT BACK "{FAIL("no bottom program")}"
+
+LEARN IT WELL FIND(PROGRAMS: {string: PROGRAM}, NAME: string) PROGRAM
+    STAY HERE P = PROGRAMS[NAME]
+    WHAT IF THIS IS A DREAM P == NO CHANCE
+        TAKE IT BACK PROGRAM(WEIGHT = FAIL("unknown program"), HOLDS = [])
+    TAKE IT BACK P
+
+LEARN IT WELL TOWER(PROGRAMS: {string: PROGRAM}, NAME: string) int
+    STAY HERE P = FIND(PROGRAMS, NAME)
+    LIQUID METAL SUM = P.WEIGHT
+    REPEAT ABOVE in P.HOLDS
+        SUM += TOWER(PROGRAMS, ABOVE)
+    TAKE IT BACK SUM
+
+# The first tower that weighs the same as no other.
+LEARN IT WELL ODD_ONE(TOWERS: [int]) int?
+    WHAT IF THIS IS A DREAM list.length(TOWERS) > 1
+        REPEAT I, T in TOWERS
+            WHAT IF THIS IS A DREAM list.length(TOWERS.filter((U: int) bool => U == T)) == 1
+                TAKE IT BACK I
+    TAKE IT BACK NO CHANCE
+
+# The wrong program unbalances every disc below it. The highest of them, which
+# holds the least, has it directly on top. That disc needs a third program, or
+# either of two could be wrong.
+# space: O(n)
+# time:  O(n*d) d = height of the tower
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PROGRAMS = PARSE(DATA)
+    LIQUID METAL LEAST = 0
+    LIQUID METAL FIXED = 0
+    REPEAT P in PROGRAMS
+        STAY HERE TOWERS = P.HOLDS.map((NAME: string) int => TOWER(PROGRAMS, NAME))
+        STAY HERE ODD = ODD_ONE(TOWERS)
+        WHAT IF THIS IS A DREAM ODD == NO CHANCE
+            GO ON
+        STAY HERE HELD = TOWERS.fold(0, (SUM: int, T: int) int => SUM + T)
+        WHAT IF THIS IS A DREAM LEAST > 0 && HELD > LEAST
+            GO ON
+        LEAST = HELD
+        FIXED = 0
+        WHAT IF THIS IS A DREAM list.length(TOWERS) > 2
+            FIXED = FIND(PROGRAMS, P.HOLDS[ODD]).WEIGHT - TOWERS[ODD] + TOWERS[(ODD + 1) % list.length(TOWERS)]
+    WHAT IF THIS IS A DREAM FIXED == 0
+        TAKE IT BACK FAIL("no single wrong weight")
+    TAKE IT BACK FIXED
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

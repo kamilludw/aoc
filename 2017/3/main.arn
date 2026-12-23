@@ -1,0 +1,78 @@
+# https://adventofcode.com/2017/day/3
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Y grows downwards.
+WHAT'S IN THIS SQUARE
+    X: int
+    Y: int
+
+LEARN IT WELL ABS(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -N
+    TAKE IT BACK N
+
+# The square after S on the spiral, which starts right, then goes up. Each ring
+# ends at its bottom right corner and the next begins one further right.
+LEARN IT WELL NEXT(S: SQUARE) SQUARE
+    WHAT IF THIS IS A DREAM S.Y >= ABS(S.X)
+        TAKE IT BACK SQUARE(X = S.X + 1, Y = S.Y)
+    WHAT IF THIS IS A DREAM S.X > ABS(S.Y)
+        TAKE IT BACK SQUARE(X = S.X, Y = S.Y - 1)
+    WHAT IF THIS IS A DREAM -S.Y >= ABS(S.X) && S.X > S.Y
+        TAKE IT BACK SQUARE(X = S.X - 1, Y = S.Y)
+    TAKE IT BACK SQUARE(X = S.X, Y = S.Y + 1)
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL S = SQUARE(X = 0, Y = 0)
+    LIQUID METAL I = NUMBER(DATA)
+    REPEAT I > 1
+        S = NEXT(S)
+        I -= 1
+    TAKE IT BACK ABS(S.X) + ABS(S.Y)
+
+LEARN IT WELL AROUND(GRID: {string: int}, S: SQUARE) int
+    LIQUID METAL SUM = 0
+    REPEAT DX in [-1, 0, 1]
+        REPEAT DY in [-1, 0, 1]
+            STAY HERE V = GRID["{S.X + DX},{S.Y + DY}"]
+            WHAT IF THIS IS A DREAM V != NO CHANCE
+                SUM += V
+    TAKE IT BACK SUM
+
+# Values grow exponentially, so few squares are filled.
+# space: O(log n)
+# time:  O(log n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE TARGET = NUMBER(DATA)
+    LIQUID METAL GRID = {"0,0": 1}
+    LIQUID METAL S = SQUARE(X = 1, Y = 0)
+    LIQUID METAL SUM = 1
+    REPEAT SUM <= TARGET
+        GRID = map.put(GRID, "{S.X},{S.Y}", SUM)
+        S = NEXT(S)
+        SUM = AROUND(GRID, S)
+    TAKE IT BACK SUM
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

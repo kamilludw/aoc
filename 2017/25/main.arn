@@ -1,0 +1,101 @@
+# https://adventofcode.com/2017/day/25
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# What to do for each STATE * 2 + VALUE.
+WHAT'S IN THIS RULE
+    WRITE: int
+    RIGHT: bool
+    NEXT: int
+
+WHAT'S IN THIS MACHINE
+    START: int
+    STEPS: int
+    RULES: [RULE]
+
+# States are single letters: 0 for A, 1 for B and so on.
+LEARN IT WELL STATE(WORD: string) int
+    TAKE IT BACK string.codePoints(WORD)[0] - 65
+
+# The last word of each line, without its full stop or colon, says it all.
+# States are listed in order, each with an "In state" line, then for value 0 and
+# again for value 1: If, Write, Move and Continue.
+LEARN IT WELL PARSE(DATA: string) MACHINE
+    LIQUID METAL LAST: [string] = []
+    LIQUID METAL STEPS = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE W = string.fields(string.replace(string.replace(LINE, ".", ""), ":", ""))
+        WHAT IF THIS IS A DREAM list.length(W) == 0
+            GO ON
+        LAST = list.append(LAST, W[list.length(W) - 1])
+        WHAT IF THIS IS A DREAM W[0] == "Perform"
+            STEPS = NUMBER(W[5])
+    LIQUID METAL RULES: [RULE] = []
+    REPEAT 2 + list.length(RULES) / 2 * 9 < list.length(LAST)
+        STAY HERE AT = 3 + list.length(RULES) / 2 * 9 + list.length(RULES) % 2 * 4
+        RULES = list.append(RULES, RULE(WRITE = NUMBER(LAST[AT + 1]), RIGHT = LAST[AT + 2] == "right", NEXT = STATE(LAST[AT + 3])))
+    TAKE IT BACK MACHINE(START = STATE(LAST[0]), STEPS = STEPS, RULES = RULES)
+
+LEARN IT WELL LOAD(TAPE: {string: int}, AT: int) int
+    STAY HERE WORD = TAPE["{AT}"]
+    WHAT IF THIS IS A DREAM WORD == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK WORD
+
+# The tape is in words of 62 cells. The cursor is on bit BIT of WORD, which is
+# written back only on leaving it.
+# space: O(cells)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE M = PARSE(DATA)
+    STAY HERE TOP = int.rotateLeft(1, 61)
+    LIQUID METAL TAPE: {string: int} = {}
+    LIQUID METAL AT = 0
+    LIQUID METAL WORD = 0
+    LIQUID METAL BIT = 1
+    LIQUID METAL STATE_NOW = M.START
+    LIQUID METAL I = 0
+    REPEAT I < M.STEPS
+        STAY HERE VALUE = WORD / BIT % 2
+        STAY HERE R = M.RULES[STATE_NOW * 2 + VALUE]
+        WORD += (R.WRITE - VALUE) * BIT
+        STATE_NOW = R.NEXT
+        I += 1
+        WHAT IF THIS IS A DREAM R.RIGHT && BIT < TOP
+            BIT *= 2
+            GO ON
+        WHAT IF THIS IS A DREAM !R.RIGHT && BIT > 1
+            BIT /= 2
+            GO ON
+        TAPE = map.put(TAPE, "{AT}", WORD)
+        WHAT IF THIS IS A DREAM R.RIGHT
+            AT += 1
+            BIT = 1
+        I GUESS NOT
+            AT -= 1
+            BIT = TOP
+        WORD = LOAD(TAPE, AT)
+    LIQUID METAL ONES = 0
+    REPEAT W in map.put(TAPE, "{AT}", WORD)
+        ONES += int.onesCount(W)
+    TAKE IT BACK ONES
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"

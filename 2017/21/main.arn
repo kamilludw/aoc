@@ -1,0 +1,133 @@
+# https://adventofcode.com/2017/day/21
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Pixels row by row.
+WHAT'S IN THIS SQUARE
+    PIXELS: [string]
+
+LEARN IT WELL TRANSPOSE(S: SQUARE, SIDE: int) SQUARE
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < SIDE * SIDE
+        STAY HERE AT = list.length(OUT)
+        OUT = list.append(OUT, S.PIXELS[AT % SIDE * SIDE + AT / SIDE])
+    TAKE IT BACK SQUARE(PIXELS = OUT)
+
+LEARN IT WELL MIRROR(S: SQUARE, SIDE: int) SQUARE
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < SIDE * SIDE
+        STAY HERE AT = list.length(OUT)
+        OUT = list.append(OUT, S.PIXELS[AT / SIDE * SIDE + SIDE - 1 - AT % SIDE])
+    TAKE IT BACK SQUARE(PIXELS = OUT)
+
+LEARN IT WELL READ(TEXT: string) SQUARE
+    TAKE IT BACK SQUARE(PIXELS = string.split(string.replace(TEXT, "/", ""), ""))
+
+# The enhancement of every pattern, whichever way round.
+# ../.# => ##./#../...
+LEARN IT WELL PARSE(DATA: string) {string: SQUARE}
+    LIQUID METAL RULES: {string: SQUARE} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ENDS = string.cut(LINE, " => ")
+        STAY HERE SIDE = list.length(string.split(ENDS[0], "/"))
+        LIQUID METAL FROM = READ(ENDS[0])
+        # Each of these two undoes itself, and taking turns gives all 8 ways.
+        LIQUID METAL TURNS = 0
+        REPEAT TURNS < 4
+            RULES = map.put(RULES, string.join(FROM.PIXELS, ""), READ(ENDS[1]))
+            FROM = TRANSPOSE(FROM, SIDE)
+            RULES = map.put(RULES, string.join(FROM.PIXELS, ""), READ(ENDS[1]))
+            FROM = MIRROR(FROM, SIDE)
+            TURNS += 1
+    TAKE IT BACK RULES
+
+# The blocks of SIZE by SIZE pixels in a grid, as patterns.
+LEARN IT WELL BLOCKS(GRID: SQUARE, SIDE: int, SIZE: int) [string]
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) * SIZE * SIZE < SIDE * SIDE
+        STAY HERE FIRST = list.length(OUT) / (SIDE / SIZE) * SIZE * SIDE + list.length(OUT) % (SIDE / SIZE) * SIZE
+        LIQUID METAL PATTERN = ""
+        LIQUID METAL ROW = 0
+        REPEAT ROW < SIZE
+            STAY HERE FROM = FIRST + ROW * SIDE
+            PATTERN = "{PATTERN}{string.join(GRID.PIXELS[FROM..FROM + SIZE], "")}"
+            ROW += 1
+        OUT = list.append(OUT, PATTERN)
+    TAKE IT BACK OUT
+
+LEARN IT WELL ENHANCE(RULES: {string: SQUARE}, GRID: SQUARE, SIDE: int) SQUARE
+    LIQUID METAL SIZE = 3
+    WHAT IF THIS IS A DREAM SIDE % 2 == 0
+        SIZE = 2
+    LIQUID METAL NEW: [SQUARE] = []
+    REPEAT PATTERN in BLOCKS(GRID, SIDE, SIZE)
+        STAY HERE S = RULES[PATTERN]
+        WHAT IF THIS IS A DREAM S == NO CHANCE
+            TAKE IT BACK SQUARE(PIXELS = ["{FAIL("no rule for a pattern")}"])
+        NEW = list.append(NEW, S)
+    STAY HERE ACROSS = SIDE / SIZE * (SIZE + 1)
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < ACROSS * ACROSS
+        STAY HERE ROW = list.length(OUT) / ACROSS
+        STAY HERE COL = list.length(OUT) % ACROSS
+        STAY HERE BLOCK = NEW[ROW / (SIZE + 1) * (SIDE / SIZE) + COL / (SIZE + 1)]
+        OUT = list.append(OUT, BLOCK.PIXELS[ROW % (SIZE + 1) * (SIZE + 1) + COL % (SIZE + 1)])
+    TAKE IT BACK SQUARE(PIXELS = OUT)
+
+LEARN IT WELL COUNT(COUNTS: {string: int}, PATTERN: string) int
+    STAY HERE N = COUNTS[PATTERN]
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK 0
+    TAKE IT BACK N
+
+LEARN IT WELL ON(S: SQUARE) int
+    TAKE IT BACK list.length(S.PIXELS.filter((P: string) bool => P == "#"))
+
+# Three rounds turn a 3x3 pattern into nine that no longer affect each other, so
+# it is enough to count how many there are of each.
+LEARN IT WELL ITERATE(DATA: string, ROUNDS: int) int
+    STAY HERE RULES = PARSE(DATA)
+    LIQUID METAL COUNTS = {".#...####": 1}
+    LIQUID METAL LEFT = ROUNDS
+    REPEAT LEFT >= 3
+        LIQUID METAL NEXT: {string: int} = {}
+        REPEAT PATTERN, N in COUNTS
+            STAY HERE GRID = ENHANCE(RULES, ENHANCE(RULES, ENHANCE(RULES, READ(PATTERN), 3), 4), 6)
+            REPEAT B in BLOCKS(GRID, 9, 3)
+                NEXT = map.put(NEXT, B, COUNT(NEXT, B) + N)
+        COUNTS = NEXT
+        LEFT -= 3
+    LIQUID METAL TOTAL = 0
+    REPEAT PATTERN, N in COUNTS
+        LIQUID METAL GRID = READ(PATTERN)
+        LIQUID METAL ROUND = 0
+        REPEAT ROUND < LEFT
+            GRID = ENHANCE(RULES, GRID, 3 + ROUND)
+            ROUND += 1
+        TOTAL += N * ON(GRID)
+    TAKE IT BACK TOTAL
+
+# space: O(p) p = patterns
+# time:  O(rounds * p)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK ITERATE(DATA, 5)
+
+# space: O(p)
+# time:  O(rounds * p)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK ITERATE(DATA, 18)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,58 @@
+# https://adventofcode.com/2017/day/12
+
+WHAT'S IN THIS PROGRAM
+    PIPES: [string]
+
+# 2 <-> 0, 3, 4
+LEARN IT WELL PARSE(DATA: string) {string: PROGRAM}
+    LIQUID METAL OUT: {string: PROGRAM} = {}
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE ENDS = string.cut(LINE, " <-> ")
+        OUT = map.put(OUT, ENDS[0], PROGRAM(PIPES = string.split(ENDS[1], ", ")))
+    TAKE IT BACK OUT
+
+# SEEN and everything START can reach outside it.
+LEARN IT WELL REACH(PROGRAMS: {string: PROGRAM}, START: string, SEEN: {string}) {string}
+    LIQUID METAL OUT = set.add(SEEN, START)
+    LIQUID METAL QUEUE = [START]
+    LIQUID METAL AT = 0
+    REPEAT AT < list.length(QUEUE)
+        STAY HERE P = PROGRAMS[QUEUE[AT]]
+        AT += 1
+        WHAT IF THIS IS A DREAM P == NO CHANCE
+            GO ON
+        REPEAT NAME in P.PIPES
+            WHAT IF THIS IS A DREAM !set.contains(OUT, NAME)
+                OUT = set.add(OUT, NAME)
+                QUEUE = list.append(QUEUE, NAME)
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK set.length(REACH(PARSE(DATA), "0", {}))
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PROGRAMS = PARSE(DATA)
+    LIQUID METAL SEEN: {string} = {}
+    LIQUID METAL GROUPS = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        STAY HERE NAME = string.fields(LINE)[0]
+        WHAT IF THIS IS A DREAM !set.contains(SEEN, NAME)
+            SEEN = REACH(PROGRAMS, NAME, SEEN)
+            GROUPS += 1
+    TAKE IT BACK GROUPS
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

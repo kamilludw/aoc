@@ -1,0 +1,90 @@
+# https://adventofcode.com/2017/day/14
+
+# The sparse hash of KEY after 64 rounds. MARKS is kept turned so that the
+# current position comes first, and TURNED is how far.
+LEARN IT WELL TIE(KEY: string) [int]
+    LIQUID METAL LENGTHS = string.codePoints(KEY)
+    REPEAT N in [17, 31, 73, 47, 23]
+        LENGTHS = list.append(LENGTHS, N)
+    LIQUID METAL MARKS: [int] = []
+    REPEAT list.length(MARKS) < 256
+        MARKS = list.append(MARKS, list.length(MARKS))
+    LIQUID METAL TURNED = 0
+    LIQUID METAL SKIP = 0
+    REPEAT SKIP < 64 * list.length(LENGTHS)
+        STAY HERE LENGTH = LENGTHS[SKIP % list.length(LENGTHS)]
+        LIQUID METAL NEXT: [int] = []
+        REPEAT list.length(NEXT) < 256
+            LIQUID METAL AT = (list.length(NEXT) + LENGTH + SKIP) % 256
+            WHAT IF THIS IS A DREAM AT < LENGTH
+                AT = LENGTH - 1 - AT
+            NEXT = list.append(NEXT, MARKS[AT])
+        MARKS = NEXT
+        TURNED = (TURNED + LENGTH + SKIP) % 256
+        SKIP += 1
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < 256
+        OUT = list.append(OUT, MARKS[(list.length(OUT) + 256 - TURNED) % 256])
+    TAKE IT BACK OUT
+
+# The used squares, numbered row by row.
+LEARN IT WELL USED(KEY: string) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL ROW = 0
+    REPEAT ROW < 128
+        STAY HERE MARKS = TIE("{KEY}-{ROW}")
+        LIQUID METAL COL = 0
+        REPEAT COL < 128
+            # XOR makes each bit the parity of that bit's sum.
+            LIQUID METAL ONES = 0
+            REPEAT X in MARKS[COL / 8 * 16..COL / 8 * 16 + 16]
+                ONES += X / int.rotateLeft(1, 7 - COL % 8) % 2
+            WHAT IF THIS IS A DREAM ONES % 2 == 1
+                OUT = list.append(OUT, ROW * 128 + COL)
+            COL += 1
+        ROW += 1
+    TAKE IT BACK OUT
+
+# space: O(n^2)
+# time:  O(n^2 * hash)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK list.length(USED(DATA))
+
+# space: O(n^2)
+# time:  O(n^2 * hash)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE SQUARES = USED(DATA)
+    LIQUID METAL FULL: {int} = {}
+    REPEAT S in SQUARES
+        FULL = set.add(FULL, S)
+    LIQUID METAL SEEN: {int} = {}
+    LIQUID METAL GROUPS = 0
+    REPEAT START in SQUARES
+        WHAT IF THIS IS A DREAM set.contains(SEEN, START)
+            GO ON
+        GROUPS += 1
+        SEEN = set.add(SEEN, START)
+        LIQUID METAL QUEUE = [START]
+        LIQUID METAL AT = 0
+        REPEAT AT < list.length(QUEUE)
+            STAY HERE S = QUEUE[AT]
+            AT += 1
+            REPEAT TO in [S - 128, S + 128, S - 1, S + 1]
+                # Squares either side of an edge are not neighbours.
+                STAY HERE WRAPS = TO / 128 != S / 128 && TO % 128 != S % 128
+                WHAT IF THIS IS A DREAM !WRAPS && set.contains(FULL, TO) && !set.contains(SEEN, TO)
+                    SEEN = set.add(SEEN, TO)
+                    QUEUE = list.append(QUEUE, TO)
+    TAKE IT BACK GROUPS
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

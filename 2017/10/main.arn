@@ -1,0 +1,82 @@
+# https://adventofcode.com/2017/day/10
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# The knot after ROUNDS rounds. MARKS is kept turned so that the current
+# position comes first, and TURNED is how far.
+LEARN IT WELL TIE(LENGTHS: [int], ROUNDS: int) [int]
+    LIQUID METAL MARKS: [int] = []
+    REPEAT list.length(MARKS) < 256
+        MARKS = list.append(MARKS, list.length(MARKS))
+    LIQUID METAL TURNED = 0
+    LIQUID METAL SKIP = 0
+    REPEAT SKIP < ROUNDS * list.length(LENGTHS)
+        STAY HERE LENGTH = LENGTHS[SKIP % list.length(LENGTHS)]
+        LIQUID METAL NEXT: [int] = []
+        REPEAT list.length(NEXT) < 256
+            LIQUID METAL AT = (list.length(NEXT) + LENGTH + SKIP) % 256
+            WHAT IF THIS IS A DREAM AT < LENGTH
+                AT = LENGTH - 1 - AT
+            NEXT = list.append(NEXT, MARKS[AT])
+        MARKS = NEXT
+        TURNED = (TURNED + LENGTH + SKIP) % 256
+        SKIP += 1
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < 256
+        OUT = list.append(OUT, MARKS[(list.length(OUT) + 256 - TURNED) % 256])
+    TAKE IT BACK OUT
+
+# space: O(1)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE MARKS = TIE(string.split(DATA, ",").map(NUMBER), 1)
+    TAKE IT BACK MARKS[0] * MARKS[1]
+
+# There is no bitwise XOR, but a bit of it is the parity of that bit's sum.
+LEARN IT WELL XOR(XS: [int]) int
+    LIQUID METAL OUT = 0
+    LIQUID METAL BIT = 128
+    REPEAT BIT > 0
+        LIQUID METAL ONES = 0
+        REPEAT X in XS
+            ONES += X / BIT % 2
+        OUT += ONES % 2 * BIT
+        BIT /= 2
+    TAKE IT BACK OUT
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) string
+    LIQUID METAL LENGTHS = string.codePoints(DATA)
+    REPEAT N in [17, 31, 73, 47, 23]
+        LENGTHS = list.append(LENGTHS, N)
+    STAY HERE MARKS = TIE(LENGTHS, 64)
+    STAY HERE DIGITS = string.split("0123456789abcdef", "")
+    LIQUID METAL HASH = ""
+    LIQUID METAL AT = 0
+    REPEAT AT < 256
+        STAY HERE X = XOR(MARKS[AT..AT + 16])
+        HASH = "{HASH}{DIGITS[X / 16]}{DIGITS[X % 16]}"
+        AT += 16
+    TAKE IT BACK HASH
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

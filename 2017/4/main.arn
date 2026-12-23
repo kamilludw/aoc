@@ -1,0 +1,40 @@
+# https://adventofcode.com/2017/day/4
+
+LEARN IT WELL DISTINCT(WORDS: [string]) bool
+    LIQUID METAL SEEN: {string} = {}
+    REPEAT W in WORDS
+        SEEN = set.add(SEEN, W)
+    TAKE IT BACK set.length(SEEN) == list.length(WORDS)
+
+LEARN IT WELL SORTED(WORD: string) string
+    TAKE IT BACK string.join(string.split(WORD, "").sortby((C: string) int => string.codePoints(C)[0]), "")
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    LIQUID METAL VALID = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM DISTINCT(string.fields(LINE))
+            VALID += 1
+    TAKE IT BACK VALID
+
+# space: O(n)
+# time:  O(n*m log m) m = letters in a word
+LEARN IT WELL P2(DATA: string) int
+    LIQUID METAL VALID = 0
+    REPEAT LINE in string.split(DATA, "\n")
+        WHAT IF THIS IS A DREAM DISTINCT(string.fields(LINE).map(SORTED))
+            VALID += 1
+    TAKE IT BACK VALID
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

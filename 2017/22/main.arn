@@ -1,0 +1,101 @@
+# https://adventofcode.com/2017/day/22
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+# Nodes are 0 clean, 1 weakened, 2 infected and 3 flagged, a byte each in tiles
+# of 32x32.
+LEARN IT WELL BLANK() bytes
+    LIQUID METAL OUT = bytes.fromInt(0)
+    REPEAT bytes.length(OUT) < 1024
+        OUT = bytes.concat(OUT, OUT)
+    TAKE IT BACK OUT
+
+LEARN IT WELL SET(TILE: bytes, AT: int, NODE: int) bytes
+    STAY HERE OUT = bytes.writeLE(TILE, AT, 1, NODE)
+    WHAT IF THIS IS A DREAM OUT == NO CHANCE
+        TAKE IT BACK bytes.fromInt(FAIL("outside the tile"))
+    TAKE IT BACK OUT
+
+# The whole map, which has to fit in one tile.
+LEARN IT WELL PARSE(DATA: string) bytes
+    LIQUID METAL OUT = BLANK()
+    REPEAT R, LINE in string.split(DATA, "\n")
+        REPEAT C, NODE in string.split(LINE, "")
+            WHAT IF THIS IS A DREAM C > 31
+                TAKE IT BACK bytes.fromInt(FAIL("map too wide"))
+            WHAT IF THIS IS A DREAM NODE == "#"
+                OUT = SET(OUT, R * 32 + C, 2)
+    TAKE IT BACK OUT
+
+# Writing a byte copies the buffer, so only the tiles the carrier is in and was
+# last in are kept out of TILES. It often goes back and forth between two. Each
+# burst moves a node on by STEP states.
+LEARN IT WELL RUN(DATA: string, BURSTS: int, STEP: int) int
+    STAY HERE MIDDLE = list.length(string.split(DATA, "\n")) / 2
+    # Far from 0, so that coordinates stay positive.
+    LIQUID METAL X = 1073741824 + MIDDLE
+    LIQUID METAL Y = X
+    LIQUID METAL TILES: {string: bytes} = {}
+    LIQUID METAL TILE = PARSE(DATA)
+    LIQUID METAL ID = Y / 32 * 67108864 + X / 32
+    LIQUID METAL LAST_TILE = BLANK()
+    LIQUID METAL LAST_ID = -1
+    LIQUID METAL DIR = 0
+    LIQUID METAL INFECTIONS = 0
+    LIQUID METAL I = 0
+    REPEAT I < BURSTS
+        STAY HERE AT = Y % 32 * 32 + X % 32
+        STAY HERE NODE = bytes.at(TILE, AT)
+        # Clean turns left, weakened goes on, infected turns right, flagged
+        # turns back.
+        DIR = (DIR + NODE + 3) % 4
+        STAY HERE NEXT = (NODE + STEP) % 4
+        WHAT IF THIS IS A DREAM NEXT == 2
+            INFECTIONS += 1
+        TILE = SET(TILE, AT, NEXT)
+        # 0 is up, 1 right, 2 down and 3 left.
+        X += (2 - DIR) * (DIR % 2)
+        Y += (DIR - 1) * (1 - DIR % 2)
+        I += 1
+        STAY HERE NOW = Y / 32 * 67108864 + X / 32
+        WHAT IF THIS IS A DREAM NOW == ID
+            GO ON
+        STAY HERE LEFT = TILE
+        WHAT IF THIS IS A DREAM NOW == LAST_ID
+            TILE = LAST_TILE
+        I GUESS NOT
+            TILES = map.put(TILES, "{LAST_ID}", LAST_TILE)
+            STAY HERE SAVED = TILES["{NOW}"]
+            WHAT IF THIS IS A DREAM SAVED == NO CHANCE
+                TILE = BLANK()
+            I GUESS NOT
+                TILE = SAVED
+        LAST_TILE = LEFT
+        LAST_ID = ID
+        ID = NOW
+    TAKE IT BACK INFECTIONS
+
+# space: O(grid)
+# time:  O(bursts)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(DATA, 10000, 2)
+
+# space: O(grid)
+# time:  O(bursts)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(DATA, 10000000, 1)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

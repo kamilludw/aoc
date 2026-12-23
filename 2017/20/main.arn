@@ -1,0 +1,154 @@
+# https://adventofcode.com/2017/day/20
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Position, velocity and acceleration, each as x, y, z.
+WHAT'S IN THIS PARTICLE
+    N: [int]
+
+# p=<3,0,0>, v=<2,0,0>, a=<-1,0,0>
+LEARN IT WELL PARSE(DATA: string) [PARTICLE]
+    LIQUID METAL OUT: [PARTICLE] = []
+    REPEAT LINE in string.split(DATA, "\n")
+        LIQUID METAL TEXT = LINE
+        REPEAT PART in ["p=<", "v=<", "a=<", ">", ","]
+            TEXT = string.replace(TEXT, PART, " ")
+        OUT = list.append(OUT, PARTICLE(N = string.fields(TEXT).map(NUMBER)))
+    TAKE IT BACK OUT
+
+LEARN IT WELL SIGN(N: int) int
+    WHAT IF THIS IS A DREAM N < 0
+        TAKE IT BACK -1
+    WHAT IF THIS IS A DREAM N > 0
+        TAKE IT BACK 1
+    TAKE IT BACK 0
+
+# Distance grows with the total acceleration, then with the total velocity away
+# from the origin, then with the position. Away is the way each axis ends up
+# going, not the way it starts.
+LEARN IT WELL GROWTH(P: PARTICLE) [int]
+    LIQUID METAL START = 0
+    LIQUID METAL SPEED = 0
+    LIQUID METAL PULL = 0
+    REPEAT AXIS in [0, 1, 2]
+        LIQUID METAL AWAY = SIGN(P.N[AXIS])
+        WHAT IF THIS IS A DREAM P.N[AXIS + 3] != 0
+            AWAY = SIGN(P.N[AXIS + 3])
+        WHAT IF THIS IS A DREAM P.N[AXIS + 6] != 0
+            AWAY = SIGN(P.N[AXIS + 6])
+        START += AWAY * P.N[AXIS]
+        SPEED += AWAY * P.N[AXIS + 3]
+        PULL += AWAY * P.N[AXIS + 6]
+    TAKE IT BACK [PULL, SPEED, START]
+
+LEARN IT WELL SLOWER(A: [int], B: [int]) bool
+    REPEAT I, N in A
+        WHAT IF THIS IS A DREAM N != B[I]
+            TAKE IT BACK N < B[I]
+    TAKE IT BACK NEGATIVE
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    STAY HERE PARTICLES = PARSE(DATA)
+    LIQUID METAL BEST = 0
+    REPEAT I, P in PARTICLES
+        WHAT IF THIS IS A DREAM SLOWER(GROWTH(P), GROWTH(PARTICLES[BEST]))
+            BEST = I
+    TAKE IT BACK BEST
+
+# The whole numbers from 0 up that solve A*T^2 + B*T + C = 0, lowest first.
+LEARN IT WELL ROOTS(A: int, B: int, C: int) [int]
+    WHAT IF THIS IS A DREAM A < 0
+        TAKE IT BACK ROOTS(-A, -B, -C)
+    WHAT IF THIS IS A DREAM A == 0
+        WHAT IF THIS IS A DREAM B == 0 || C % B != 0 || C / B > 0
+            TAKE IT BACK []
+        TAKE IT BACK [-C / B]
+    STAY HERE SQUARE = B * B - 4 * A * C
+    STAY HERE ROOT = float.sqrt(float.fromInt(SQUARE))
+    WHAT IF THIS IS A DREAM ROOT == NO CHANCE
+        TAKE IT BACK []
+    STAY HERE R = int.fromFloat(ROOT)
+    WHAT IF THIS IS A DREAM R == NO CHANCE
+        TAKE IT BACK []
+    LIQUID METAL OUT: [int] = []
+    REPEAT TOP in [-B - R, R - B]
+        WHAT IF THIS IS A DREAM R * R == SQUARE && TOP >= 0 && TOP % (2 * A) == 0
+            OUT = list.append(OUT, TOP / (2 * A))
+    TAKE IT BACK OUT
+
+# The first tick at which P and Q are in the same place. After T ticks they are
+# P + V*T + A*T*(T+1)/2 apart on each axis, doubled here to stay whole.
+LEARN IT WELL MEET(P: PARTICLE, Q: PARTICLE) int?
+    LIQUID METAL TIMES = [0]
+    REPEAT AXIS in [2, 1, 0]
+        STAY HERE A = P.N[AXIS + 6] - Q.N[AXIS + 6]
+        STAY HERE B = 2 * (P.N[AXIS + 3] - Q.N[AXIS + 3]) + A
+        STAY HERE C = 2 * (P.N[AXIS] - Q.N[AXIS])
+        WHAT IF THIS IS A DREAM A != 0 || B != 0 || C != 0
+            TIMES = ROOTS(A, B, C)
+            WHAT IF THIS IS A DREAM list.length(TIMES) == 0
+                TAKE IT BACK NO CHANCE
+    REPEAT T in TIMES
+        LIQUID METAL TOGETHER = AFFIRMATIVE
+        REPEAT AXIS in [0, 1, 2]
+            STAY HERE A = P.N[AXIS + 6] - Q.N[AXIS + 6]
+            STAY HERE B = 2 * (P.N[AXIS + 3] - Q.N[AXIS + 3]) + A
+            TOGETHER = TOGETHER && (A * T + B) * T + 2 * (P.N[AXIS] - Q.N[AXIS]) == 0
+        WHAT IF THIS IS A DREAM TOGETHER
+            TAKE IT BACK T
+    TAKE IT BACK NO CHANCE
+
+# Whether particle I is still there at tick T, when any number may meet.
+LEARN IT WELL ALIVE(DIED: {string: int}, I: int, T: int) bool
+    STAY HERE AT = DIED["{I}"]
+    TAKE IT BACK AT == NO CHANCE || AT == T
+
+# Solving for when each pair meets needs no guess at how long to simulate.
+# space: O(n + c) c = pairs that would meet
+# time:  O(n^2)
+LEARN IT WELL P2(DATA: string) int
+    STAY HERE PARTICLES = PARSE(DATA)
+    LIQUID METAL TIMES: [int] = []
+    LIQUID METAL LEFT: [int] = []
+    LIQUID METAL RIGHT: [int] = []
+    LIQUID METAL ORDER: [int] = []
+    REPEAT I, P in PARTICLES
+        REPEAT J, Q in PARTICLES[0..I]
+            STAY HERE T = MEET(P, Q)
+            WHAT IF THIS IS A DREAM T != NO CHANCE
+                ORDER = list.append(ORDER, list.length(TIMES))
+                TIMES = list.append(TIMES, T)
+                LEFT = list.append(LEFT, I)
+                RIGHT = list.append(RIGHT, J)
+    STAY HERE BY_TIME = TIMES
+    LIQUID METAL DIED: {string: int} = {}
+    REPEAT K in ORDER.sortby((K: int) int => BY_TIME[K])
+        STAY HERE T = TIMES[K]
+        WHAT IF THIS IS A DREAM ALIVE(DIED, LEFT[K], T) && ALIVE(DIED, RIGHT[K], T)
+            REPEAT I in [LEFT[K], RIGHT[K]]
+                WHAT IF THIS IS A DREAM DIED["{I}"] == NO CHANCE
+                    DIED = map.put(DIED, "{I}", T)
+    TAKE IT BACK list.length(PARTICLES) - map.length(DIED)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

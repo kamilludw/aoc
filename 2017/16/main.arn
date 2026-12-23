@@ -1,0 +1,81 @@
+# https://adventofcode.com/2017/day/16
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+LEARN IT WELL INDEX(LINE: [string], NAME: string) int
+    REPEAT I, P in LINE
+        WHAT IF THIS IS A DREAM P == NAME
+            TAKE IT BACK I
+    TAKE IT BACK FAIL("unknown program")
+
+LEARN IT WELL SPIN(LINE: [string], N: int) [string]
+    LIQUID METAL OUT: [string] = []
+    REPEAT list.length(OUT) < list.length(LINE)
+        OUT = list.append(OUT, LINE[(list.length(OUT) + list.length(LINE) - N) % list.length(LINE)])
+    TAKE IT BACK OUT
+
+LEARN IT WELL SWAP(LINE: [string], A: int, B: int) [string]
+    LIQUID METAL OUT: [string] = []
+    REPEAT I, P in LINE
+        WHAT IF THIS IS A DREAM I == A
+            OUT = list.append(OUT, LINE[B])
+            GO ON
+        WHAT IF THIS IS A DREAM I == B
+            OUT = list.append(OUT, LINE[A])
+            GO ON
+        OUT = list.append(OUT, P)
+    TAKE IT BACK OUT
+
+# s1,x3/4,pe/b
+LEARN IT WELL DANCE(MOVES: [string], START: string) string
+    LIQUID METAL LINE = string.split(START, "")
+    REPEAT MOVE in MOVES
+        WHAT IF THIS IS A DREAM string.hasPrefix(MOVE, "s")
+            LINE = SPIN(LINE, NUMBER(string.replace(MOVE, "s", "")))
+            GO ON
+        WHAT IF THIS IS A DREAM string.hasPrefix(MOVE, "x")
+            STAY HERE AT = string.cut(string.replace(MOVE, "x", ""), "/").map(NUMBER)
+            LINE = SWAP(LINE, AT[0], AT[1])
+            GO ON
+        # The names are single letters, and one may itself be p.
+        STAY HERE C = string.split(MOVE, "")
+        LINE = SWAP(LINE, INDEX(LINE, C[1]), INDEX(LINE, C[3]))
+    TAKE IT BACK string.join(LINE, "")
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) string
+    TAKE IT BACK DANCE(string.split(DATA, ","), "abcdefghijklmnop")
+
+# Every dance is a permutation, so the first line to repeat is the first of all.
+# space: O(n + c) c = dances in a cycle
+# time:  O(n*c)
+LEARN IT WELL P2(DATA: string) string
+    STAY HERE MOVES = string.split(DATA, ",")
+    LIQUID METAL LINES = ["abcdefghijklmnop"]
+    REPEAT
+        STAY HERE NEXT = DANCE(MOVES, LINES[list.length(LINES) - 1])
+        WHAT IF THIS IS A DREAM NEXT == LINES[0]
+            TAKE IT BACK LINES[1000000000 % list.length(LINES)]
+        LINES = list.append(LINES, NEXT)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

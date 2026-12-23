@@ -1,0 +1,68 @@
+# https://adventofcode.com/2017/day/5
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+# Added to every offset, as bytes hold no negative numbers.
+LEARN IT WELL BIAS() int
+    TAKE IT BACK 16384
+
+LEARN IT WELL TWO_BYTES(N: int) bytes
+    TAKE IT BACK bytes.concat(bytes.fromInt(N % 256), bytes.fromInt(N / 256))
+
+LEARN IT WELL PARSE(DATA: string) bytes
+    LIQUID METAL OUT = bytes.encode("")
+    REPEAT LINE in string.split(DATA, "\n")
+        OUT = bytes.concat(OUT, TWO_BYTES(NUMBER(LINE) + BIAS()))
+    TAKE IT BACK OUT
+
+# Offsets of LIMIT or more go down after use.
+LEARN IT WELL JUMPS(DATA: string, LIMIT: int) int
+    LIQUID METAL OFFSETS = PARSE(DATA)
+    LIQUID METAL PC = 0
+    LIQUID METAL STEPS = 0
+    REPEAT PC >= 0 && PC * 2 < bytes.length(OFFSETS)
+        STAY HERE RAW = bytes.readLE(OFFSETS, PC * 2, 2)
+        WHAT IF THIS IS A DREAM RAW == NO CHANCE
+            TAKE IT BACK FAIL("offset out of range")
+        LIQUID METAL AFTER = RAW + 1
+        WHAT IF THIS IS A DREAM RAW - BIAS() >= LIMIT
+            AFTER = RAW - 1
+        STAY HERE NEXT = bytes.writeLE(OFFSETS, PC * 2, 2, AFTER)
+        WHAT IF THIS IS A DREAM NEXT == NO CHANCE
+            TAKE IT BACK FAIL("offset out of range")
+        OFFSETS = NEXT
+        PC += RAW - BIAS()
+        STEPS += 1
+    TAKE IT BACK STEPS
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P1(DATA: string) int
+    # No offset inside the list gets this far.
+    TAKE IT BACK JUMPS(DATA, BIAS())
+
+# space: O(n)
+# time:  O(steps)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK JUMPS(DATA, 3)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

@@ -1,0 +1,70 @@
+# https://adventofcode.com/2017/day/6
+
+# Arnie has no panic, so stop by reading out of bounds. Only the call site shows
+# WHY: the trap reports this line.
+LEARN IT WELL FAIL(WHY: string) int
+    TAKE IT BACK bytes.at(bytes.encode(WHY), -1)
+
+LEARN IT WELL NUMBER(S: string) int
+    STAY HERE N = int.parse(S)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK FAIL("bad number")
+    TAKE IT BACK N
+
+WHAT'S IN THIS CYCLE
+    STEPS: int
+    LOOP: int
+
+LEARN IT WELL FULLEST(BANKS: [int]) int
+    LIQUID METAL AT = 0
+    REPEAT I, B in BANKS
+        WHAT IF THIS IS A DREAM B > BANKS[AT]
+            AT = I
+    TAKE IT BACK AT
+
+LEARN IT WELL SPREAD(BANKS: [int]) [int]
+    STAY HERE SIZE = list.length(BANKS)
+    STAY HERE FROM = FULLEST(BANKS)
+    LIQUID METAL OUT: [int] = []
+    REPEAT I, B in BANKS
+        # Banks after FROM get a block before this one does.
+        STAY HERE EARLIER = (I - FROM - 1 + SIZE) % SIZE
+        LIQUID METAL BLOCKS = B + (BANKS[FROM] + SIZE - 1 - EARLIER) / SIZE
+        WHAT IF THIS IS A DREAM I == FROM
+            BLOCKS -= B
+        OUT = list.append(OUT, BLOCKS)
+    TAKE IT BACK OUT
+
+LEARN IT WELL RUN(DATA: string) CYCLE
+    LIQUID METAL BANKS = string.fields(DATA).map(NUMBER)
+    LIQUID METAL SEEN: {string: int} = {}
+    REPEAT
+        STAY HERE KEY = string.join(BANKS.map((B: int) string => "{B}"), ",")
+        STAY HERE STEPS = map.length(SEEN)
+        STAY HERE BEFORE = SEEN[KEY]
+        WHAT IF THIS IS A DREAM BEFORE != NO CHANCE
+            TAKE IT BACK CYCLE(STEPS = STEPS, LOOP = STEPS - BEFORE)
+        SEEN = map.put(SEEN, KEY, STEPS)
+        BANKS = SPREAD(BANKS)
+
+# space: O(s) s = steps before a repeat
+# time:  O(s*n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK RUN(DATA).STEPS
+
+# space: O(s)
+# time:  O(s*n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK RUN(DATA).LOOP
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"

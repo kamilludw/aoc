@@ -1,0 +1,31 @@
+# https://adventofcode.com/2017/day/1
+
+LEARN IT WELL CAPTCHA(DATA: string, OFFSET: int) int
+    STAY HERE DIGITS = string.codePoints(DATA)
+    LIQUID METAL SUM = 0
+    REPEAT I, D in DIGITS
+        WHAT IF THIS IS A DREAM D == DIGITS[(I + OFFSET) % list.length(DIGITS)]
+            SUM += D - 48
+    TAKE IT BACK SUM
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P1(DATA: string) int
+    TAKE IT BACK CAPTCHA(DATA, 1)
+
+# space: O(n)
+# time:  O(n)
+LEARN IT WELL P2(DATA: string) int
+    TAKE IT BACK CAPTCHA(DATA, string.length(DATA) / 2)
+
+IT'S SHOWTIME
+    STAY HERE RAW, ERR = ioRead("input.txt")
+    WHAT IF THIS IS A DREAM ERR != NO CHANCE
+        TALK TO THE HAND "cannot read input.txt"
+        ioStatus(1)
+    I GUESS NOT
+        STAY HERE TEXT = string.decode(RAW)
+        WHAT IF THIS IS A DREAM TEXT != NO CHANCE
+            STAY HERE DATA = string.trim(TEXT)
+            TALK TO THE HAND "1: {P1(DATA)}"
+            TALK TO THE HAND "2: {P2(DATA)}"
